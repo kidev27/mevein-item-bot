@@ -1,0 +1,80 @@
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+
+const source = {
+  build: '3bab18485f8b',
+  url: 'https://mevein.com/main.js?v=3bab18485f8b',
+  sha256: 'f5a5edea03d8a8cc29eb1553e4ba677d0e18a160bba8b22ce904e596b348379c',
+};
+
+const snapshotPath = process.argv[2];
+if (!snapshotPath) throw new Error('Usage: node scripts/import-client.mjs <public-client.js>');
+const bytes = readFileSync(snapshotPath);
+if (createHash('sha256').update(bytes).digest('hex') !== source.sha256) {
+  throw new Error('Snapshot differs from the reviewed client build. Review the new data layout and stat rules before importing.');
+}
+const client = bytes.toString('utf8');
+
+// Read only the known data expressions from the checksum-pinned snapshot.
+function dataBetween(left, right, variables = {}) {
+  const start = client.indexOf(left);
+  const end = client.indexOf(right, start + left.length);
+  if (start < 0 || end < 0) throw new Error(`Data section missing: ${left}`);
+  const expression = client.slice(start + left.length, end);
+  return JSON.parse(JSON.stringify(runInNewContext(`(${expression})`, variables, { timeout: 200 })));
+}
+
+const definitions = dataBetween('M9e=', ',Ae=M9e');
+const profiles = dataBetween('jh=', ',E4=');
+const rarity = dataBetween('Ns=', ',Ub=');
+const maxUpgrade = dataBetween('var tn=', ',Le=');
+const bossCapeParents = dataBetween('GRe=', ',HJ=');
+const unconvertedBossCapes = Object.values(bossCapeParents).flat();
+const tierNames = [
+  'Bronze', 'Silver', 'Gold', 'Blue', 'Purple', 'Purple', 'Cyan', 'Cyan',
+  'Yellow', 'Yellow', 'Pink', 'Pink', 'Orange', 'Orange', 'Red', 'Jade', 'Abyssal',
+];
+const slotsByKind = { mount: 'mount', pet: 'pet', tool: 'tool', wedding_wear: 'armor', wedding_ring: 'ring' };
+
+const items = Object.entries(definitions).flatMap(([id, item]) => {
+  const slot = item.slot ?? slotsByKind[item.kind];
+  if (!slot) return [];
+  const kind = item.slot ? 'equipment' : item.kind;
+  const tierIndex = item.tier ?? Math.max(0, Math.min(16, (Number(id.split('_').at(-1)) || 1) - 1));
+  const tier = item.slot ? tierNames[tierIndex] : undefined;
+  return [{
+    id, name: item.name, kind, slot, tier,
+    requiredLevel: item.level, characterClass: item.class, weapon: item.weapon,
+    quality: kind === 'equipment', maxUpgrade: ['pet', 'wedding_ring'].includes(kind) ? 0 : maxUpgrade,
+    power: item.power ?? 1, unique: item.unique || undefined,
+    conversionParents: bossCapeParents[id],
+    usesAbyssalScaling: (tier === 'Abyssal' && !unconvertedBossCapes.includes(id)) || undefined,
+    mountSpeed: kind === 'mount' ? item.speed ?? 0 : undefined,
+    goldPickupSeconds: kind === 'pet' ? item.gold : undefined,
+    itemPickupSeconds: kind === 'pet' ? item.items : undefined,
+    tool: item.tool,
+    spouseEffect: ['married_ring_man', 'married_ring_woman'].includes(id) || undefined,
+  }];
+});
+
+const rules = {
+  profiles: Object.fromEntries(Object.entries(profiles).map(([slot, profile]) => [slot, profile.lines])),
+  minimumUpgradeGain: dataBetween('qd=', ',A4='),
+  proportionalUpgradeGain: dataBetween('A4=', ',Ns='),
+  maxQuality: dataBetween('Mu=', ',Wb='),
+  maxUpgrade, qualityCurve: rarity.curve,
+  rarityThresholds: { green: rarity.green, yellow: rarity.yellow, orange: rarity.orange, red: rarity.red },
+  mountSpeedPerUpgrade: dataBetween('dRe=', ',mRe='),
+  petPickupRange: dataBetween('vCe=', ',kCe='),
+  weddingHealth: dataBetween('kRe=', ',MRe='),
+  weddingHealthPerUpgrade: dataBetween('MRe=', ',lc='),
+  spouseSpeed: dataBetween('wRe=', ',xRe='),
+  spouseTeleportCooldown: dataBetween('vRe=', ',kRe='),
+  pickaxeHit: dataBetween('Y0=ia,tJ=', ',BCe='),
+  normalVeinHealth: dataBetween('var Zi=', ',mX='),
+  fishingChance: dataBetween('ZCe=', ',eRe=', { wJ: dataBetween('KCe=12,wJ=', ',qCe=') }),
+};
+const output = { source, rules, items };
+writeFileSync(new URL('../data/catalog.json', import.meta.url), `${JSON.stringify(output, null, 2)}\n`);
+console.log(`Imported ${items.length} wearable entries from ${source.build}.`);

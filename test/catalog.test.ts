@@ -1,0 +1,54 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { catalog, searchItems } from '../src/catalog.ts';
+import { calculateItem, formatStat } from '../src/stats.ts';
+
+const slotCounts = {
+  weapon: 80, helmet: 15, armor: 17, boots: 9, ring: 12,
+  necklace: 9, cape: 14, mount: 105, pet: 99, tool: 2,
+};
+
+test('the snapshot supplies every wearable slot and has unique item IDs', () => {
+  assert.equal(catalog.items.length, 362);
+  assert.equal(new Set(catalog.items.map(item => item.id)).size, 362);
+  for (const [slot, count] of Object.entries(slotCounts)) {
+    assert.equal(catalog.items.filter(item => item.slot === slot).length, count, slot);
+  }
+  assert.deepEqual(searchItems('wyrmstring bow').map(item => item.id), ['bow_17']);
+  assert.equal(searchItems('abyssal', 'cape').length, 6);
+  assert.equal(searchItems('wedding').some(item => item.kind === 'wedding_wear'), true);
+});
+
+test('the Abyssal bow matches the screenshot and preserves non-linear quality scaling', () => {
+  const values = (quality: number, upgrade: number) =>
+    calculateItem('bow_17', { quality, upgrade }).stats.map(formatStat);
+  assert.deepEqual(values(100, 4), ['233', '398', '12.8%']);
+  assert.deepEqual(values(99, 4), ['231', '393', '12.6%']);
+  assert.deepEqual(values(88, 4), ['208', '347', '11.1%']);
+  assert.deepEqual(values(100, 0), ['175', '301', '12.8%']);
+  assert.deepEqual(values(100, 9), ['306', '520', '12.8%']);
+});
+
+test('every wearable item has finite stats at its supported endpoints', () => {
+  for (const item of catalog.items) {
+    const options = item.quality ? [{ quality: 0 }, { quality: 98.5 }, { quality: 110 }] : [{}];
+    for (const qualityOption of options) {
+      for (const upgrade of [0, item.maxUpgrade]) {
+        const result = calculateItem(item.id, { ...qualityOption, upgrade });
+        assert.ok(result.stats.every(stat => stat.label && Number.isFinite(stat.value)), item.id);
+      }
+    }
+  }
+});
+
+test('special categories use their own rules and validate unsupported parameters', () => {
+  assert.deepEqual(calculateItem('pickaxe', { upgrade: 6 }).stats.map(line => line.value), [16, 16]);
+  assert.equal(calculateItem('fishing_rod', { upgrade: 9 }).stats[0].value, 0.93);
+  assert.equal(calculateItem('mount_pony', { upgrade: 2 }).stats.map(formatStat)[0], '30%');
+  assert.equal(calculateItem('outfit_dress', { upgrade: 2 }).stats[0].value, 77);
+  assert.throws(() => calculateItem('pet_cat', { upgrade: 1 }), /cannot be upgraded/);
+  assert.throws(() => calculateItem('wedding_ring', { quality: 90 }), /no item quality/);
+  assert.throws(() => calculateItem('bow_17', { quality: 111 }), /Quality must be/);
+  assert.throws(() => calculateItem('bow_17', { upgrade: 0.5 }), /whole number/);
+  assert.throws(() => calculateItem('hp_potion'), /Unknown wearable item/);
+});
