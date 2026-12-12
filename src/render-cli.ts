@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { renderCard } from './card.ts';
 import { decodeBuild, encodeBuild } from './share-code.ts';
@@ -22,7 +22,7 @@ try {
   const out = values.out ?? `output/${shareCode.replaceAll(':', '_')}.png`;
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, await renderCard(result, { shareCode }));
-  console.log(`${out}\t${shareCode}`);
+  console.log(`Saved ${resolve(out)}\nShare code: ${shareCode}`);
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 1;

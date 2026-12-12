@@ -30,7 +30,15 @@ npm run card -- pickaxe --upgrade 6
 npm run card -- mv1:abyss_wings_17:q99:u9
 ```
 
-Each command writes a PNG to `output/` and prints its share code. The calculator is also available as text:
+Each command saves a PNG in the `output/` folder at the project root and prints the file's full path and share code. Add `--out path/to/card.png` to choose the file.
+
+In PowerShell, `npm run` can drop the `--`, so the options never reach the command. Run the script with Node directly instead:
+
+```powershell
+node src/render-cli.ts bow_17 --quality 100 --upgrade 4
+```
+
+The calculator prints text or JSON to the terminal and doesn't save a file:
 
 ```sh
 npm run item -- search "wyrmstring bow"
