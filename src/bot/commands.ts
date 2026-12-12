@@ -1,15 +1,12 @@
 import { SlashCommandBuilder } from 'discord.js';
+import type { SlashCommandSubcommandBuilder } from 'discord.js';
 import { catalog } from '../catalog.ts';
 
 const slots = ['weapon', 'helmet', 'armor', 'boots', 'ring', 'necklace', 'cape', 'mount', 'pet', 'tool'];
 const { maxQuality, maxUpgrade } = catalog.rules;
 
-export const itemCommand = new SlashCommandBuilder()
-  .setName('item')
-  .setDescription('Build and share Mevein item cards')
-  .addSubcommand(sub => sub
-    .setName('build')
-    .setDescription('Render an item card at a chosen quality and upgrade')
+/** The item options shared by /item build and /item raw. */
+const withBuildOptions = (sub: SlashCommandSubcommandBuilder) => sub
     .addStringOption(option => option
       .setName('item').setDescription('Item name or ID').setRequired(true).setAutocomplete(true))
     .addNumberOption(option => option
@@ -22,7 +19,17 @@ export const itemCommand = new SlashCommandBuilder()
       .setName('corruption').setDescription('Corruption from bonus rerolls (default 0)')
       .setMinValue(0).setMaxValue(Math.floor(1 / catalog.rules.corruptionWear)))
     .addStringOption(option => option
-      .setName('bonuses').setDescription('Bonus lines as shown in game, e.g. STA +19 73%, Max MP +84 55%')))
+      .setName('bonuses').setDescription('Bonus lines as shown in game, e.g. STA +19 73%, Max MP +84 55%'));
+
+export const itemCommand = new SlashCommandBuilder()
+  .setName('item')
+  .setDescription('Build and share Mevein item cards')
+  .addSubcommand(sub => withBuildOptions(sub
+    .setName('build')
+    .setDescription('Post an item card image and its share code')))
+  .addSubcommand(sub => withBuildOptions(sub
+    .setName('raw')
+    .setDescription('Post an item\'s stats as text, with its share code')))
   .addSubcommand(sub => sub
     .setName('view')
     .setDescription('Recreate an item card from a share code')
@@ -35,6 +42,9 @@ export const itemCommand = new SlashCommandBuilder()
       .setName('query').setDescription('Part of the item name').setRequired(true))
     .addStringOption(option => option
       .setName('slot').setDescription('Limit to one equipment slot')
-      .addChoices(...slots.map(slot => ({ name: slot, value: slot })))));
+      .addChoices(...slots.map(slot => ({ name: slot, value: slot })))))
+  .addSubcommand(sub => sub
+    .setName('help')
+    .setDescription('List the item commands and how to use them'));
 
 export const commands = [itemCommand.toJSON()];

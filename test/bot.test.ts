@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { autocompleteItems, buildReply, resolveItem, searchReply, viewReply } from '../src/bot/handlers.ts';
+import {
+  autocompleteItems, buildReply, helpReply, rawReply, resolveItem, searchReply, toBuild, viewReply,
+} from '../src/bot/handlers.ts';
 import { commands } from '../src/bot/commands.ts';
 import { decodeBuild, encodeBuild } from '../src/share-code.ts';
 
@@ -38,10 +40,12 @@ test('autocomplete and typed names resolve to catalog items', () => {
 
 test('/item build returns a PNG card and a share code that /item view reproduces', async () => {
   const built = await buildReply({ item: 'bow_17', quality: 100, upgrade: 4 });
-  assert.match(built.content, /\*\*Abyssal Wyrmstring Bow \+4\*\*/);
-  assert.match(built.content, /Legendary 100% · Abyssal tier · Requires level 75/);
-  assert.match(built.content, /Min Damage \+233\nMax Damage \+398\nAttack Speed \+12\.8%/);
-  assert.match(built.content, /`mv1:bow_17:q100:u4`/);
+  assert.equal(built.content, 'Share code: `mv1:bow_17:q100:u4`');
+  const raw = rawReply(toBuild({ item: 'bow_17', quality: 100, upgrade: 4 }));
+  assert.match(raw, /\*\*Abyssal Wyrmstring Bow \+4\*\*/);
+  assert.match(raw, /Legendary 100% · Abyssal tier · Requires level 75/);
+  assert.match(raw, /Min Damage \+233\nMax Damage \+398\nAttack Speed \+12\.8%/);
+  assert.match(raw, /`mv1:bow_17:q100:u4`$/);
   const [file] = built.files;
   assert.equal(file.name, 'bow_17.png');
   assert.deepEqual(file.attachment.subarray(0, 8), pngSignature);
@@ -52,9 +56,10 @@ test('/item build returns a PNG card and a share code that /item view reproduces
 
 test('/item build accepts bonuses copied from the game', async () => {
   const built = await buildReply({ item: 'rod_15', quality: 100, bonuses: 'WIS 55%, Max MP +84 53%' });
-  assert.match(built.content, /✦ WIS \+13 55%\n✦ Max MP \+84 53%/);
-  assert.match(built.content, /Bonuses 2 \/ 4/);
-  assert.match(built.content, /`mv1:rod_15:q100:u0:bwis@55:bmp@53=84`/);
+  assert.equal(built.content, 'Share code: `mv1:rod_15:q100:u0:bwis@55:bmp@53=84`');
+  const raw = rawReply(toBuild({ item: 'rod_15', quality: 100, bonuses: 'WIS 55%, Max MP +84 53%' }));
+  assert.match(raw, /✦ WIS \+13 55%\n✦ Max MP \+84 53%/);
+  assert.match(raw, /Bonuses 2 \/ 4/);
   assert.equal((await viewReply('mv1:rod_15:q100:u0:bwis@55:bmp@53=84')).content, built.content);
 });
 
@@ -65,11 +70,12 @@ test('omitted options use defaults and every category renders', async () => {
     const reply = await buildReply({ item });
     assert.deepEqual(reply.files[0].attachment.subarray(0, 8), pngSignature, item);
   }
-  assert.match((await buildReply({ item: 'pickaxe', upgrade: 6 })).content, /Mining Damage Per Hit \+16/);
+  assert.match(rawReply(toBuild({ item: 'pickaxe', upgrade: 6 })), /Mining Damage Per Hit \+16/);
 });
 
-test('the slash command definition exposes build, view, and search', () => {
+test('the slash command definition exposes build, raw, view, search, and help', () => {
   const [item] = commands;
   assert.equal(item.name, 'item');
-  assert.deepEqual(item.options?.map(option => option.name), ['build', 'view', 'search']);
+  assert.deepEqual(item.options?.map(option => option.name), ['build', 'raw', 'view', 'search', 'help']);
+  assert.match(helpReply(), /\*\*\/item raw\*\* item \[quality\]/);
 });

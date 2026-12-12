@@ -2,7 +2,7 @@ import { Client, Events, GatewayIntentBits, MessageFlags } from 'discord.js';
 import type { Interaction } from 'discord.js';
 import type { Slot } from '../catalog.ts';
 import { discordEnv } from './env.ts';
-import { autocompleteItems, buildReply, searchReply, viewReply } from './handlers.ts';
+import { autocompleteItems, buildReply, helpReply, rawReply, searchReply, toBuild, viewReply } from './handlers.ts';
 
 const { token } = discordEnv(['DISCORD_TOKEN']);
 
@@ -16,6 +16,21 @@ async function handle(interaction: Interaction) {
   if (!interaction.isChatInputCommand() || interaction.commandName !== 'item') return;
   const sub = interaction.options.getSubcommand();
   try {
+    if (sub === 'help') {
+      await interaction.reply({ content: helpReply(), flags: MessageFlags.Ephemeral });
+      return;
+    }
+    const buildOptions = () => ({
+      item: interaction.options.getString('item', true),
+      quality: interaction.options.getNumber('quality'),
+      upgrade: interaction.options.getInteger('upgrade'),
+      corruption: interaction.options.getInteger('corruption'),
+      bonuses: interaction.options.getString('bonuses'),
+    });
+    if (sub === 'raw') {
+      await interaction.reply({ content: rawReply(toBuild(buildOptions())) });
+      return;
+    }
     if (sub === 'search') {
       const slot = interaction.options.getString('slot') as Slot | null;
       await interaction.reply({
@@ -27,13 +42,7 @@ async function handle(interaction: Interaction) {
     // Validate and render before replying so errors stay private to the caller.
     const reply = sub === 'view'
       ? await viewReply(interaction.options.getString('code', true))
-      : await buildReply({
-        item: interaction.options.getString('item', true),
-        quality: interaction.options.getNumber('quality'),
-        upgrade: interaction.options.getInteger('upgrade'),
-        corruption: interaction.options.getInteger('corruption'),
-        bonuses: interaction.options.getString('bonuses'),
-      });
+      : await buildReply(buildOptions());
     await interaction.reply(reply);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Something went wrong.';
