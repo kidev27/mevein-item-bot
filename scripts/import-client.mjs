@@ -72,6 +72,13 @@ const rules = {
   jewelSlots: 1,
   legendaryJewelSlots: dataBetween(',rS=', ',Lb='),
   corruptionWear: dataBetween(',H1=', ',c3=').wear,
+  // Bonus lines: value per item level at roll 0% and 100%, times the slot's weight.
+  bonusRanges: dataBetween(',kD=', ',qd='),
+  bonusWeights: Object.fromEntries(Object.entries(profiles).map(([slot, profile]) => [slot, profile.weight])),
+  statOrder: dataBetween(',sa=', ',kr='),
+  statLabels: dataBetween(',kr=', ',gQ=', { z: text => text }),
+  percentStats: dataBetween(',gQ=', ',Fb='),
+  wholeStats: dataBetween(',G9e=new Set(', '),jh='),
   mountSpeedPerUpgrade: dataBetween('dRe=', ',mRe='),
   petPickupRange: dataBetween('vCe=', ',kCe='),
   weddingHealth: dataBetween('kRe=', ',MRe='),

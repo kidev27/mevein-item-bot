@@ -11,10 +11,12 @@ test('share codes round-trip and reject malformed or invalid builds', () => {
   assert.equal(encodeBuild({ id: 'bow_17', upgrade: 0 }), 'mv1:bow_17:q100:u0');
   assert.equal(encodeBuild({ id: 'pickaxe', upgrade: 6 }), 'mv1:pickaxe:u6');
   assert.equal(encodeBuild({ id: 'pet_cat', upgrade: 0 }), 'mv1:pet_cat');
-  assert.deepEqual(decodeBuild(' MV1:bow_17:q98.5:u4 '), { id: 'bow_17', quality: 98.5, upgrade: 4, corruption: undefined });
+  assert.deepEqual(decodeBuild(' MV1:bow_17:q98.5:u4 '), { id: 'bow_17', quality: 98.5, upgrade: 4, corruption: undefined, bonuses: [] });
   assert.equal(encodeBuild({ id: 'bow_15', quality: 100, upgrade: 0, corruption: 2 }), 'mv1:bow_15:q100:u0:c2');
-  assert.deepEqual(decodeBuild('mv1:bow_15:q100:u0:c2'), { id: 'bow_15', quality: 100, upgrade: 0, corruption: 2 });
-  assert.deepEqual(decodeBuild('mv1:pet_cat'), { id: 'pet_cat', quality: undefined, upgrade: 0, corruption: undefined });
+  assert.deepEqual(decodeBuild('mv1:bow_15:q100:u0:c2'), { id: 'bow_15', quality: 100, upgrade: 0, corruption: 2, bonuses: [] });
+  const bonusCode = 'mv1:rod_15:q100:u0:bwis@55:bmp@53=84';
+  assert.equal(encodeBuild(decodeBuild(bonusCode)), bonusCode);
+  assert.deepEqual(decodeBuild('mv1:pet_cat'), { id: 'pet_cat', quality: undefined, upgrade: 0, corruption: undefined, bonuses: [] });
   for (const code of ['bow_17', 'mv2:bow_17:q100:u4', 'mv1:bow_17:x1', 'mv1:bow_17:u1:u2', 'mv1:bow_17:q']) {
     assert.throws(() => decodeBuild(code), /not a valid item share code/, code);
   }
@@ -46,6 +48,14 @@ test('/item build returns a PNG card and a share code that /item view reproduces
   const viewed = await viewReply('mv1:bow_17:q100:u4');
   assert.equal(viewed.content, built.content);
   assert.deepEqual(viewed.files[0].attachment, file.attachment);
+});
+
+test('/item build accepts bonuses copied from the game', async () => {
+  const built = await buildReply({ item: 'rod_15', quality: 100, bonuses: 'WIS 55%, Max MP +84 53%' });
+  assert.match(built.content, /✦ WIS \+13 55%\n✦ Max MP \+84 53%/);
+  assert.match(built.content, /Bonuses 2 \/ 4/);
+  assert.match(built.content, /`mv1:rod_15:q100:u0:bwis@55:bmp@53=84`/);
+  assert.equal((await viewReply('mv1:rod_15:q100:u0:bwis@55:bmp@53=84')).content, built.content);
 });
 
 test('omitted options use defaults and every category renders', async () => {

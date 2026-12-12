@@ -1,10 +1,10 @@
-import { calculateItem } from './stats.ts';
+import { calculateItem, rarityAt } from './stats.ts';
 
 export type ItemResult = ReturnType<typeof calculateItem>;
 type StatLine = ItemResult['stats'][number];
 
-/** One tooltip line. Styles follow the in-game tooltip: title, normal, warn (UNIQUE), hint, gap. */
-export interface TooltipLine { text: string; style: 'title' | 'normal' | 'warn' | 'corrupt' | 'hint' | 'gap' }
+/** One tooltip line. Styles follow the in-game tooltip; `color` overrides the style's color (bonus lines). */
+export interface TooltipLine { text: string; style: 'title' | 'normal' | 'warn' | 'corrupt' | 'bonus' | 'hint' | 'gap'; color?: string }
 
 // Labels from the game client's tooltip.
 const slotNames: Record<string, string> = {
@@ -38,7 +38,7 @@ const number = (value: number, digits: number, min = 0) =>
 /** Formats a stat the way the game's tooltip does: "+89", "+10.39", "+12.8%". */
 export function gameValue(stat: StatLine) {
   if (stat.unit === 'percent') return `+${number(stat.value * 100, 1, 1)}%`;
-  const suffix = stat.unit === 'seconds' ? ' s' : stat.unit === 'pixels' ? ' px' : stat.unit === 'perSecond' ? '/s' : '';
+  const suffix = stat.unit === 'seconds' ? ' s' : stat.unit === 'pixels' ? ' px' : '';
   const sign = ['seconds', 'pixels'].includes(stat.unit) || stat.id === 'normalVeinHits' ? '' : '+';
   return `${sign}${number(Math.round(stat.value * 100) / 100, 2)}${suffix}`;
 }
@@ -81,11 +81,18 @@ export function tooltipLines(result: ItemResult): TooltipLine[] {
     lines.push({ text: '', style: 'gap' });
     for (const stat of result.stats) lines.push({ text: `${stat.label}  ${gameValue(stat)}`, style: 'normal' });
   }
+  if (result.bonuses.length) {
+    lines.push({ text: '', style: 'gap' });
+    for (const bonus of result.bonuses) {
+      // The game colors each bonus by its roll, using the item quality rarity colors.
+      lines.push({ text: `✦ ${bonus.label} ${gameValue(bonus)}  ${number(bonus.roll, 2)}%`, style: 'bonus', color: rarityColors[rarityAt(bonus.roll)] });
+    }
+  }
   if (result.jewelSlots) {
     lines.push({ text: '', style: 'gap' }, { text: `Jewel slot 0 / ${result.jewelSlots}`, style: 'normal' });
   }
   if (item.maxUpgrade) {
-    const bonuses = result.bonusSlots !== undefined ? `      Bonuses 0 / ${result.bonusSlots}` : '';
+    const bonuses = result.bonusSlots !== undefined ? `      Bonuses ${result.bonuses.length} / ${result.bonusSlots}` : '';
     lines.push({ text: '', style: 'gap' },
       { text: `Upgrade level  +${result.upgrade} / +${item.maxUpgrade}${bonuses}`, style: 'normal' });
   }

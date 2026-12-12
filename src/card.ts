@@ -28,14 +28,12 @@ const maxTextWidth = 290 * k;
 const scale = 2;
 const fonts = {
   title: `600 ${15 * k}px "Card Lora"`, normal: `500 ${11.5 * k}px "Card Inter"`,
-  warn: `600 ${11.5 * k}px "Card Inter"`, corrupt: `500 ${11.5 * k}px "Card Inter"`, hint: `500 ${12 * k}px "Card Inter"`,
+  warn: `600 ${11.5 * k}px "Card Inter"`, bonus: `500 ${11.5 * k}px "Card Inter"`, corrupt: `500 ${11.5 * k}px "Card Inter"`, hint: `500 ${12 * k}px "Card Inter"`,
 };
 // Line boxes: the title is 15px at line-height 1.25 plus a 2px margin; other lines use line-height 1.5.
 // A blank tooltip line is a full line tall, as in the game.
-const heights = { title: (15 * 1.25 + 2) * k, normal: 11.5 * 1.5 * k, warn: 11.5 * 1.5 * k, corrupt: 11.5 * 1.5 * k, hint: 12 * 1.5 * k, gap: 11.5 * 1.5 * k };
+const heights = { title: (15 * 1.25 + 2) * k, normal: 11.5 * 1.5 * k, warn: 11.5 * 1.5 * k, bonus: 11.5 * 1.5 * k, corrupt: 11.5 * 1.5 * k, hint: 12 * 1.5 * k, gap: 11.5 * 1.5 * k };
 const icon = heights.title + heights.normal;
-
-export interface CardOptions { shareCode?: string }
 
 function iconPath(id: string) {
   const path = fileURLToPath(new URL(`${id}.png`, iconDir));
@@ -56,8 +54,9 @@ function fit(ctx: SKRSContext2D, text: string, font: string, maxWidth: number) {
 }
 
 /** Renders an item card laid out like the in-game tooltip, as a PNG buffer. */
-export async function renderCard(result: ItemResult, options: CardOptions = {}) {
-  const footer = ['Custom build', options.shareCode].filter(Boolean).join(' · ');
+export async function renderCard(result: ItemResult) {
+  // The share code goes in the Discord message instead: with bonuses it is too long for the card.
+  const footer = 'Custom build';
   const lines = ([...tooltipLines(result), { text: '', style: 'gap' }, { text: footer, style: 'hint' }] as TooltipLine[])
     .map(line => ({ ...line, text: collapse(line.text) }));
   const path = iconPath(result.item.id);
@@ -103,7 +102,7 @@ export async function renderCard(result: ItemResult, options: CardOptions = {}) 
     if (line.style !== 'gap') {
       const maxWidth = contentWidth - (index < 2 ? iconSpace : 0);
       fit(ctx, line.text, fonts[line.style], maxWidth);
-      ctx.fillStyle = index === 0 ? titleColor(result)
+      ctx.fillStyle = index === 0 ? titleColor(result) : line.color ? line.color
         : line.style === 'warn' || line.style === 'corrupt' || line.style === 'hint' ? theme[line.style] : theme.text;
       ctx.textBaseline = 'middle';
       const box = line.style === 'title' ? lineHeight - 2 * k : lineHeight;

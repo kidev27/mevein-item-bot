@@ -2,7 +2,8 @@ import { getItem, searchItems } from '../catalog.ts';
 import type { Item, Slot } from '../catalog.ts';
 import { renderCard } from '../card.ts';
 import { tooltipText } from '../present.ts';
-import { decodeBuild, encodeBuild } from '../share-code.ts';
+import { parseBonuses } from '../bonuses.ts';
+import { decodeBuild, shareCodeFor } from '../share-code.ts';
 import type { Build } from '../share-code.ts';
 import { calculateItem } from '../stats.ts';
 
@@ -43,12 +44,10 @@ export function resolveItem(input: string) {
 
 export async function cardReply(build: Build): Promise<CardReply> {
   const result = calculateItem(build.id, build);
-  const shareCode = encodeBuild({
-    id: result.item.id, quality: result.quality, upgrade: result.upgrade, corruption: result.corruption,
-  });
+  const shareCode = shareCodeFor(result);
   const [title, ...details] = tooltipText(result);
   const content = [`**${title}**`, ...details, `Share code: \`${shareCode}\``].join('\n');
-  const png = await renderCard(result, { shareCode });
+  const png = await renderCard(result);
   return {
     content,
     files: [{
@@ -59,11 +58,13 @@ export async function cardReply(build: Build): Promise<CardReply> {
   };
 }
 
-export function buildReply(input: { item: string; quality?: number | null; upgrade?: number | null; corruption?: number | null }) {
+export function buildReply(input: {
+  item: string; quality?: number | null; upgrade?: number | null; corruption?: number | null; bonuses?: string | null;
+}) {
   const item = resolveItem(input.item);
   return cardReply({
     id: item.id, quality: input.quality ?? undefined, upgrade: input.upgrade ?? 0,
-    corruption: input.corruption ?? undefined,
+    corruption: input.corruption ?? undefined, bonuses: input.bonuses ? parseBonuses(input.bonuses) : undefined,
   });
 }
 

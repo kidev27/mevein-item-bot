@@ -1,21 +1,18 @@
 import { catalog, getItem } from './catalog.ts';
 import type { Item, Line, Stat } from './catalog.ts';
 
-type Unit = 'number' | 'percent' | 'seconds' | 'pixels' | 'perSecond';
+type Unit = 'number' | 'percent' | 'seconds' | 'pixels';
 interface StatLine { id: string; label: string; value: number; unit: Unit }
-interface Options { quality?: number; upgrade?: number; corruption?: number }
+/** A bonus line: its stat, its roll in percent, and optionally the value shown in game. */
+export interface BonusInput { stat: Stat; roll: number; value?: number }
+interface Options { quality?: number; upgrade?: number; corruption?: number; bonuses?: BonusInput[] }
 
 const { rules } = catalog;
-const statLabels: Record<Stat, string> = {
-  mindmg: 'Min Damage', maxdmg: 'Max Damage', atkspd: 'Attack Speed',
-  hp: 'Max HP', defense: 'Defense', speed: 'Movement Speed', mp: 'Max MP',
-  mpreg: 'MP Regeneration', crit: 'Critical Chance',
-};
-const suffixes: Partial<Record<Unit, string>> = { seconds: ' s', pixels: ' px', perSecond: '/s' };
-const units: Partial<Record<Stat, Unit>> = { atkspd: 'percent', crit: 'percent', mpreg: 'perSecond' };
-// The game's tooltip order for base stats.
-const statOrder: Stat[] = ['mindmg', 'maxdmg', 'atkspd', 'defense', 'hp', 'mp', 'mpreg', 'speed', 'crit'];
-const wholeStats = new Set<Stat>(['mindmg', 'maxdmg', 'hp', 'defense', 'mp']);
+const suffixes: Partial<Record<Unit, string>> = { seconds: ' s', pixels: ' px' };
+const percentStats = new Set(rules.percentStats);
+const wholeStats = new Set(rules.wholeStats);
+const unitOf = (stat: Stat): Unit => percentStats.has(stat) ? 'percent' : 'number';
+const labelOf = (stat: Stat) => rules.statLabels[stat] ?? stat;
 const redBySlot = new Map<string, Item[]>();
 for (const item of catalog.items) {
   if (item.tier !== 'Red') continue;
@@ -24,15 +21,32 @@ for (const item of catalog.items) {
   redBySlot.set(item.slot, group);
 }
 
-function rounded(stat: Stat, value: number) {
-  return wholeStats.has(stat) ? Math.floor(value + 1e-9) : value;
+/** Whole-number stats round down for base lines and up for bonus lines, as in the client. */
+function rounded(stat: Stat, value: number, up = false) {
+  if (!wholeStats.has(stat)) return value;
+  return up ? Math.ceil(value - 1e-9) : Math.floor(value + 1e-9);
 }
+
+/** A value at upgrade `plus`; `extra` adds further minimum upgrade steps (used by Abyssal conversion). */
+type ValueAt = (piece: Item, plus: number, extra: number) => number;
+
+/** Abyssal pieces grow from their Red parents' +9 value toward their own value over the upgrade levels. */
+function converted(item: Item, upgrade: number, valueAt: ValueAt) {
+  const parents = item.conversionParents?.map(getItem) ?? redBySlot.get(item.slot);
+  if (!parents?.length) throw new Error(`Missing conversion parents for ${item.id}`);
+  const cap = rules.maxUpgrade;
+  const baseline = Math.max(...parents.map(parent => valueAt(parent, cap, 0)));
+  const end = valueAt(item, cap, cap);
+  return Math.max(baseline, baseline + (end - baseline) * upgrade / cap);
+}
+
+const curve = (quality: number) => (quality / 100) ** rules.qualityCurve;
 
 function ordinaryStat(item: Item, stat: Stat, line: Line, quality: number, upgrade: number, extra = 0) {
   const level = item.requiredLevel ?? 1;
   const lower = line.base + level * line.min;
   const upper = line.base + (level + 10) * line.max;
-  const value = (lower + (upper - lower) * (quality / 100) ** rules.qualityCurve) * item.power;
+  const value = (lower + (upper - lower) * curve(quality)) * item.power;
   const minimum = rules.minimumUpgradeGain[stat] ?? 0;
   const proportional = rules.proportionalUpgradeGain[stat] ?? 0;
   return rounded(stat, value + Math.max(minimum, proportional * value) * upgrade + minimum * extra);
@@ -44,15 +58,37 @@ function gearStat(item: Item, stat: Stat, line: Line, quality: number, upgrade: 
   if (!item.usesAbyssalScaling || !improvesWithUpgrade) {
     return ordinaryStat(item, stat, line, quality, upgrade);
   }
-  const parents = item.conversionParents?.map(getItem) ?? redBySlot.get(item.slot);
-  if (!parents?.length) throw new Error(`Missing conversion parents for ${item.id}`);
-  const cap = rules.maxUpgrade;
-  const baseline = Math.max(...parents.map(parent => ordinaryStat(parent, stat, line, quality, cap)));
-  const end = ordinaryStat(item, stat, line, quality, cap, cap);
-  return rounded(stat, Math.max(baseline, baseline + (end - baseline) * upgrade / cap));
+  return rounded(stat, converted(item, upgrade, (piece, plus, extra) =>
+    ordinaryStat(piece, stat, line, quality, plus, extra)));
 }
 
-function rarityAt(quality: number) {
+function ordinaryBonus(item: Item, stat: Stat, roll: number, plus: number, extra = 0) {
+  const [low, high] = rules.bonusRanges[stat];
+  const minimum = rules.minimumUpgradeGain[stat] ?? 0;
+  const size = (low + (high - low) * curve(roll)) * (item.requiredLevel ?? 1) * (rules.bonusWeights[item.slot] ?? 0);
+  return rounded(stat, Math.max(size, minimum) + minimum * (plus + extra), true);
+}
+
+function bonusValue(item: Item, stat: Stat, roll: number, upgrade: number) {
+  if (!item.usesAbyssalScaling) return ordinaryBonus(item, stat, roll, upgrade);
+  return rounded(stat, converted(item, upgrade, (piece, plus, extra) => ordinaryBonus(piece, stat, roll, plus, extra)), true);
+}
+
+function bonusLines(item: Item, bonuses: BonusInput[], baseStats: Stat[], slots: number, upgrade: number) {
+  if (bonuses.length > slots) throw new Error(`${item.name} at this quality has ${slots} bonus slot${slots === 1 ? '' : 's'}.`);
+  const seen = new Set<Stat>();
+  return bonuses.map(({ stat, roll, value }) => {
+    // shortcut: weapons may roll only their class's main attribute in game; not enforced, add if users hit it.
+    if (!(stat in rules.bonusRanges) || baseStats.includes(stat)) throw new Error(`${labelOf(stat)} can't roll as a bonus on ${item.name}.`);
+    if (seen.has(stat)) throw new Error(`${labelOf(stat)} appears twice; each bonus stat can roll once.`);
+    seen.add(stat);
+    if (!Number.isFinite(roll) || roll < 0 || roll > rules.maxQuality) throw new Error(`Bonus rolls must be from 0 to ${rules.maxQuality}%.`);
+    if (value !== undefined && !Number.isFinite(value)) throw new Error(`Bonus value for ${labelOf(stat)} must be a number.`);
+    return { ...line(stat, labelOf(stat), value ?? bonusValue(item, stat, roll, upgrade), unitOf(stat)), roll, entered: value !== undefined };
+  });
+}
+
+export function rarityAt(quality: number) {
   const { red, orange, yellow, green } = rules.rarityThresholds;
   if (quality >= red) return 'Legendary';
   if (quality >= orange) return 'Epic';
@@ -116,14 +152,16 @@ export function calculateItem(id: string, options: Options = {}) {
   const wear = Math.max(0, 1 - rules.corruptionWear * corruption);
   const profile = rules.profiles[item.slot];
   if (quality !== undefined && !profile) throw new Error(`Missing base stat profile for ${item.slot}`);
-  const stats = quality === undefined ? specialStats(item, upgrade) :
-    statOrder.filter(stat => profile?.[stat]).map(stat =>
-      line(stat, statLabels[stat], rounded(stat, gearStat(item, stat, profile![stat]!, quality, upgrade) * wear), units[stat]));
+  const baseStats = rules.statOrder.filter(stat => profile?.[stat]);
+  const stats = quality === undefined ? specialStats(item, upgrade) : baseStats.map(stat =>
+    line(stat, labelOf(stat), rounded(stat, gearStat(item, stat, profile![stat]!, quality, upgrade) * wear), unitOf(stat)));
   const rarity = quality === undefined ? undefined : rarityAt(quality);
+  const bonusSlots = rarity && rules.bonusLines[rarity.toLowerCase() as keyof typeof rules.bonusLines];
+  // shortcut: mounts and pets also roll bonuses in game, with their own levels; gear only for now.
+  if (options.bonuses?.length && bonusSlots === undefined) throw new Error(`Bonuses on ${item.name} aren't supported yet.`);
   return {
-    item, upgrade, quality, rarity, corruption,
-    // Empty slots a fresh build of this quality has; a preview never fills them.
-    bonusSlots: rarity && rules.bonusLines[rarity.toLowerCase() as keyof typeof rules.bonusLines],
+    item, upgrade, quality, rarity, corruption, bonusSlots,
+    bonuses: bonusLines(item, options.bonuses ?? [], baseStats, bonusSlots ?? 0, upgrade),
     jewelSlots: rarity && (rarity === 'Legendary' ? rules.legendaryJewelSlots : rules.jewelSlots),
     stats, source: catalog.source,
   };

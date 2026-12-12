@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 
 export type Slot = 'weapon' | 'helmet' | 'armor' | 'boots' | 'ring' | 'necklace' | 'cape' | 'mount' | 'pet' | 'tool';
 type Kind = 'equipment' | 'mount' | 'pet' | 'tool' | 'wedding_wear' | 'wedding_ring';
-type Stat = 'mindmg' | 'maxdmg' | 'atkspd' | 'hp' | 'defense' | 'speed' | 'mp' | 'mpreg' | 'crit';
+// Stat IDs come from the client snapshot (rules.statOrder), so new stats need no code change.
+type Stat = string;
 
 export interface Item {
   id: string;
@@ -47,6 +48,12 @@ interface Catalog {
     jewelSlots: number;
     legendaryJewelSlots: number;
     corruptionWear: number;
+    bonusRanges: Record<Stat, [number, number]>;
+    bonusWeights: Partial<Record<Slot, number>>;
+    statOrder: Stat[];
+    statLabels: Record<Stat, string>;
+    percentStats: Stat[];
+    wholeStats: Stat[];
     mountSpeedPerUpgrade: number;
     petPickupRange: number;
     weddingHealth: number;

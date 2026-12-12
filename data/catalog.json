@@ -169,6 +169,135 @@
     "jewelSlots": 1,
     "legendaryJewelSlots": 2,
     "corruptionWear": 0.03,
+    "bonusRanges": {
+      "str": [
+        0.08,
+        0.45
+      ],
+      "sta": [
+        0.08,
+        0.45
+      ],
+      "dex": [
+        0.08,
+        0.45
+      ],
+      "int": [
+        0.08,
+        0.45
+      ],
+      "wis": [
+        0.08,
+        0.45
+      ],
+      "luck": [
+        0.08,
+        0.45
+      ],
+      "hp": [
+        0.2,
+        0.8
+      ],
+      "mp": [
+        0.2,
+        0.5
+      ],
+      "hpreg": [
+        0.002,
+        0.02
+      ],
+      "mpreg": [
+        0.002,
+        0.01
+      ],
+      "mindmg": [
+        0.03,
+        0.13
+      ],
+      "maxdmg": [
+        0.1,
+        0.2
+      ],
+      "defense": [
+        0.1,
+        0.8
+      ],
+      "crit": [
+        0.0001,
+        0.0005
+      ],
+      "find": [
+        0.0001,
+        0.0015
+      ]
+    },
+    "bonusWeights": {
+      "weapon": 1,
+      "armor": 1,
+      "helmet": 0.3,
+      "boots": 0.4,
+      "cape": 0.4,
+      "ring": 0.2,
+      "necklace": 0.3,
+      "mount": 0.3,
+      "pet": 0.3
+    },
+    "statOrder": [
+      "mindmg",
+      "maxdmg",
+      "atkspd",
+      "defense",
+      "hp",
+      "mp",
+      "hpreg",
+      "mpreg",
+      "speed",
+      "crit",
+      "find",
+      "str",
+      "sta",
+      "dex",
+      "int",
+      "wis",
+      "luck"
+    ],
+    "statLabels": {
+      "mindmg": "Min Damage",
+      "maxdmg": "Max Damage",
+      "atkspd": "Attack Speed",
+      "defense": "Defense",
+      "hp": "Max HP",
+      "mp": "Max MP",
+      "hpreg": "HP Regen per second",
+      "mpreg": "MP Regen per second",
+      "speed": "Movement Speed",
+      "crit": "Critical Chance",
+      "find": "Item Find",
+      "str": "STR",
+      "sta": "STA",
+      "dex": "DEX",
+      "int": "INT",
+      "wis": "WIS",
+      "luck": "LUCK"
+    },
+    "percentStats": [
+      "atkspd",
+      "crit",
+      "find"
+    ],
+    "wholeStats": [
+      "mindmg",
+      "maxdmg",
+      "defense",
+      "hp",
+      "mp",
+      "str",
+      "sta",
+      "dex",
+      "int",
+      "wis",
+      "luck"
+    ],
     "mountSpeedPerUpgrade": 0.05,
     "petPickupRange": 350,
     "weddingHealth": 69,

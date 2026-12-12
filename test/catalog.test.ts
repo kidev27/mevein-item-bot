@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { catalog, searchItems } from '../src/catalog.ts';
 import { calculateItem, formatStat } from '../src/stats.ts';
 import { tooltipText } from '../src/present.ts';
+import { parseBonuses } from '../src/bonuses.ts';
+import type { BonusInput } from '../src/stats.ts';
 
 const slotCounts = {
   weapon: 80, helmet: 15, armor: 17, boots: 9, ring: 12,
@@ -47,6 +49,23 @@ test('corruption wears base stats down like the in-game Bloodmoon Dragon Bow', (
   assert.equal(tooltipText(result).at(-1), 'Corruption: 2');
   assert.throws(() => calculateItem('mount_pony', { corruption: 1 }), /cannot be corrupted/);
   assert.throws(() => calculateItem('bow_15', { corruption: 34 }), /Corruption must be/);
+});
+
+test('bonus lines match in-game rolls, and entered values are kept', () => {
+  const bonuses = (id: string, list: BonusInput[]) =>
+    calculateItem(id, { quality: 100, bonuses: list }).bonuses.map(formatStat);
+  assert.deepEqual(bonuses('bow_15', parseBonuses('✦ STA 73%, Critical Chance 53%, DEX 73%')), ['19', '1.4%', '19']);
+  assert.deepEqual(bonuses('rod_15', parseBonuses('WIS 55%, LUCK 67%')), ['13', '16']);
+  // Max MP is retuned on the live server, so an entered value wins over the client default.
+  assert.deepEqual(bonuses('rod_15', parseBonuses('Max MP +84 53%, MP Regen +28.49 60%')), ['84', '28.49']);
+  assert.deepEqual(parseBonuses('crit +1.4% 53%'), [{ stat: 'crit', roll: 53, value: 0.014 }]);
+  assert.throws(() => parseBonuses('Speedy +3 50%'), /Unknown bonus stat/);
+  assert.throws(() => parseBonuses('STA plenty'), /Couldn't read/);
+  assert.throws(() => calculateItem('bow_15', { bonuses: parseBonuses('Min Damage 50%') }), /can't roll as a bonus/);
+  assert.throws(() => calculateItem('bow_15', { bonuses: parseBonuses('STA 50%, STA 60%') }), /appears twice/);
+  assert.throws(() => calculateItem('bow_15', { quality: 50, bonuses: parseBonuses('STA 1%, DEX 1%, WIS 1%') }), /2 bonus slots/);
+  assert.throws(() => calculateItem('mount_pony', { bonuses: parseBonuses('STA 50%') }), /aren't supported/);
+  assert.ok(calculateItem('bow_17', { upgrade: 4, bonuses: parseBonuses('STA 100%') }).bonuses[0].value > 0);
 });
 
 test('every wearable item has finite stats at its supported endpoints', () => {

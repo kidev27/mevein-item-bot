@@ -32,6 +32,7 @@ async function handle(interaction: Interaction) {
         quality: interaction.options.getNumber('quality'),
         upgrade: interaction.options.getInteger('upgrade'),
         corruption: interaction.options.getInteger('corruption'),
+        bonuses: interaction.options.getString('bonuses'),
       });
     await interaction.reply(reply);
   } catch (error) {

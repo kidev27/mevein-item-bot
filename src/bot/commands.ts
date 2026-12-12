@@ -20,7 +20,9 @@ export const itemCommand = new SlashCommandBuilder()
       .setMinValue(0).setMaxValue(maxUpgrade))
     .addIntegerOption(option => option
       .setName('corruption').setDescription('Corruption from bonus rerolls (default 0)')
-      .setMinValue(0).setMaxValue(Math.floor(1 / catalog.rules.corruptionWear))))
+      .setMinValue(0).setMaxValue(Math.floor(1 / catalog.rules.corruptionWear)))
+    .addStringOption(option => option
+      .setName('bonuses').setDescription('Bonus lines as shown in game, e.g. STA +19 73%, Max MP +84 55%')))
   .addSubcommand(sub => sub
     .setName('view')
     .setDescription('Recreate an item card from a share code')
