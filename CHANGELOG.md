@@ -1,0 +1,19 @@
+# Changelog
+
+## 0.1.0 — 2026-12-12
+
+First release: a Discord bot you can run in your own server.
+
+### Added
+- `/item build` posts a PNG card laid out like the in-game tooltip, with the item's official icon and a share code.
+- `/item raw` posts the same stats as text, `/item view` recreates a card from a share code, `/item search` finds items by name and slot, and `/item help` lists the commands.
+- Quality, upgrade level, corruption, bonus lines and jewels, checked against the game's rules. Bonus lines are colored by roll, as in the live game.
+- Merchant sell price on the card.
+- **Share code**, **Command** and **Stats as text** buttons under each card.
+- `npm run card` and `npm run item` to render cards and calculate stats locally.
+- Item data from public client build 3bab18485f8b, with [live tuning](data/live-tuning.json) for values the live server changes.
+
+### Known limits
+- Max MP and MP Regen bonus values are tuned on the live server; enter the values to match an item exactly.
+- Mount and pet bonus lines aren't supported yet.
+- Official icons aren't in the repository. Run `npm run icons` to export them.

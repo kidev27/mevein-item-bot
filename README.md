@@ -71,6 +71,8 @@ Commands registered to a test server appear immediately. If you leave `DISCORD_G
 | `/item search` | `query` (required), `slot` (optional). Only you see the results. |
 | `/item help` | Lists the commands. Only you see it. The list is built from the command definitions, so it stays current. |
 
+Every card has three buttons: **Share code**, **Command** (an `/item view` command that posts the same card) and **Stats as text**. Each replies only to the person who clicks it, as plain text they can copy.
+
 Errors, such as an unknown item or an out-of-range upgrade, are only shown to the person who ran the command.
 
 ## Data and accuracy
@@ -89,4 +91,4 @@ Errors, such as an unknown item or an out-of-range upgrade, are only shown to th
 
 ## Contributing
 
-See [the development workflow](CONTRIBUTING.md) for branch names, checks, pull requests, and when to cut a release.
+See [the changelog](CHANGELOG.md) for what each release contains and [the development workflow](CONTRIBUTING.md) for branch names, checks, pull requests, and when to cut a release.

@@ -22,6 +22,6 @@ The repository is maintained under `kidev27`. Keep commit authorship and committ
 
 Use the GitHub release page and a version tag when a change is ready for people to install or run. Keep ordinary documentation and cleanup changes on `main` and batch them into the next meaningful release. Keep earlier version tags pointing at their original commits.
 
-The first tagged release is planned for a testable Discord build that can render a wearable item and reproduce a build from its share code. Before tagging, run the local suite, verify sample PNGs, and exercise the slash commands in a private Discord test server.
+Add the release's changes to [CHANGELOG.md](CHANGELOG.md) and bump `version` in `package.json`. Before tagging, run the local suite, verify sample PNGs, and exercise the slash commands in a private Discord test server.
 
 Keep Discord credentials in local environment variables or a local `.env` file. Use placeholders in any committed example configuration.
