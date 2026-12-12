@@ -23,7 +23,8 @@ const theme = {
 };
 const padX = 12 * k;
 const padY = 9 * k;
-const width = 290 * k + padX * 2;
+// The tooltip shrinks to its longest line, up to a 290px maximum width.
+const maxTextWidth = 290 * k;
 const scale = 2;
 const fonts = {
   title: `600 ${15 * k}px "Card Lora"`, normal: `500 ${11.5 * k}px "Card Inter"`,
@@ -41,6 +42,9 @@ function iconPath(id: string) {
   return existsSync(path) ? path : undefined;
 }
 
+/** Collapses runs of spaces as the browser does in the game's tooltip. */
+const collapse = (text: string) => text.replace(/\s+/g, ' ').trim();
+
 /** Shrinks a line's font until it fits. */
 function fit(ctx: SKRSContext2D, text: string, font: string, maxWidth: number) {
   ctx.font = font;
@@ -53,9 +57,20 @@ function fit(ctx: SKRSContext2D, text: string, font: string, maxWidth: number) {
 
 /** Renders an item card laid out like the in-game tooltip, as a PNG buffer. */
 export async function renderCard(result: ItemResult, options: CardOptions = {}) {
-  const footer = [result.quality === undefined ? 'Custom build' : 'Custom build  ·  base stats', options.shareCode]
-    .filter(Boolean).join('  ·  ');
-  const lines: TooltipLine[] = [...tooltipLines(result), { text: '', style: 'gap' }, { text: footer, style: 'hint' }];
+  const footer = ['Custom build', options.shareCode].filter(Boolean).join(' · ');
+  const lines = ([...tooltipLines(result), { text: '', style: 'gap' }, { text: footer, style: 'hint' }] as TooltipLine[])
+    .map(line => ({ ...line, text: collapse(line.text) }));
+  const path = iconPath(result.item.id);
+  const iconSpace = path ? icon + 8 : 0;
+
+  // Size the box to its content, like the browser does for the game's tooltip.
+  const measure = createCanvas(1, 1).getContext('2d');
+  const contentWidth = Math.min(maxTextWidth, Math.max(...lines.map((line, index) => {
+    if (line.style === 'gap') return 0;
+    measure.font = fonts[line.style];
+    return Math.ceil(measure.measureText(line.text).width) + (index < 2 ? iconSpace : 0);
+  })));
+  const width = contentWidth + padX * 2;
   const height = padY * 2 + lines.reduce((sum, line) => sum + heights[line.style], 0);
   const canvas = createCanvas(Math.ceil(width * scale), Math.ceil(height * scale));
   const ctx = canvas.getContext('2d');
@@ -71,21 +86,22 @@ export async function renderCard(result: ItemResult, options: CardOptions = {}) 
   ctx.stroke();
 
   // Official icon in the top-right corner, beside the title and type lines
-  const iconX = width - padX - icon;
-  ctx.beginPath();
-  ctx.roundRect(iconX, padY, icon, icon, 4);
-  ctx.fillStyle = theme.slot;
-  ctx.fill();
-  ctx.strokeStyle = theme.slotEdge;
-  ctx.stroke();
-  const path = iconPath(result.item.id);
-  if (path) ctx.drawImage(await loadImage(path), iconX + 2, padY + 2, icon - 4, icon - 4);
+  if (path) {
+    const iconX = width - padX - icon;
+    ctx.beginPath();
+    ctx.roundRect(iconX, padY, icon, icon, 4);
+    ctx.fillStyle = theme.slot;
+    ctx.fill();
+    ctx.strokeStyle = theme.slotEdge;
+    ctx.stroke();
+    ctx.drawImage(await loadImage(path), iconX + 2, padY + 2, icon - 4, icon - 4);
+  }
 
   let y = padY;
   lines.forEach((line, index) => {
     const lineHeight = heights[line.style];
     if (line.style !== 'gap') {
-      const maxWidth = width - padX * 2 - (index < 2 ? icon + 8 : 0);
+      const maxWidth = contentWidth - (index < 2 ? iconSpace : 0);
       fit(ctx, line.text, fonts[line.style], maxWidth);
       ctx.fillStyle = index === 0 ? titleColor(result)
         : line.style === 'warn' || line.style === 'corrupt' || line.style === 'hint' ? theme[line.style] : theme.text;
