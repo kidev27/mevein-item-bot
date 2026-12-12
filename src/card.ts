@@ -56,7 +56,7 @@ function fit(ctx: SKRSContext2D, text: string, font: string, maxWidth: number) {
 /** Renders an item card laid out like the in-game tooltip, as a PNG buffer. */
 export async function renderCard(result: ItemResult) {
   // The share code goes in the Discord message instead: with bonuses it is too long for the card.
-  const footer = 'Custom build';
+  const footer = 'Generated';
   // The merchant price is on the card only, as in the game's tooltip; /item raw leaves it out.
   const price = result.sellPrice === undefined ? "Can't be sold" : `Sells for ${result.sellPrice.toLocaleString('en-US')} gold`;
   const lines = ([...tooltipLines(result), { text: price, style: 'hint' }, { text: '', style: 'gap' }, { text: footer, style: 'hint' }] as TooltipLine[])
