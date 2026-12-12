@@ -8,6 +8,9 @@
 - Bot logo in `assets/logo.png`, drawn by `scripts/make-logo.mjs`.
 - README section on hosting the bot for other servers.
 
+### Fixed
+- `/item` is now a server-only command, so cards are always posted for the whole channel instead of privately.
+
 ## 0.1.0 — 2026-12-12
 
 First release: a Discord bot you can run in your own server.

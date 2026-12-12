@@ -91,3 +91,8 @@ test('the slash command definition exposes build, raw, view, search, and help', 
   assert.deepEqual(item.options?.map(option => option.name), ['build', 'raw', 'view', 'search', 'help']);
   assert.match(helpReply(), /\*\*\/item raw\*\* item \[quality\]/);
 });
+
+test('/item is a server command, so cards are public to the channel', () => {
+  assert.deepEqual(commands[0].integration_types, [0]);
+  assert.deepEqual(commands[0].contexts, [0]);
+});

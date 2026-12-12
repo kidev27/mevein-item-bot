@@ -1,4 +1,4 @@
-import { SlashCommandBuilder } from 'discord.js';
+import { ApplicationIntegrationType, InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import type { SlashCommandSubcommandBuilder } from 'discord.js';
 import { catalog } from '../catalog.ts';
 
@@ -26,6 +26,9 @@ const withBuildOptions = (sub: SlashCommandSubcommandBuilder) => sub
 export const itemCommand = new SlashCommandBuilder()
   .setName('item')
   .setDescription('Build and share Mevein item cards')
+  // Server installs only: a command run from a personal (user) install can be forced private by server settings.
+  .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
+  .setContexts(InteractionContextType.Guild)
   .addSubcommand(sub => withBuildOptions(sub
     .setName('build')
     .setDescription('Post an item card image and its share code')))
