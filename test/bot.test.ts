@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  autocompleteItems, buildReply, helpReply, rawReply, resolveItem, searchReply, toBuild, viewReply,
+  autocompleteItems, buildReply, cardButtonReply, helpReply, rawReply, resolveItem, searchReply, toBuild, viewReply,
 } from '../src/bot/handlers.ts';
 import { commands } from '../src/bot/commands.ts';
 import { decodeBuild, encodeBuild } from '../src/share-code.ts';
@@ -63,6 +63,15 @@ test('/item build accepts bonuses copied from the game', async () => {
   assert.match(raw, /✦ WIS \+13 55%\n✦ Max MP \+84 53%/);
   assert.match(raw, /Bonuses 2 \/ 4/);
   assert.equal((await viewReply('mv1:rod_15:q100:u0:bwis@55:bmp@53=84')).content, built.content);
+});
+
+test('card buttons privately return the share code or the stats text', async () => {
+  const card = await buildReply({ item: 'bow_17', upgrade: 6, jewels: 'Topaz +4' });
+  assert.deepEqual(card.components[0].components.map(button => [button.custom_id, button.label]),
+    [['card:code', 'Share code'], ['card:raw', 'Stats as text']]);
+  assert.equal(cardButtonReply('card:code', card.content), 'mv1:bow_17:q100:u6:jtopaz+4');
+  assert.equal(cardButtonReply('card:raw', card.content), rawReply(decodeBuild('mv1:bow_17:q100:u6:jtopaz+4')));
+  assert.throws(() => cardButtonReply('card:code', 'no code here'), /no share code/);
 });
 
 test('omitted options use defaults and every category renders', async () => {

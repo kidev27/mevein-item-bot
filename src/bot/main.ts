@@ -2,7 +2,7 @@ import { Client, Events, GatewayIntentBits, MessageFlags } from 'discord.js';
 import type { Interaction } from 'discord.js';
 import type { Slot } from '../catalog.ts';
 import { discordEnv } from './env.ts';
-import { autocompleteItems, buildReply, helpReply, rawReply, searchReply, toBuild, viewReply } from './handlers.ts';
+import { autocompleteItems, buildReply, cardButtonReply, helpReply, rawReply, searchReply, toBuild, viewReply } from './handlers.ts';
 
 const { token } = discordEnv(['DISCORD_TOKEN']);
 
@@ -11,6 +11,16 @@ const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 async function handle(interaction: Interaction) {
   if (interaction.isAutocomplete() && interaction.commandName === 'item') {
     await interaction.respond(autocompleteItems(interaction.options.getFocused()));
+    return;
+  }
+  if (interaction.isButton() && interaction.customId.startsWith('card:')) {
+    let content: string;
+    try {
+      content = cardButtonReply(interaction.customId, interaction.message.content);
+    } catch (error) {
+      content = error instanceof Error ? error.message : 'Something went wrong.';
+    }
+    await interaction.reply({ content, flags: MessageFlags.Ephemeral });
     return;
   }
   if (!interaction.isChatInputCommand() || interaction.commandName !== 'item') return;

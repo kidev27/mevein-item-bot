@@ -1,3 +1,4 @@
+import { ButtonStyle, ComponentType } from 'discord.js';
 import { getItem, searchItems } from '../catalog.ts';
 import type { Item, Slot } from '../catalog.ts';
 import { renderCard } from '../card.ts';
@@ -12,6 +13,25 @@ import { commands } from './commands.ts';
 export interface CardReply {
   content: string;
   files: { attachment: Buffer; name: string; description: string }[];
+  components: typeof cardButtons[];
+}
+
+// Buttons under each card. Discord caps a button ID at 100 characters and share codes can be longer,
+// so the buttons carry no code: handleCardButton reads it from the message they are attached to.
+const button = (custom_id: string, label: string) => ({ type: ComponentType.Button, style: ButtonStyle.Secondary, custom_id, label });
+const cardButtons = {
+  type: ComponentType.ActionRow,
+  components: [button('card:code', 'Share code'), button('card:raw', 'Stats as text')],
+};
+
+/** The private reply to a card button, from the card message's text. */
+export function cardButtonReply(customId: string, messageContent: string) {
+  const code = messageContent.match(/`(mv1:[^`]+)`/)?.[1];
+  if (!code) throw new Error('This card has no share code to read.');
+  // The code alone, without formatting, so long-press → Copy Text copies exactly the code.
+  if (customId === 'card:code') return code;
+  if (customId === 'card:raw') return rawReply(decodeBuild(code));
+  throw new Error('Unknown button.');
 }
 
 const maxChoices = 25;
@@ -54,6 +74,7 @@ export async function cardReply(build: Build): Promise<CardReply> {
       name: `${result.item.id}.png`,
       description: [title, ...details].join('. ').slice(0, 1024),
     }],
+    components: [cardButtons],
   };
 }
 
