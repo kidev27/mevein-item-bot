@@ -46,6 +46,7 @@ interface Catalog {
     bonusLines: Record<'common' | 'uncommon' | 'rare' | 'epic' | 'legendary', number>;
     jewelSlots: number;
     legendaryJewelSlots: number;
+    corruptionWear: number;
     mountSpeedPerUpgrade: number;
     petPickupRange: number;
     weddingHealth: number;

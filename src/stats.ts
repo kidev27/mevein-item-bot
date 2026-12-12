@@ -3,7 +3,7 @@ import type { Item, Line, Stat } from './catalog.ts';
 
 type Unit = 'number' | 'percent' | 'seconds' | 'pixels' | 'perSecond';
 interface StatLine { id: string; label: string; value: number; unit: Unit }
-interface Options { quality?: number; upgrade?: number }
+interface Options { quality?: number; upgrade?: number; corruption?: number }
 
 const { rules } = catalog;
 const statLabels: Record<Stat, string> = {
@@ -106,14 +106,22 @@ export function calculateItem(id: string, options: Options = {}) {
   if (quality !== undefined && (!Number.isFinite(quality) || quality < 0 || quality > rules.maxQuality)) {
     throw new Error(`Quality must be from 0 to ${rules.maxQuality}.`);
   }
+  const corruption = options.corruption ?? 0;
+  const maxCorruption = Math.floor(1 / rules.corruptionWear);
+  if (corruption && quality === undefined) throw new Error(`${item.name} cannot be corrupted.`);
+  if (!Number.isInteger(corruption) || corruption < 0 || corruption > maxCorruption) {
+    throw new Error(`Corruption must be a whole number from 0 to ${maxCorruption}.`);
+  }
+  // Each point of corruption wears base stats down by a fixed share, as in the game client.
+  const wear = Math.max(0, 1 - rules.corruptionWear * corruption);
   const profile = rules.profiles[item.slot];
   if (quality !== undefined && !profile) throw new Error(`Missing base stat profile for ${item.slot}`);
   const stats = quality === undefined ? specialStats(item, upgrade) :
     statOrder.filter(stat => profile?.[stat]).map(stat =>
-      line(stat, statLabels[stat], gearStat(item, stat, profile![stat]!, quality, upgrade), units[stat]));
+      line(stat, statLabels[stat], rounded(stat, gearStat(item, stat, profile![stat]!, quality, upgrade) * wear), units[stat]));
   const rarity = quality === undefined ? undefined : rarityAt(quality);
   return {
-    item, upgrade, quality, rarity,
+    item, upgrade, quality, rarity, corruption,
     // Empty slots a fresh build of this quality has; a preview never fills them.
     bonusSlots: rarity && rules.bonusLines[rarity.toLowerCase() as keyof typeof rules.bonusLines],
     jewelSlots: rarity && (rarity === 'Legendary' ? rules.legendaryJewelSlots : rules.jewelSlots),
@@ -123,7 +131,7 @@ export function calculateItem(id: string, options: Options = {}) {
 
 export function formatStat(stat: StatLine) {
   const value = stat.unit === 'percent'
-    ? stat.value.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 1 })
+    ? `${(stat.value * 100).toLocaleString('en-US', { maximumFractionDigits: 1 })}%` // same rounding as the game
     : stat.value.toLocaleString('en-US', { maximumFractionDigits: 2 });
   return value + (suffixes[stat.unit] ?? '');
 }

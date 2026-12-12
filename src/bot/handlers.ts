@@ -43,7 +43,9 @@ export function resolveItem(input: string) {
 
 export async function cardReply(build: Build): Promise<CardReply> {
   const result = calculateItem(build.id, build);
-  const shareCode = encodeBuild({ id: result.item.id, quality: result.quality, upgrade: result.upgrade });
+  const shareCode = encodeBuild({
+    id: result.item.id, quality: result.quality, upgrade: result.upgrade, corruption: result.corruption,
+  });
   const [title, ...details] = tooltipText(result);
   const content = [`**${title}**`, ...details, `Share code: \`${shareCode}\``].join('\n');
   const png = await renderCard(result, { shareCode });
@@ -57,9 +59,12 @@ export async function cardReply(build: Build): Promise<CardReply> {
   };
 }
 
-export function buildReply(input: { item: string; quality?: number | null; upgrade?: number | null }) {
+export function buildReply(input: { item: string; quality?: number | null; upgrade?: number | null; corruption?: number | null }) {
   const item = resolveItem(input.item);
-  return cardReply({ id: item.id, quality: input.quality ?? undefined, upgrade: input.upgrade ?? 0 });
+  return cardReply({
+    id: item.id, quality: input.quality ?? undefined, upgrade: input.upgrade ?? 0,
+    corruption: input.corruption ?? undefined,
+  });
 }
 
 export function viewReply(code: string) {

@@ -168,6 +168,7 @@
     },
     "jewelSlots": 1,
     "legendaryJewelSlots": 2,
+    "corruptionWear": 0.03,
     "mountSpeedPerUpgrade": 0.05,
     "petPickupRange": 350,
     "weddingHealth": 69,

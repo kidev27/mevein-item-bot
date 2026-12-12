@@ -4,7 +4,7 @@ export type ItemResult = ReturnType<typeof calculateItem>;
 type StatLine = ItemResult['stats'][number];
 
 /** One tooltip line. Styles follow the in-game tooltip: title, normal, warn (UNIQUE), hint, gap. */
-export interface TooltipLine { text: string; style: 'title' | 'normal' | 'warn' | 'hint' | 'gap' }
+export interface TooltipLine { text: string; style: 'title' | 'normal' | 'warn' | 'corrupt' | 'hint' | 'gap' }
 
 // Labels from the game client's tooltip.
 const slotNames: Record<string, string> = {
@@ -89,6 +89,7 @@ export function tooltipLines(result: ItemResult): TooltipLine[] {
     lines.push({ text: '', style: 'gap' },
       { text: `Upgrade level  +${result.upgrade} / +${item.maxUpgrade}${bonuses}`, style: 'normal' });
   }
+  if (result.corruption) lines.push({ text: `Corruption: ${result.corruption}`, style: 'corrupt' });
   return lines;
 }
 

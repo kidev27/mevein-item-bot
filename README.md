@@ -27,6 +27,7 @@ npm test
 npm run card -- bow_17 --quality 100 --upgrade 4
 npm run card -- boots_15 --quality 99
 npm run card -- pickaxe --upgrade 6
+npm run card -- bow_15 --quality 100 --corruption 2
 npm run card -- mv1:abyss_wings_17:q99:u9
 ```
 
@@ -62,7 +63,7 @@ Commands registered to a test server appear immediately. If you leave `DISCORD_G
 
 | Command | Options |
 | --- | --- |
-| `/item build` | `item` (required, autocompletes), `quality` (default 100), `upgrade` (default +0) |
+| `/item build` | `item` (required, autocompletes), `quality` (default 100), `upgrade` (default +0), `corruption` (default 0) |
 | `/item view` | `code` (required): a share code such as `mv1:bow_17:q100:u4` |
 | `/item search` | `query` (required), `slot` (optional). Only you see the results. |
 
@@ -72,8 +73,9 @@ Errors, such as an unknown item or an out-of-range upgrade, are only shown to th
 
 - [Catalog snapshot](data/catalog.json) contains normalized item metadata and base-stat rules from public build [3bab18485f8b](https://mevein.com/main.js?v=3bab18485f8b). Its SHA-256 is recorded with the data.
 - [Calculator](src/stats.ts) implements standard gear, Abyssal conversion, boss cape parents, and rules for mount speed, pet pickups, tools, and wedding gear. [Card text](src/present.ts) follows the game's tooltip labels, line order, and number formatting.
-- Tests check calculator results against in-game tooltips, including the 100% +4 Abyssal Wyrmstring Bow and the 99% Crimson Sabatons.
-- Cards show base stats with empty bonus and jewel slots. They don't include rolled bonuses, jewels, corruption, or character buffs. A preview doesn't mean that quality or upgrade level is obtainable for that item on the live server.
+- Tests check calculator results against in-game tooltips, including the 100% +4 Abyssal Wyrmstring Bow, the 99% Crimson Sabatons, and a 100% Bloodmoon Dragon Bow with Corruption 2.
+- Corruption lowers each base stat by 3% per point, as in the game. Share codes include it as `:c2`.
+- Cards show base stats with empty bonus and jewel slots. They don't include rolled bonuses, jewels, or character buffs. A preview doesn't mean that quality or upgrade level is obtainable for that item on the live server.
 - Regenerate the pinned snapshot with `node scripts/import-client.mjs /path/to/public-client.js`. A new build requires reviewing its data layout and rules before changing the pinned checksum.
 
 ## Contributing

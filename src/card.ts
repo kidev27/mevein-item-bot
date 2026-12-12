@@ -15,21 +15,24 @@ for (const file of ['Inter_500Medium.ttf', 'Inter_600SemiBold.ttf']) {
 /** Official item icons, exported by `npm run icons` as assets/items/<item id>.png. */
 const iconDir = new URL('../assets/items/', import.meta.url);
 
-// Colors and proportions from the game's tooltip stylesheet, enlarged ~1.25× for Discord.
+// Colors and measurements from the game's tooltip stylesheet (#tip), enlarged 1.25× for Discord.
+const k = 1.25;
 const theme = {
   background: 'rgba(6, 13, 11, 0.97)', edge: 'rgba(214, 180, 108, 0.5)', text: '#d9d2bf',
-  warn: '#ffb070', hint: 'rgba(157, 179, 169, 0.55)', slot: '#0d1714', slotEdge: 'rgba(214, 180, 108, 0.25)',
+  warn: '#ffb070', corrupt: '#c9a2ff', hint: 'rgba(157, 179, 169, 0.55)', slot: '#0d1714', slotEdge: 'rgba(214, 180, 108, 0.25)',
 };
-const width = 380;
+const padX = 12 * k;
+const padY = 9 * k;
+const width = 290 * k + padX * 2;
 const scale = 2;
-const padX = 15;
-const padY = 12;
-const icon = 64;
 const fonts = {
-  title: '600 19px "Card Lora"', normal: '500 14px "Card Inter"',
-  warn: '600 14px "Card Inter"', hint: '500 12.5px "Card Inter"',
+  title: `600 ${15 * k}px "Card Lora"`, normal: `500 ${11.5 * k}px "Card Inter"`,
+  warn: `600 ${11.5 * k}px "Card Inter"`, corrupt: `500 ${11.5 * k}px "Card Inter"`, hint: `500 ${12 * k}px "Card Inter"`,
 };
-const heights = { title: 24, normal: 21, warn: 21, hint: 18, gap: 8 };
+// Line boxes: the title is 15px at line-height 1.25 plus a 2px margin; other lines use line-height 1.5.
+// A blank tooltip line is a full line tall, as in the game.
+const heights = { title: (15 * 1.25 + 2) * k, normal: 11.5 * 1.5 * k, warn: 11.5 * 1.5 * k, corrupt: 11.5 * 1.5 * k, hint: 12 * 1.5 * k, gap: 11.5 * 1.5 * k };
+const icon = heights.title + heights.normal;
 
 export interface CardOptions { shareCode?: string }
 
@@ -48,62 +51,49 @@ function fit(ctx: SKRSContext2D, text: string, font: string, maxWidth: number) {
   }
 }
 
-/** Renders an item card that mirrors the in-game tooltip, as a PNG buffer. */
+/** Renders an item card laid out like the in-game tooltip, as a PNG buffer. */
 export async function renderCard(result: ItemResult, options: CardOptions = {}) {
-  const [title, type, ...body] = tooltipLines(result);
-  const footer: TooltipLine[] = [
-    { text: '', style: 'gap' },
-    { text: result.quality === undefined ? 'Custom build preview' : 'Custom build  ·  base stats, no bonuses or jewels', style: 'hint' },
-  ];
-  if (options.shareCode) footer.push({ text: options.shareCode, style: 'hint' });
-  const lines = [...body, ...footer];
-
-  const headerHeight = Math.max(icon, heights.title + heights.normal + 4);
-  const height = padY * 2 + headerHeight + 6 + lines.reduce((sum, line) => sum + heights[line.style], 0);
-  const canvas = createCanvas(width * scale, Math.ceil(height * scale));
+  const footer = [result.quality === undefined ? 'Custom build' : 'Custom build  ·  base stats', options.shareCode]
+    .filter(Boolean).join('  ·  ');
+  const lines: TooltipLine[] = [...tooltipLines(result), { text: '', style: 'gap' }, { text: footer, style: 'hint' }];
+  const height = padY * 2 + lines.reduce((sum, line) => sum + heights[line.style], 0);
+  const canvas = createCanvas(Math.ceil(width * scale), Math.ceil(height * scale));
   const ctx = canvas.getContext('2d');
   ctx.scale(scale, scale);
 
   // Tooltip box with its thin gold edge
   ctx.beginPath();
-  ctx.roundRect(0.5, 0.5, width - 1, height - 1, 6);
+  ctx.roundRect(0.5, 0.5, width - 1, height - 1, 5 * k);
   ctx.fillStyle = theme.background;
   ctx.fill();
   ctx.lineWidth = 1;
   ctx.strokeStyle = theme.edge;
   ctx.stroke();
 
-  // Icon slot
+  // Official icon in the top-right corner, beside the title and type lines
+  const iconX = width - padX - icon;
   ctx.beginPath();
-  ctx.roundRect(padX, padY, icon, icon, 5);
+  ctx.roundRect(iconX, padY, icon, icon, 4);
   ctx.fillStyle = theme.slot;
   ctx.fill();
   ctx.strokeStyle = theme.slotEdge;
   ctx.stroke();
   const path = iconPath(result.item.id);
-  if (path) ctx.drawImage(await loadImage(path), padX + 2, padY + 2, icon - 4, icon - 4);
+  if (path) ctx.drawImage(await loadImage(path), iconX + 2, padY + 2, icon - 4, icon - 4);
 
-  // Title and type beside the icon
-  const textX = padX + icon + 12;
-  const textWidth = width - textX - padX;
-  const headerTop = padY + (headerHeight - heights.title - heights.normal) / 2;
-  ctx.textBaseline = 'alphabetic';
-  fit(ctx, title.text, fonts.title, textWidth);
-  ctx.fillStyle = titleColor(result);
-  ctx.fillText(title.text, textX, headerTop + 18);
-  fit(ctx, type.text, fonts.normal, textWidth);
-  ctx.fillStyle = theme.text;
-  ctx.fillText(type.text, textX, headerTop + heights.title + 15);
-
-  // Body lines
-  let y = padY + headerHeight + 6;
-  for (const line of lines) {
+  let y = padY;
+  lines.forEach((line, index) => {
+    const lineHeight = heights[line.style];
     if (line.style !== 'gap') {
-      fit(ctx, line.text, fonts[line.style as keyof typeof fonts], width - padX * 2);
-      ctx.fillStyle = line.style === 'warn' ? theme.warn : line.style === 'hint' ? theme.hint : theme.text;
-      ctx.fillText(line.text, padX, y + heights[line.style] - 6);
+      const maxWidth = width - padX * 2 - (index < 2 ? icon + 8 : 0);
+      fit(ctx, line.text, fonts[line.style], maxWidth);
+      ctx.fillStyle = index === 0 ? titleColor(result)
+        : line.style === 'warn' || line.style === 'corrupt' || line.style === 'hint' ? theme[line.style] : theme.text;
+      ctx.textBaseline = 'middle';
+      const box = line.style === 'title' ? lineHeight - 2 * k : lineHeight;
+      ctx.fillText(line.text, padX, y + box / 2);
     }
-    y += heights[line.style];
-  }
+    y += lineHeight;
+  });
   return canvas.encode('png');
 }

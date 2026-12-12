@@ -40,6 +40,15 @@ test('Crimson Sabatons match the in-game tooltip, in the game\'s line order', ()
   assert.equal(calculateItem('boots_15', { quality: 69 }).bonusSlots, 2);
 });
 
+test('corruption wears base stats down like the in-game Bloodmoon Dragon Bow', () => {
+  const result = calculateItem('bow_15', { quality: 100, corruption: 2 });
+  assert.deepEqual(result.stats.map(formatStat), ['107', '183', '7%']);
+  assert.ok(tooltipText(result).includes('Attack Speed +7.0%'));
+  assert.equal(tooltipText(result).at(-1), 'Corruption: 2');
+  assert.throws(() => calculateItem('mount_pony', { corruption: 1 }), /cannot be corrupted/);
+  assert.throws(() => calculateItem('bow_15', { corruption: 34 }), /Corruption must be/);
+});
+
 test('every wearable item has finite stats at its supported endpoints', () => {
   for (const item of catalog.items) {
     const options = item.quality ? [{ quality: 0 }, { quality: 98.5 }, { quality: 110 }] : [{}];

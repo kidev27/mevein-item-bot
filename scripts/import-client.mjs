@@ -71,6 +71,7 @@ const rules = {
   },
   jewelSlots: 1,
   legendaryJewelSlots: dataBetween(',rS=', ',Lb='),
+  corruptionWear: dataBetween(',H1=', ',c3=').wear,
   mountSpeedPerUpgrade: dataBetween('dRe=', ',mRe='),
   petPickupRange: dataBetween('vCe=', ',kCe='),
   weddingHealth: dataBetween('kRe=', ',MRe='),
