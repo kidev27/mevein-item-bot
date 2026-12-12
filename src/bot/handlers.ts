@@ -21,7 +21,7 @@ export interface CardReply {
 const button = (custom_id: string, label: string) => ({ type: ComponentType.Button, style: ButtonStyle.Secondary, custom_id, label });
 const cardButtons = {
   type: ComponentType.ActionRow,
-  components: [button('card:code', 'Share code'), button('card:raw', 'Stats as text')],
+  components: [button('card:code', 'Share code'), button('card:command', 'Command'), button('card:raw', 'Stats as text')],
 };
 
 /** The private reply to a card button, from the card message's text. */
@@ -30,6 +30,8 @@ export function cardButtonReply(customId: string, messageContent: string) {
   if (!code) throw new Error('This card has no share code to read.');
   // The code alone, without formatting, so long-press → Copy Text copies exactly the code.
   if (customId === 'card:code') return code;
+  // A slash command anyone can paste into Discord to post this same card.
+  if (customId === 'card:command') return `/item view code:${code}`;
   if (customId === 'card:raw') return rawReply(decodeBuild(code));
   throw new Error('Unknown button.');
 }
