@@ -1,6 +1,6 @@
 # Development workflow
 
-Use Node.js 24 or newer. The catalog and calculator currently have no install step. Run `npm test` before opening a pull request.
+Use Node.js 24 or newer. Install dependencies with `npm ci`. Before opening a pull request, run `npm run check` (TypeScript) and `npm test`. CI runs both.
 
 ## Branches and reviews
 
@@ -10,10 +10,11 @@ Start each change from the latest `main`. Use a short-lived branch such as `feat
 git switch main
 git pull --ff-only
 git switch -c feat/item-card-renderer
+npm run check
 npm test
 ```
 
-Open a pull request into `main` and describe the change and its verification. Keep the catalog, stat calculation, PNG rendering, and Discord integration separable so each can be tested locally. For a client-data refresh, record the reviewed build and keep the existing known-item checks passing or explain any changes. Merge after CI passes and delete the feature branch once merged.
+Open a pull request into `main` and describe the change and its verification. Keep the catalog, stat calculation, PNG rendering, and Discord integration separable so each can be tested locally. Discord command logic lives in `src/bot/handlers.ts` and is tested without connecting to Discord. For card layout changes, attach before and after PNGs from `npm run card` to the pull request. For a client-data refresh, record the reviewed build and keep the existing known-item checks passing or explain any changes. Merge after CI passes and delete the feature branch once merged.
 
 The repository is maintained under `kidev27`. Keep commit authorship and committer metadata associated with that account for maintainer commits.
 

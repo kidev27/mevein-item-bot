@@ -1,0 +1,51 @@
+import { Client, Events, GatewayIntentBits, MessageFlags } from 'discord.js';
+import type { Interaction } from 'discord.js';
+import type { Slot } from '../catalog.ts';
+import { autocompleteItems, buildReply, searchReply, viewReply } from './handlers.ts';
+
+const token = process.env.DISCORD_TOKEN;
+if (!token) {
+  console.error('Set DISCORD_TOKEN in .env (see .env.example).');
+  process.exit(1);
+}
+
+const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+
+async function handle(interaction: Interaction) {
+  if (interaction.isAutocomplete() && interaction.commandName === 'item') {
+    await interaction.respond(autocompleteItems(interaction.options.getFocused()));
+    return;
+  }
+  if (!interaction.isChatInputCommand() || interaction.commandName !== 'item') return;
+  const sub = interaction.options.getSubcommand();
+  try {
+    if (sub === 'search') {
+      const slot = interaction.options.getString('slot') as Slot | null;
+      await interaction.reply({
+        content: searchReply(interaction.options.getString('query', true), slot ?? undefined),
+        flags: MessageFlags.Ephemeral,
+      });
+      return;
+    }
+    // Validate and render before replying so errors stay private to the caller.
+    const reply = sub === 'view'
+      ? await viewReply(interaction.options.getString('code', true))
+      : await buildReply({
+        item: interaction.options.getString('item', true),
+        quality: interaction.options.getNumber('quality'),
+        upgrade: interaction.options.getInteger('upgrade'),
+      });
+    await interaction.reply(reply);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Something went wrong.';
+    const response = { content: message, flags: MessageFlags.Ephemeral } as const;
+    if (interaction.replied || interaction.deferred) await interaction.followUp(response);
+    else await interaction.reply(response);
+  }
+}
+
+client.on(Events.InteractionCreate, interaction => {
+  handle(interaction).catch(error => console.error('Interaction failed:', error));
+});
+client.once(Events.ClientReady, ready => console.log(`Logged in as ${ready.user.tag}`));
+await client.login(token);

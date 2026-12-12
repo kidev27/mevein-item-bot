@@ -3,6 +3,25 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": {"node": ">=24"},
-  "scripts": {"item": "node src/cli.ts", "test": "node --test --test-isolation=none test/catalog.test.ts"}
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "item": "node src/cli.ts",
+    "card": "node src/render-cli.ts",
+    "bot": "node --env-file-if-exists=.env src/bot/main.ts",
+    "register": "node --env-file-if-exists=.env src/bot/register.ts",
+    "test": "node --test --test-isolation=none test/*.test.ts",
+    "check": "tsc -p .",
+    "icons": "node scripts/export-icons.mjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "discord.js": "^14.28.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "playwright": "^1.63.0",
+    "typescript": "^5.9.3"
+  }
 }

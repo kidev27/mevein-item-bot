@@ -13,6 +13,8 @@ const statLabels: Record<Stat, string> = {
 };
 const suffixes: Partial<Record<Unit, string>> = { seconds: ' s', pixels: ' px', perSecond: '/s' };
 const units: Partial<Record<Stat, Unit>> = { atkspd: 'percent', crit: 'percent', mpreg: 'perSecond' };
+// The game's tooltip order for base stats.
+const statOrder: Stat[] = ['mindmg', 'maxdmg', 'atkspd', 'defense', 'hp', 'mp', 'mpreg', 'speed', 'crit'];
 const wholeStats = new Set<Stat>(['mindmg', 'maxdmg', 'hp', 'defense', 'mp']);
 const redBySlot = new Map<string, Item[]>();
 for (const item of catalog.items) {
@@ -107,11 +109,14 @@ export function calculateItem(id: string, options: Options = {}) {
   const profile = rules.profiles[item.slot];
   if (quality !== undefined && !profile) throw new Error(`Missing base stat profile for ${item.slot}`);
   const stats = quality === undefined ? specialStats(item, upgrade) :
-    (Object.entries(profile ?? {}) as [Stat, Line][]).map(([stat, row]) =>
-      line(stat, statLabels[stat], gearStat(item, stat, row, quality, upgrade), units[stat]));
+    statOrder.filter(stat => profile?.[stat]).map(stat =>
+      line(stat, statLabels[stat], gearStat(item, stat, profile![stat]!, quality, upgrade), units[stat]));
+  const rarity = quality === undefined ? undefined : rarityAt(quality);
   return {
-    item, upgrade, quality,
-    rarity: quality === undefined ? undefined : rarityAt(quality),
+    item, upgrade, quality, rarity,
+    // Empty slots a fresh build of this quality has; a preview never fills them.
+    bonusSlots: rarity && rules.bonusLines[rarity.toLowerCase() as keyof typeof rules.bonusLines],
+    jewelSlots: rarity && (rarity === 'Legendary' ? rules.legendaryJewelSlots : rules.jewelSlots),
     stats, source: catalog.source,
   };
 }

@@ -1,0 +1,35 @@
+import { SlashCommandBuilder } from 'discord.js';
+import { catalog } from '../catalog.ts';
+
+const slots = ['weapon', 'helmet', 'armor', 'boots', 'ring', 'necklace', 'cape', 'mount', 'pet', 'tool'];
+const { maxQuality, maxUpgrade } = catalog.rules;
+
+export const itemCommand = new SlashCommandBuilder()
+  .setName('item')
+  .setDescription('Build and share Mevein item cards')
+  .addSubcommand(sub => sub
+    .setName('build')
+    .setDescription('Render an item card at a chosen quality and upgrade')
+    .addStringOption(option => option
+      .setName('item').setDescription('Item name or ID').setRequired(true).setAutocomplete(true))
+    .addNumberOption(option => option
+      .setName('quality').setDescription('Item quality in percent (default 100)')
+      .setMinValue(0).setMaxValue(maxQuality))
+    .addIntegerOption(option => option
+      .setName('upgrade').setDescription('Upgrade level (default +0)')
+      .setMinValue(0).setMaxValue(maxUpgrade)))
+  .addSubcommand(sub => sub
+    .setName('view')
+    .setDescription('Recreate an item card from a share code')
+    .addStringOption(option => option
+      .setName('code').setDescription('Share code, e.g. mv1:bow_17:q100:u4').setRequired(true)))
+  .addSubcommand(sub => sub
+    .setName('search')
+    .setDescription('Find item IDs by name')
+    .addStringOption(option => option
+      .setName('query').setDescription('Part of the item name').setRequired(true))
+    .addStringOption(option => option
+      .setName('slot').setDescription('Limit to one equipment slot')
+      .addChoices(...slots.map(slot => ({ name: slot, value: slot })))));
+
+export const commands = [itemCommand.toJSON()];

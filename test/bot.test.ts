@@ -1,0 +1,63 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { autocompleteItems, buildReply, resolveItem, searchReply, viewReply } from '../src/bot/handlers.ts';
+import { commands } from '../src/bot/commands.ts';
+import { decodeBuild, encodeBuild } from '../src/share-code.ts';
+
+const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+test('share codes round-trip and reject malformed or invalid builds', () => {
+  assert.equal(encodeBuild({ id: 'bow_17', quality: 100, upgrade: 4 }), 'mv1:bow_17:q100:u4');
+  assert.equal(encodeBuild({ id: 'bow_17', upgrade: 0 }), 'mv1:bow_17:q100:u0');
+  assert.equal(encodeBuild({ id: 'pickaxe', upgrade: 6 }), 'mv1:pickaxe:u6');
+  assert.equal(encodeBuild({ id: 'pet_cat', upgrade: 0 }), 'mv1:pet_cat');
+  assert.deepEqual(decodeBuild(' MV1:bow_17:q98.5:u4 '), { id: 'bow_17', quality: 98.5, upgrade: 4 });
+  assert.deepEqual(decodeBuild('mv1:pet_cat'), { id: 'pet_cat', quality: undefined, upgrade: 0 });
+  for (const code of ['bow_17', 'mv2:bow_17:q100:u4', 'mv1:bow_17:x1', 'mv1:bow_17:u1:u2', 'mv1:bow_17:q']) {
+    assert.throws(() => decodeBuild(code), /not a valid item share code/, code);
+  }
+  assert.throws(() => decodeBuild('mv1:bow_17:q100:u10'), /Upgrade must be/);
+  assert.throws(() => decodeBuild('mv1:pet_cat:q90'), /no item quality/);
+  assert.throws(() => decodeBuild('mv1:nope'), /Unknown wearable item/);
+});
+
+test('autocomplete and typed names resolve to catalog items', () => {
+  assert.deepEqual(autocompleteItems('wyrmstring').map(choice => choice.value), ['bow_17']);
+  assert.equal(autocompleteItems('').length, 25);
+  assert.ok(autocompleteItems('').every(choice => choice.name.length <= 100));
+  assert.equal(resolveItem('bow_17').id, 'bow_17');
+  assert.equal(resolveItem('Abyssal Wyrmstring Bow').id, 'bow_17');
+  assert.throws(() => resolveItem('abyssal'), /matches \d+ items/);
+  assert.throws(() => resolveItem('zzzz'), /No wearable item/);
+  assert.match(searchReply('wyrmstring'), /`bow_17` Abyssal Wyrmstring Bow/);
+});
+
+test('/item build returns a PNG card and a share code that /item view reproduces', async () => {
+  const built = await buildReply({ item: 'bow_17', quality: 100, upgrade: 4 });
+  assert.match(built.content, /\*\*Abyssal Wyrmstring Bow \+4\*\*/);
+  assert.match(built.content, /Legendary 100% · Abyssal tier · Requires level 75/);
+  assert.match(built.content, /Min Damage \+233\nMax Damage \+398\nAttack Speed \+12\.8%/);
+  assert.match(built.content, /`mv1:bow_17:q100:u4`/);
+  const [file] = built.files;
+  assert.equal(file.name, 'bow_17.png');
+  assert.deepEqual(file.attachment.subarray(0, 8), pngSignature);
+  const viewed = await viewReply('mv1:bow_17:q100:u4');
+  assert.equal(viewed.content, built.content);
+  assert.deepEqual(viewed.files[0].attachment, file.attachment);
+});
+
+test('omitted options use defaults and every category renders', async () => {
+  const defaults = await buildReply({ item: 'bow_17', quality: null, upgrade: null });
+  assert.match(defaults.content, /`mv1:bow_17:q100:u0`/);
+  for (const item of ['abyss_wings_17', 'pickaxe', 'fishing_rod', 'mount_pony', 'pet_cat', 'outfit_dress', 'wedding_ring']) {
+    const reply = await buildReply({ item });
+    assert.deepEqual(reply.files[0].attachment.subarray(0, 8), pngSignature, item);
+  }
+  assert.match((await buildReply({ item: 'pickaxe', upgrade: 6 })).content, /Mining Damage Per Hit \+16/);
+});
+
+test('the slash command definition exposes build, view, and search', () => {
+  const [item] = commands;
+  assert.equal(item.name, 'item');
+  assert.deepEqual(item.options?.map(option => option.name), ['build', 'view', 'search']);
+});

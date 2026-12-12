@@ -1,34 +1,72 @@
 # Mevein Item Bot
 
-The first milestone is a searchable wearable-item catalog and base-stat calculator. The calculator returns structured results for the future Discord commands and item-card renderer. It runs locally without a bot token or a live game account.
+A Discord bot that renders Mevein wearable items as PNG cards. Each card copies the in-game tooltip layout and uses the item's official icon. You can choose any item, quality, and upgrade level, and anyone can recreate the same card from its share code.
 
-## Use the calculator
+```
+/item build item:Abyssal Wyrmstring Bow quality:100 upgrade:4
+/item view code:mv1:bow_17:q100:u4
+/item search query:sabatons
+```
 
-Use Node.js 24 or newer. This milestone has no runtime dependencies.
+## Set up
+
+Use Node.js 24 or newer.
+
+```sh
+npm ci
+npx playwright install chromium   # one-time, for the icon export
+npm run icons                     # exports official icons to assets/items/
+npm test
+```
+
+`npm run icons` needs network access to mevein.com. Without the icons, cards still render with an empty icon slot.
+
+## Render cards locally
+
+```sh
+npm run card -- bow_17 --quality 100 --upgrade 4
+npm run card -- boots_15 --quality 99
+npm run card -- pickaxe --upgrade 6
+npm run card -- mv1:abyss_wings_17:q99:u9
+```
+
+Each command writes a PNG to `output/` and prints its share code. The calculator is also available as text:
 
 ```sh
 npm run item -- search "wyrmstring bow"
 npm run item -- view bow_17 --quality 99 --upgrade 4
-npm run item -- view pickaxe --upgrade 6
 npm run item -- view bow_17 --quality 100 --upgrade 4 --json
-npm test
 ```
 
-The catalog includes weapons, armor, accessories, capes, mounts, pets, tools, and wedding wear from the reviewed public Mevein client snapshot. Cards for items with no base stats can still use their metadata.
+## Run the bot in a Discord test server
 
-Gear previews default to 100% quality and +0. Non-gear categories use their own limits and reject quality where it does not apply. These defaults are provisional until the Discord command options are chosen. A calculated preview does not assert that a specific quality or upgrade can be obtained for every item on the live server.
+1. In the [Discord Developer Portal](https://discord.com/developers/applications), create an application. Under **Bot**, reset and copy the token.
+2. Under **OAuth2 → URL Generator**, select the `bot` and `applications.commands` scopes and the **Send Messages** and **Attach Files** permissions. Open the generated URL and add the bot to your private test server.
+3. Copy `.env.example` to `.env` and fill in the token, application ID, and test server ID. To copy the server ID, turn on Developer Mode in Discord, then right-click the server.
+4. Register the slash commands, then start the bot:
+
+```sh
+npm run register
+npm run bot
+```
+
+Commands registered to a test server appear immediately. If you leave `DISCORD_GUILD_ID` empty, `npm run register` registers the commands globally.
+
+| Command | Options |
+| --- | --- |
+| `/item build` | `item` (required, autocompletes), `quality` (default 100), `upgrade` (default +0) |
+| `/item view` | `code` (required): a share code such as `mv1:bow_17:q100:u4` |
+| `/item search` | `query` (required), `slot` (optional). Only you see the results. |
+
+Errors, such as an unknown item or an out-of-range upgrade, are only shown to the person who ran the command.
 
 ## Data and accuracy
 
 - [Catalog snapshot](data/catalog.json) contains normalized item metadata and base-stat rules from public build [3bab18485f8b](https://mevein.com/main.js?v=3bab18485f8b). Its SHA-256 is recorded with the data.
-- [Calculator](src/stats.ts) implements standard gear, Abyssal conversion, boss cape parents, and rules for mount speed, pet pickups, tools, and wedding gear.
-- [Tests](test/catalog.test.ts) cover all wearable slots, valid base-stat results across the snapshot, input validation, and the verified 100% +4 Abyssal Wyrmstring Bow example.
-- Item results show base stats, without jewel effects, rolled affixes, wear from corruption, or character buffs. Client defaults can differ from live values.
+- [Calculator](src/stats.ts) implements standard gear, Abyssal conversion, boss cape parents, and rules for mount speed, pet pickups, tools, and wedding gear. [Card text](src/present.ts) follows the game's tooltip labels, line order, and number formatting.
+- Tests check calculator results against in-game tooltips, including the 100% +4 Abyssal Wyrmstring Bow and the 99% Crimson Sabatons.
+- Cards show base stats with empty bonus and jewel slots. They don't include rolled bonuses, jewels, corruption, or character buffs. A preview doesn't mean that quality or upgrade level is obtainable for that item on the live server.
 - Regenerate the pinned snapshot with `node scripts/import-client.mjs /path/to/public-client.js`. A new build requires reviewing its data layout and rules before changing the pinned checksum.
-
-## Next milestone
-
-Render reusable PNG cards with official Mevein item art and the calculator’s structured output. Connect the renderer to Discord slash commands after the card layout and sample results have been reviewed.
 
 ## Contributing
 

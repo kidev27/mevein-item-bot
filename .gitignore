@@ -6,3 +6,6 @@ coverage/
 dist/
 output/
 *.log
+# Official item icons are exported locally with `npm run icons`, not committed.
+assets/items/*.png
+assets/items/manifest.json

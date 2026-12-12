@@ -159,6 +159,15 @@
       "orange": 70,
       "red": 98
     },
+    "bonusLines": {
+      "common": 0,
+      "uncommon": 1,
+      "rare": 2,
+      "epic": 3,
+      "legendary": 4
+    },
+    "jewelSlots": 1,
+    "legendaryJewelSlots": 2,
     "mountSpeedPerUpgrade": 0.05,
     "petPickupRange": 350,
     "weddingHealth": 69,

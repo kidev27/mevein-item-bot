@@ -43,6 +43,9 @@ interface Catalog {
     maxQuality: number;
     qualityCurve: number;
     rarityThresholds: { green: number; yellow: number; orange: number; red: number };
+    bonusLines: Record<'common' | 'uncommon' | 'rare' | 'epic' | 'legendary', number>;
+    jewelSlots: number;
+    legendaryJewelSlots: number;
     mountSpeedPerUpgrade: number;
     petPickupRange: number;
     weddingHealth: number;

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { catalog, searchItems } from '../src/catalog.ts';
 import { calculateItem, formatStat } from '../src/stats.ts';
+import { tooltipText } from '../src/present.ts';
 
 const slotCounts = {
   weapon: 80, helmet: 15, armor: 17, boots: 9, ring: 12,
@@ -29,6 +30,16 @@ test('the Abyssal bow matches the screenshot and preserves non-linear quality sc
   assert.deepEqual(values(100, 9), ['306', '520', '12.8%']);
 });
 
+test('Crimson Sabatons match the in-game tooltip, in the game\'s line order', () => {
+  const result = calculateItem('boots_15', { quality: 99, upgrade: 0 });
+  assert.deepEqual(tooltipText(result), [
+    'Crimson Sabatons', 'Boots', 'Legendary 99% · Red tier · Requires level 65',
+    'Defense +89', 'Max HP +84', 'Movement Speed +10.39', 'Jewel slot 0 / 2', 'Upgrade level +0 / +9 Bonuses 0 / 4',
+  ]);
+  assert.equal(calculateItem('boots_15', { quality: 69 }).jewelSlots, 1);
+  assert.equal(calculateItem('boots_15', { quality: 69 }).bonusSlots, 2);
+});
+
 test('every wearable item has finite stats at its supported endpoints', () => {
   for (const item of catalog.items) {
     const options = item.quality ? [{ quality: 0 }, { quality: 98.5 }, { quality: 110 }] : [{}];
@@ -36,6 +47,7 @@ test('every wearable item has finite stats at its supported endpoints', () => {
       for (const upgrade of [0, item.maxUpgrade]) {
         const result = calculateItem(item.id, { ...qualityOption, upgrade });
         assert.ok(result.stats.every(stat => stat.label && Number.isFinite(stat.value)), item.id);
+        if (item.quality) assert.equal(result.stats.length, Object.keys(catalog.rules.profiles[item.slot] ?? {}).length, item.id);
       }
     }
   }

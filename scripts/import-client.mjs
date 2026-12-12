@@ -65,6 +65,12 @@ const rules = {
   maxQuality: dataBetween('Mu=', ',Wb='),
   maxUpgrade, qualityCurve: rarity.curve,
   rarityThresholds: { green: rarity.green, yellow: rarity.yellow, orange: rarity.orange, red: rarity.red },
+  bonusLines: {
+    common: rarity.linesWhite, uncommon: rarity.linesGreen, rare: rarity.linesYellow,
+    epic: rarity.linesOrange, legendary: rarity.linesRed,
+  },
+  jewelSlots: 1,
+  legendaryJewelSlots: dataBetween(',rS=', ',Lb='),
   mountSpeedPerUpgrade: dataBetween('dRe=', ',mRe='),
   petPickupRange: dataBetween('vCe=', ',kCe='),
   weddingHealth: dataBetween('kRe=', ',MRe='),
