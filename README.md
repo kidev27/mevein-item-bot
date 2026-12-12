@@ -75,6 +75,29 @@ Every card has three buttons: **Share code**, **Command** (an `/item view` comma
 
 Errors, such as an unknown item or an out-of-range upgrade, are only shown to the person who ran the command.
 
+## Host the bot for other servers
+
+The bot only makes outgoing connections to Discord, so any always-on machine with Docker can run it: a small Linux VPS with 1 GB of memory, a free cloud VM, or a host that builds from a Dockerfile, such as Railway or Render (as a background worker, with no port). Keep the test application for development and create a second one for the public bot, so test commands never show up for users.
+
+1. In the [Discord Developer Portal](https://discord.com/developers/applications), create the public application, for example "Mevein Item Bot".
+2. Under **General Information**, upload [assets/logo.png](assets/logo.png) as the app icon and add a short description. Under **Bot**, upload the same image as the bot's icon and turn on **Public Bot** so others can add it.
+3. Under **Installation**, keep **Guild Install** with the `bot` and `applications.commands` scopes and the **Send Messages** and **Attach Files** permissions. Share the **Install Link** shown there.
+4. On the host, create a `.env` with that application's token and ID, and leave `DISCORD_GUILD_ID` empty. Then register the commands globally once, and again whenever the commands change:
+
+```sh
+npm ci
+npm run register
+```
+
+5. Build and start the bot. The build exports the official icons, so it needs network access to mevein.com:
+
+```sh
+docker build -t mevein-item-bot .
+docker run -d --name mevein-item-bot --restart unless-stopped --env-file .env mevein-item-bot
+```
+
+To update, pull the latest code, rebuild, then run `docker rm -f mevein-item-bot` and the `docker run` command again. To change the logo, edit `scripts/make-logo.mjs` and run `node scripts/make-logo.mjs`.
+
 ## Data and accuracy
 
 - [Catalog snapshot](data/catalog.json) contains normalized item metadata and base-stat rules from public build [3bab18485f8b](https://mevein.com/main.js?v=3bab18485f8b). Its SHA-256 is recorded with the data.
@@ -91,4 +114,4 @@ Errors, such as an unknown item or an out-of-range upgrade, are only shown to th
 
 ## Contributing
 
-See [the changelog](CHANGELOG.md) for what each release contains and [the development workflow](CONTRIBUTING.md) for branch names, checks, pull requests, and when to cut a release.
+The project is released under the [MIT License](LICENSE). See [the changelog](CHANGELOG.md) for what each release contains and [the development workflow](CONTRIBUTING.md) for branch names, checks, pull requests, and when to cut a release.

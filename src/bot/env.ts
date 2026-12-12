@@ -19,7 +19,7 @@ export function discordEnv(required: Name[]) {
     problems.push("DISCORD_GUILD_ID should be your test server's numeric ID (right-click the server → Copy Server ID), or empty to register globally.");
   }
   if (problems.length) {
-    console.error(`Check your .env file (see .env.example):\n- ${problems.join('\n- ')}`);
+    console.error(`Check your .env file or environment variables (see .env.example):\n- ${problems.join('\n- ')}`);
     process.exit(1);
   }
   return { token: read('DISCORD_TOKEN'), applicationId, guildId: guildId || undefined };

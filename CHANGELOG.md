@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- MIT License.
+- Dockerfile for hosting the bot, with the official icons exported at build time.
+- Bot logo in `assets/logo.png`, drawn by `scripts/make-logo.mjs`.
+- README section on hosting the bot for other servers.
+
 ## 0.1.0 — 2026-12-12
 
 First release: a Discord bot you can run in your own server.
