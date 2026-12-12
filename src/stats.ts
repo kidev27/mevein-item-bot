@@ -5,7 +5,9 @@ type Unit = 'number' | 'percent' | 'seconds' | 'pixels';
 interface StatLine { id: string; label: string; value: number; unit: Unit }
 /** A bonus line: its stat, its roll in percent, and optionally the value shown in game. */
 export interface BonusInput { stat: Stat; roll: number; value?: number }
-interface Options { quality?: number; upgrade?: number; corruption?: number; bonuses?: BonusInput[] }
+/** A socketed jewel: its type, its plus level, and optionally the effect shown in game. */
+export interface JewelInput { id: string; plus: number; value?: number }
+interface Options { quality?: number; upgrade?: number; corruption?: number; bonuses?: BonusInput[]; jewels?: JewelInput[] }
 
 const { rules } = catalog;
 const suffixes: Partial<Record<Unit, string>> = { seconds: ' s', pixels: ' px' };
@@ -88,6 +90,35 @@ function bonusLines(item: Item, bonuses: BonusInput[], baseStats: Stat[], slots:
   });
 }
 
+function jewelLines(item: Item, jewels: JewelInput[], slots: number) {
+  if (jewels.length > slots) {
+    throw new Error(slots ? `${item.name} at this quality has ${slots} jewel slot${slots === 1 ? '' : 's'}.` : `${item.name} has no jewel slots.`);
+  }
+  return jewels.map(({ id, plus, value }) => {
+    const jewel = rules.jewels[id];
+    if (!jewel) throw new Error(`Unknown jewel "${id}". Try one of: ${Object.keys(rules.jewels).join(', ')}.`);
+    if (!Number.isInteger(plus) || plus < 0 || plus > rules.jewelMaxPlus) throw new Error(`Jewel levels go from +0 to +${rules.jewelMaxPlus}.`);
+    if (value !== undefined && !Number.isFinite(value)) throw new Error(`The ${jewel.name} effect must be a number.`);
+    // As in the client: HP and MP jewels stay whole; others keep six decimals.
+    const whole = jewel.stat === 'hp' || jewel.stat === 'mp';
+    const raw = (whole ? Math.round(jewel.value) : jewel.value) * (1 + rules.jewelStep * plus);
+    const calculated = whole ? Math.round(raw) : Math.round(raw * 1e6) / 1e6;
+    return { id, name: jewel.name, plus, stat: jewel.stat, label: rules.jewelLabels[jewel.stat] ?? jewel.stat,
+      value: value ?? calculated, entered: value !== undefined };
+  });
+}
+
+/** What a merchant pays, or undefined when the item can't be sold. Same formula as the client. */
+function sellPrice(item: Item, quality: number | undefined, upgrade: number, bonuses: number) {
+  const pets = item.kind === 'mount' || item.kind === 'pet';
+  if (!pets && (item.premium || !item.price)) return undefined;
+  if (pets && !item.price) return 1;
+  // Gear counts bonus lines past its first two; quality scales gear from half price at 0%.
+  const gear = quality !== undefined;
+  const scale = (1 + 0.5 * upgrade + 0.4 * Math.max(0, bonuses - (gear ? 2 : 0))) * (gear ? 0.5 + quality / 100 : 1);
+  return Math.max(1, Math.floor(item.price! * rules.sellRate * scale));
+}
+
 export function rarityAt(quality: number) {
   const { red, orange, yellow, green } = rules.rarityThresholds;
   if (quality >= red) return 'Legendary';
@@ -159,10 +190,12 @@ export function calculateItem(id: string, options: Options = {}) {
   const bonusSlots = rarity && rules.bonusLines[rarity.toLowerCase() as keyof typeof rules.bonusLines];
   // shortcut: mounts and pets also roll bonuses in game, with their own levels; gear only for now.
   if (options.bonuses?.length && bonusSlots === undefined) throw new Error(`Bonuses on ${item.name} aren't supported yet.`);
+  const jewelSlots = rarity && (rarity === 'Legendary' ? rules.legendaryJewelSlots : rules.jewelSlots);
+  const bonuses = bonusLines(item, options.bonuses ?? [], baseStats, bonusSlots ?? 0, upgrade);
   return {
-    item, upgrade, quality, rarity, corruption, bonusSlots,
-    bonuses: bonusLines(item, options.bonuses ?? [], baseStats, bonusSlots ?? 0, upgrade),
-    jewelSlots: rarity && (rarity === 'Legendary' ? rules.legendaryJewelSlots : rules.jewelSlots),
+    item, upgrade, quality, rarity, corruption, bonusSlots, bonuses, jewelSlots,
+    jewels: jewelLines(item, options.jewels ?? [], jewelSlots ?? 0),
+    sellPrice: sellPrice(item, quality, upgrade, bonuses.length),
     stats, source: catalog.source,
   };
 }

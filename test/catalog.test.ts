@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { catalog, searchItems } from '../src/catalog.ts';
 import { calculateItem, formatStat } from '../src/stats.ts';
 import { tooltipText } from '../src/present.ts';
-import { parseBonuses } from '../src/bonuses.ts';
+import { parseBonuses, parseJewels } from '../src/input.ts';
 import type { BonusInput } from '../src/stats.ts';
 
 const slotCounts = {
@@ -66,6 +66,26 @@ test('bonus lines match in-game rolls, and entered values are kept', () => {
   assert.throws(() => calculateItem('bow_15', { quality: 50, bonuses: parseBonuses('STA 1%, DEX 1%, WIS 1%') }), /2 bonus slots/);
   assert.throws(() => calculateItem('mount_pony', { bonuses: parseBonuses('STA 50%') }), /aren't supported/);
   assert.ok(calculateItem('bow_17', { upgrade: 4, bonuses: parseBonuses('STA 100%') }).bonuses[0].value > 0);
+});
+
+test('jewels and merchant prices match the in-game Wyrmstring and Bloodmoon bows', () => {
+  const rolls = (...stats: string[]) => stats.map(stat => ({ stat, roll: 50 }));
+  const wyrm = calculateItem('bow_17', { upgrade: 6, bonuses: rolls('defense', 'find', 'dex', 'crit'), jewels: parseJewels('◆ Jewel: Topaz +4 (+27 DEX), Topaz +4') });
+  assert.equal(wyrm.sellPrice, 37800);
+  assert.deepEqual(wyrm.jewels.map(jewel => [jewel.value, jewel.entered]), [[27, true], [27, false]]);
+  assert.ok(tooltipText(wyrm).includes('◆ Jewel: Topaz +4 (+27 DEX)'));
+  assert.ok(tooltipText(wyrm).includes('Jewel slot 2 / 2'));
+  assert.ok(!tooltipText(wyrm).some(line => line.startsWith('Sells for')), 'the price is on the card only');
+  assert.equal(calculateItem('bow_15', { corruption: 2, bonuses: rolls('sta', 'crit', 'dex', 'mp') }).sellPrice, 8694);
+  // live-tuning.json overrides Topaz only; other jewels keep the client values.
+  assert.equal(catalog.rules.jewels.amber.value, 3);
+  assert.deepEqual(parseJewels('jade +2 (+1%)'), [{ id: 'jade', plus: 2, value: 0.01 }]);
+  assert.throws(() => parseJewels('Opal +1'), /Unknown jewel/);
+  assert.throws(() => calculateItem('bow_15', { quality: 50, jewels: parseJewels('Ruby, Ruby') }), /1 jewel slot/);
+  assert.throws(() => calculateItem('bow_15', { jewels: parseJewels('Ruby +10') }), /\+0 to \+9/);
+  assert.throws(() => calculateItem('pickaxe', { jewels: parseJewels('Ruby') }), /no jewel slots/);
+  assert.equal(calculateItem('pet_cat').sellPrice, 175);
+  assert.equal(calculateItem('mount_dread').sellPrice, 1); // the client's price for mounts and pets with no shop price
 });
 
 test('every wearable item has finite stats at its supported endpoints', () => {

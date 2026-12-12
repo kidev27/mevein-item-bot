@@ -1,5 +1,5 @@
 import { catalog } from './catalog.ts';
-import type { BonusInput } from './stats.ts';
+import type { BonusInput, JewelInput } from './stats.ts';
 
 const { statLabels, percentStats } = catalog.rules;
 const names = new Map(Object.keys(catalog.rules.bonusRanges).flatMap(stat =>
@@ -25,5 +25,21 @@ export function parseBonuses(text: string): BonusInput[] {
     const value = match[2] === undefined ? undefined
       : Number((Number(match[2]) / (percentStats.includes(stat) ? 100 : 1)).toPrecision(12));
     return { stat, roll: Number(match[3]), value };
+  });
+}
+
+const jewelNames = new Map(Object.entries(catalog.rules.jewels).flatMap(([id, jewel]) => [[id, id], [jewel.name.toLowerCase(), id]]));
+// A jewel as the game prints it: "Topaz +4 (+27 DEX)", "Jade +2", or just "Ruby".
+const jewelPattern = /^(?:jewel:\s*)?([a-z]+)(?:\s*\+(\d+))?(?:\s*\(\s*\+?(\d+(?:\.\d+)?)(%?)[^)]*\))?$/i;
+
+/** Parses comma-separated jewels copied from the game. An effect in brackets, when given, is used as is. */
+export function parseJewels(text: string): JewelInput[] {
+  return text.split(/[,;\n]/).map(part => part.replace(/[◆◇]/g, '').trim()).filter(Boolean).map(part => {
+    const match = part.match(jewelPattern);
+    if (!match) throw new Error(`Couldn't read the jewel "${part}". Write it like "Topaz +4" or "Topaz +4 (+27 DEX)".`);
+    const id = jewelNames.get(match[1].toLowerCase());
+    if (!id) throw new Error(`Unknown jewel "${match[1]}". Try one of: ${Object.values(catalog.rules.jewels).map(jewel => jewel.name).join(', ')}.`);
+    const value = match[3] === undefined ? undefined : Number((Number(match[3]) / (match[4] ? 100 : 1)).toPrecision(12));
+    return { id, plus: Number(match[2] ?? 0), value };
   });
 }

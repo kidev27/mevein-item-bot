@@ -29,6 +29,7 @@ npm run card -- boots_15 --quality 99
 npm run card -- pickaxe --upgrade 6
 npm run card -- bow_15 --quality 100 --corruption 2
 npm run card -- rod_15 --quality 100 --bonuses "WIS 55%, Max MP +84 53%"
+npm run card -- bow_17 --upgrade 6 --jewels "Topaz +4, Topaz +4"
 npm run card -- mv1:abyss_wings_17:q99:u9
 ```
 
@@ -64,7 +65,7 @@ Commands registered to a test server appear immediately. If you leave `DISCORD_G
 
 | Command | What it does |
 | --- | --- |
-| `/item build` | Posts the card image and its share code. Options: `item` (required, autocompletes), `quality` (default 100), `upgrade` (default +0), `corruption` (default 0), `bonuses` (e.g. `STA +19 73%, WIS 55%`). |
+| `/item build` | Posts the card image and its share code. Options: `item` (required, autocompletes), `quality` (default 100), `upgrade` (default +0), `corruption` (default 0), `bonuses` (e.g. `STA +19 73%, WIS 55%`), `jewels` (e.g. `Topaz +4 (+27 DEX), Ruby +2`). |
 | `/item raw` | Same options as `build`. Posts the stats as text with the share code, without an image. |
 | `/item view` | `code` (required): recreates the card from a share code such as `mv1:bow_17:q100:u4`. |
 | `/item search` | `query` (required), `slot` (optional). Only you see the results. |
@@ -80,7 +81,10 @@ Errors, such as an unknown item or an out-of-range upgrade, are only shown to th
 - Corruption lowers each base stat by 3% per point, as in the game. Share codes include it as `:c2`.
 - Bonuses are written as the game shows them: `STA +19 73%` or `Critical Chance +1.4% 53%`, separated by commas. With only a roll (`WIS 55%`), the bot calculates the value. With a value, the card shows that value exactly. Share codes include bonuses as `:bsta@73`, with `=19` when a value was entered.
 - The live server retunes some numbers that the public client doesn't include. Max MP and MP Regen bonus values, and the roll thresholds that color bonus lines, differ from the client defaults. Enter values for those stats to match an item exactly. Base stats, corruption, and the other bonus stats match in-game tooltips.
-- Cards show empty jewel slots and don't include jewels or character buffs. A preview doesn't mean that quality or upgrade level is obtainable for that item on the live server.
+- Jewels are written as the game shows them: `Topaz +4` or `Topaz +4 (+27 DEX)`. An effect in brackets is used as is; otherwise it is calculated. Share codes include jewels as `:jtopaz+4`.
+- The card shows what a merchant pays, using the client's formula: item price × sell rate, scaled by upgrade, bonus lines past the second, and quality. `/item raw` leaves the price out.
+- [Live tuning](data/live-tuning.json) holds values the live server uses that differ from the public client, such as the sell rate and the Topaz jewel. Each value there is confirmed against an in-game tooltip and is merged over the client defaults, so a new value needs no code change.
+- Cards don't include character buffs or the LOCKED line, which is a player setting. A preview doesn't mean that quality or upgrade level is obtainable for that item on the live server.
 - Regenerate the pinned snapshot with `node scripts/import-client.mjs /path/to/public-client.js`. A new build requires reviewing its data layout and rules before changing the pinned checksum.
 
 ## Contributing

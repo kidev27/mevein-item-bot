@@ -25,6 +25,8 @@ export interface Item {
   itemPickupSeconds?: number;
   tool?: 'pickaxe' | 'rod';
   spouseEffect?: boolean;
+  price?: number;
+  premium?: boolean;
 }
 
 interface Line {
@@ -54,6 +56,11 @@ interface Catalog {
     statLabels: Record<Stat, string>;
     percentStats: Stat[];
     wholeStats: Stat[];
+    sellRate: number;
+    jewels: Record<string, { name: string; stat: Stat; value: number }>;
+    jewelLabels: Record<Stat, string>;
+    jewelStep: number;
+    jewelMaxPlus: number;
     mountSpeedPerUpgrade: number;
     petPickupRange: number;
     weddingHealth: number;
@@ -66,7 +73,22 @@ interface Catalog {
   };
 }
 
-export const catalog = JSON.parse(readFileSync(new URL('../data/catalog.json', import.meta.url), 'utf8')) as Catalog;
+const readData = (file: string) => JSON.parse(readFileSync(new URL(`../data/${file}`, import.meta.url), 'utf8'));
+
+/** Copies `patch` into `target`, key by key, so an override only replaces the values it names. */
+function overlay(target: Record<string, unknown>, patch: Record<string, unknown>) {
+  for (const [key, value] of Object.entries(patch)) {
+    if (key.startsWith('_')) continue;
+    const current = target[key];
+    if (value && typeof value === 'object' && !Array.isArray(value) && current && typeof current === 'object') {
+      overlay(current as Record<string, unknown>, value as Record<string, unknown>);
+    } else target[key] = value;
+  }
+}
+
+export const catalog = readData('catalog.json') as Catalog;
+// The live server retunes some values the public client doesn't carry; see data/live-tuning.json.
+overlay(catalog.rules as unknown as Record<string, unknown>, readData('live-tuning.json'));
 const byId = new Map(catalog.items.map(item => [item.id, item]));
 const itemLabels = new Map(catalog.items.map(item => [item.id, normalize(`${item.name} ${item.id} ${item.tier ?? ""} ${item.slot}`)]));
 

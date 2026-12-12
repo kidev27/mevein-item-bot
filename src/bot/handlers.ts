@@ -2,7 +2,7 @@ import { getItem, searchItems } from '../catalog.ts';
 import type { Item, Slot } from '../catalog.ts';
 import { renderCard } from '../card.ts';
 import { tooltipText } from '../present.ts';
-import { parseBonuses } from '../bonuses.ts';
+import { parseBonuses, parseJewels } from '../input.ts';
 import { decodeBuild, shareCodeFor } from '../share-code.ts';
 import type { Build } from '../share-code.ts';
 import { calculateItem } from '../stats.ts';
@@ -65,7 +65,8 @@ export function rawReply(build: Build) {
 }
 
 export interface BuildInput {
-  item: string; quality?: number | null; upgrade?: number | null; corruption?: number | null; bonuses?: string | null;
+  item: string; quality?: number | null; upgrade?: number | null; corruption?: number | null;
+  bonuses?: string | null; jewels?: string | null;
 }
 
 /** Turns /item build and /item raw options into a build. */
@@ -73,6 +74,7 @@ export function toBuild(input: BuildInput): Build {
   return {
     id: resolveItem(input.item).id, quality: input.quality ?? undefined, upgrade: input.upgrade ?? 0,
     corruption: input.corruption ?? undefined, bonuses: input.bonuses ? parseBonuses(input.bonuses) : undefined,
+    jewels: input.jewels ? parseJewels(input.jewels) : undefined,
   };
 }
 

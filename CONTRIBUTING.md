@@ -14,7 +14,7 @@ npm run check
 npm test
 ```
 
-Open a pull request into `main` and describe the change and its verification. Keep the catalog, stat calculation, PNG rendering, and Discord integration separable so each can be tested locally. Discord command logic lives in `src/bot/handlers.ts` and is tested without connecting to Discord. For card layout changes, attach before and after PNGs from `npm run card` to the pull request. For a client-data refresh, record the reviewed build and keep the existing known-item checks passing or explain any changes. Merge after CI passes and delete the feature branch once merged.
+Open a pull request into `main` and describe the change and its verification. Keep the catalog, stat calculation, PNG rendering, and Discord integration separable so each can be tested locally. Discord command logic lives in `src/bot/handlers.ts` and is tested without connecting to Discord. For card layout changes, attach before and after PNGs from `npm run card` to the pull request. For a client-data refresh, record the reviewed build and keep the existing known-item checks passing or explain any changes. When an in-game tooltip shows a value that differs from the client default, add it to `data/live-tuning.json` with a note on where it was confirmed, and add a test for that tooltip. Merge after CI passes and delete the feature branch once merged.
 
 The repository is maintained under `kidev27`. Keep commit authorship and committer metadata associated with that account for maintainer commits.
 

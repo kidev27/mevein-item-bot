@@ -26,6 +26,7 @@ async function handle(interaction: Interaction) {
       upgrade: interaction.options.getInteger('upgrade'),
       corruption: interaction.options.getInteger('corruption'),
       bonuses: interaction.options.getString('bonuses'),
+      jewels: interaction.options.getString('jewels'),
     });
     if (sub === 'raw') {
       await interaction.reply({ content: rawReply(toBuild(buildOptions())) });

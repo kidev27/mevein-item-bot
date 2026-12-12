@@ -19,7 +19,9 @@ const withBuildOptions = (sub: SlashCommandSubcommandBuilder) => sub
       .setName('corruption').setDescription('Corruption from bonus rerolls (default 0)')
       .setMinValue(0).setMaxValue(Math.floor(1 / catalog.rules.corruptionWear)))
     .addStringOption(option => option
-      .setName('bonuses').setDescription('Bonus lines as shown in game, e.g. STA +19 73%, Max MP +84 55%'));
+      .setName('bonuses').setDescription('Bonus lines as shown in game, e.g. STA +19 73%, Max MP +84 55%'))
+    .addStringOption(option => option
+      .setName('jewels').setDescription('Jewels as shown in game, e.g. Topaz +4 (+27 DEX), Ruby +2'));
 
 export const itemCommand = new SlashCommandBuilder()
   .setName('item')

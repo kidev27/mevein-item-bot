@@ -55,6 +55,7 @@ const items = Object.entries(definitions).flatMap(([id, item]) => {
     itemPickupSeconds: kind === 'pet' ? item.items : undefined,
     tool: item.tool,
     spouseEffect: ['married_ring_man', 'married_ring_woman'].includes(id) || undefined,
+    price: item.price, premium: item.premium || undefined,
   }];
 });
 
@@ -79,6 +80,13 @@ const rules = {
   statLabels: dataBetween(',kr=', ',gQ=', { z: text => text }),
   percentStats: dataBetween(',gQ=', ',Fb='),
   wholeStats: dataBetween(',G9e=new Set(', '),jh='),
+  // Merchants pay item price × sellRate, scaled by upgrade, bonuses, and quality.
+  sellRate: dataBetween(',CRe=', ',s5='),
+  jewels: Object.fromEntries(Object.entries(dataBetween(',no=', ',li=', { u: () => null }))
+    .map(([id, jewel]) => [id, { name: jewel.name, stat: jewel.stat, value: jewel.value }])),
+  jewelLabels: dataBetween('var rTe=', ',Hd=', { z: text => text }),
+  jewelStep: dataBetween(',sTe=', ',w4='),
+  jewelMaxPlus: dataBetween(',Hd=', ',sTe='),
   mountSpeedPerUpgrade: dataBetween('dRe=', ',mRe='),
   petPickupRange: dataBetween('vCe=', ',kCe='),
   weddingHealth: dataBetween('kRe=', ',MRe='),

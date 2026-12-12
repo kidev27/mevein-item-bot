@@ -1,0 +1,9 @@
+{
+  "_about": "Live server values that differ from the public client defaults in catalog.json. Each one is merged over catalog.json's rules, so list only what you have confirmed in game. Keys starting with _ are notes.",
+  "_sellRate": "37,800 gold for a 100% +6 Abyssal Wyrmstring Bow with 4 bonuses, and 8,694 for a 100% Bloodmoon Dragon Bow with 4 bonuses.",
+  "sellRate": 0.035,
+  "jewels": {
+    "_topaz": "Topaz +4 shows +27 DEX: 9 × (1 + 0.5 × 4).",
+    "topaz": { "value": 9 }
+  }
+}

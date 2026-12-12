@@ -298,6 +298,61 @@
       "wis",
       "luck"
     ],
+    "sellRate": 0.05,
+    "jewels": {
+      "jade": {
+        "name": "Jade",
+        "stat": "crit",
+        "value": 0.005
+      },
+      "amber": {
+        "name": "Amber",
+        "stat": "str",
+        "value": 3
+      },
+      "topaz": {
+        "name": "Topaz",
+        "stat": "dex",
+        "value": 3
+      },
+      "sapphire": {
+        "name": "Sapphire",
+        "stat": "int",
+        "value": 3
+      },
+      "amethyst": {
+        "name": "Amethyst",
+        "stat": "mp",
+        "value": 5
+      },
+      "ruby": {
+        "name": "Ruby",
+        "stat": "hp",
+        "value": 24
+      },
+      "onyx": {
+        "name": "Onyx",
+        "stat": "speed",
+        "value": 5
+      },
+      "diamond": {
+        "name": "Diamond",
+        "stat": "wis",
+        "value": 3
+      }
+    },
+    "jewelLabels": {
+      "hp": "Max HP",
+      "mp": "Max MP",
+      "str": "STR",
+      "dex": "DEX",
+      "int": "INT",
+      "wis": "WIS",
+      "crit": "critical chance",
+      "speed": "movement speed"
+    },
+    "jewelStep": 0.5,
+    "jewelMaxPlus": 9,
     "mountSpeedPerUpgrade": 0.05,
     "petPickupRange": 350,
     "weddingHealth": 69,
@@ -341,7 +396,8 @@
       "weapon": "sword",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 60
     },
     {
       "id": "sword_2",
@@ -353,7 +409,8 @@
       "weapon": "sword",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 280
     },
     {
       "id": "sword_3",
@@ -365,7 +422,8 @@
       "weapon": "sword",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 900
     },
     {
       "id": "sword_5",
@@ -377,7 +435,8 @@
       "weapon": "sword",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 5000
     },
     {
       "id": "sword_7",
@@ -389,7 +448,8 @@
       "weapon": "sword",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 13000
     },
     {
       "id": "sword_9",
@@ -401,7 +461,8 @@
       "weapon": "sword",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 27000
     },
     {
       "id": "sword_11",
@@ -413,7 +474,8 @@
       "weapon": "sword",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 54800
     },
     {
       "id": "sword_15",
@@ -425,7 +487,8 @@
       "weapon": "sword",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 92000
     },
     {
       "id": "sword_16",
@@ -438,7 +501,8 @@
       "quality": true,
       "maxUpgrade": 9,
       "power": 1.1,
-      "unique": true
+      "unique": true,
+      "price": 70000
     },
     {
       "id": "sigilsword_17",
@@ -453,7 +517,8 @@
       "maxUpgrade": 9,
       "power": 1.5,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 150000
     },
     {
       "id": "greatsword_1",
@@ -465,7 +530,8 @@
       "weapon": "greatsword",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 60
     },
     {
       "id": "greatsword_2",
@@ -477,7 +543,8 @@
       "weapon": "greatsword",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 280
     },
     {
       "id": "greatsword_3",
@@ -489,7 +556,8 @@
       "weapon": "greatsword",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 900
     },
     {
       "id": "greatsword_5",
@@ -501,7 +569,8 @@
       "weapon": "greatsword",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 5000
     },
     {
       "id": "greatsword_7",
@@ -513,7 +582,8 @@
       "weapon": "greatsword",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 13000
     },
     {
       "id": "greatsword_9",
@@ -525,7 +595,8 @@
       "weapon": "greatsword",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 27000
     },
     {
       "id": "greatsword_11",
@@ -537,7 +608,8 @@
       "weapon": "greatsword",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 54800
     },
     {
       "id": "greatsword_15",
@@ -549,7 +621,8 @@
       "weapon": "greatsword",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 92000
     },
     {
       "id": "greatsword_16",
@@ -562,7 +635,8 @@
       "quality": true,
       "maxUpgrade": 9,
       "power": 1.1,
-      "unique": true
+      "unique": true,
+      "price": 70000
     },
     {
       "id": "greatsword_17",
@@ -577,7 +651,8 @@
       "maxUpgrade": 9,
       "power": 1.5,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 150000
     },
     {
       "id": "bow_1",
@@ -589,7 +664,8 @@
       "weapon": "bow",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 60
     },
     {
       "id": "bow_2",
@@ -601,7 +677,8 @@
       "weapon": "bow",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 280
     },
     {
       "id": "bow_3",
@@ -613,7 +690,8 @@
       "weapon": "bow",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 900
     },
     {
       "id": "bow_5",
@@ -625,7 +703,8 @@
       "weapon": "bow",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 5000
     },
     {
       "id": "bow_7",
@@ -637,7 +716,8 @@
       "weapon": "bow",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 13000
     },
     {
       "id": "bow_9",
@@ -649,7 +729,8 @@
       "weapon": "bow",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 27000
     },
     {
       "id": "bow_11",
@@ -661,7 +742,8 @@
       "weapon": "bow",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 54800
     },
     {
       "id": "bow_15",
@@ -673,7 +755,8 @@
       "weapon": "bow",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 92000
     },
     {
       "id": "bow_16",
@@ -686,7 +769,8 @@
       "quality": true,
       "maxUpgrade": 9,
       "power": 1.1,
-      "unique": true
+      "unique": true,
+      "price": 70000
     },
     {
       "id": "bow_17",
@@ -700,7 +784,8 @@
       "maxUpgrade": 9,
       "power": 1.5,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 150000
     },
     {
       "id": "blade_1",
@@ -712,7 +797,8 @@
       "weapon": "dark_blade",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 60
     },
     {
       "id": "blade_2",
@@ -724,7 +810,8 @@
       "weapon": "dark_blade",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 280
     },
     {
       "id": "blade_3",
@@ -736,7 +823,8 @@
       "weapon": "dark_blade",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 900
     },
     {
       "id": "blade_5",
@@ -748,7 +836,8 @@
       "weapon": "dark_blade",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 5000
     },
     {
       "id": "blade_7",
@@ -760,7 +849,8 @@
       "weapon": "dark_blade",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 13000
     },
     {
       "id": "blade_9",
@@ -772,7 +862,8 @@
       "weapon": "dark_blade",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 27000
     },
     {
       "id": "blade_11",
@@ -784,7 +875,8 @@
       "weapon": "dark_blade",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 54800
     },
     {
       "id": "blade_15",
@@ -796,7 +888,8 @@
       "weapon": "dark_blade",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 92000
     },
     {
       "id": "blade_16",
@@ -809,7 +902,8 @@
       "quality": true,
       "maxUpgrade": 9,
       "power": 1.1,
-      "unique": true
+      "unique": true,
+      "price": 70000
     },
     {
       "id": "blade_17",
@@ -823,7 +917,8 @@
       "maxUpgrade": 9,
       "power": 1.5,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 150000
     },
     {
       "id": "staff_1",
@@ -835,7 +930,8 @@
       "weapon": "staff",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 60
     },
     {
       "id": "staff_2",
@@ -847,7 +943,8 @@
       "weapon": "staff",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 280
     },
     {
       "id": "staff_3",
@@ -859,7 +956,8 @@
       "weapon": "staff",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 900
     },
     {
       "id": "staff_5",
@@ -871,7 +969,8 @@
       "weapon": "staff",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 5000
     },
     {
       "id": "staff_7",
@@ -883,7 +982,8 @@
       "weapon": "staff",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 13000
     },
     {
       "id": "staff_9",
@@ -895,7 +995,8 @@
       "weapon": "staff",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 27000
     },
     {
       "id": "staff_11",
@@ -907,7 +1008,8 @@
       "weapon": "staff",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 54800
     },
     {
       "id": "staff_15",
@@ -919,7 +1021,8 @@
       "weapon": "staff",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 92000
     },
     {
       "id": "staff_16",
@@ -932,7 +1035,8 @@
       "quality": true,
       "maxUpgrade": 9,
       "power": 1.1,
-      "unique": true
+      "unique": true,
+      "price": 70000
     },
     {
       "id": "staff_17",
@@ -946,7 +1050,8 @@
       "maxUpgrade": 9,
       "power": 1.5,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 150000
     },
     {
       "id": "scythe_1",
@@ -958,7 +1063,8 @@
       "weapon": "scythe",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 60
     },
     {
       "id": "scythe_2",
@@ -970,7 +1076,8 @@
       "weapon": "scythe",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 280
     },
     {
       "id": "scythe_3",
@@ -982,7 +1089,8 @@
       "weapon": "scythe",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 900
     },
     {
       "id": "scythe_5",
@@ -994,7 +1102,8 @@
       "weapon": "scythe",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 5000
     },
     {
       "id": "scythe_7",
@@ -1006,7 +1115,8 @@
       "weapon": "scythe",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 13000
     },
     {
       "id": "scythe_9",
@@ -1018,7 +1128,8 @@
       "weapon": "scythe",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 27000
     },
     {
       "id": "scythe_11",
@@ -1030,7 +1141,8 @@
       "weapon": "scythe",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 54800
     },
     {
       "id": "scythe_15",
@@ -1042,7 +1154,8 @@
       "weapon": "scythe",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 92000
     },
     {
       "id": "scythe_16",
@@ -1055,7 +1168,8 @@
       "quality": true,
       "maxUpgrade": 9,
       "power": 1.1,
-      "unique": true
+      "unique": true,
+      "price": 70000
     },
     {
       "id": "scythe_17",
@@ -1070,7 +1184,8 @@
       "maxUpgrade": 9,
       "power": 1.5,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 150000
     },
     {
       "id": "dagger_1",
@@ -1082,7 +1197,8 @@
       "weapon": "dagger",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 60
     },
     {
       "id": "dagger_2",
@@ -1094,7 +1210,8 @@
       "weapon": "dagger",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 280
     },
     {
       "id": "dagger_3",
@@ -1106,7 +1223,8 @@
       "weapon": "dagger",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 900
     },
     {
       "id": "dagger_5",
@@ -1118,7 +1236,8 @@
       "weapon": "dagger",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 5000
     },
     {
       "id": "dagger_7",
@@ -1130,7 +1249,8 @@
       "weapon": "dagger",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 13000
     },
     {
       "id": "dagger_9",
@@ -1142,7 +1262,8 @@
       "weapon": "dagger",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 27000
     },
     {
       "id": "dagger_11",
@@ -1154,7 +1275,8 @@
       "weapon": "dagger",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 54800
     },
     {
       "id": "dagger_15",
@@ -1166,7 +1288,8 @@
       "weapon": "dagger",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 92000
     },
     {
       "id": "dagger_16",
@@ -1179,7 +1302,8 @@
       "quality": true,
       "maxUpgrade": 9,
       "power": 1.1,
-      "unique": true
+      "unique": true,
+      "price": 70000
     },
     {
       "id": "dagger_17",
@@ -1194,7 +1318,8 @@
       "maxUpgrade": 9,
       "power": 1.5,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 150000
     },
     {
       "id": "rod_1",
@@ -1206,7 +1331,8 @@
       "weapon": "rod",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 60
     },
     {
       "id": "rod_2",
@@ -1218,7 +1344,8 @@
       "weapon": "rod",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 280
     },
     {
       "id": "rod_3",
@@ -1230,7 +1357,8 @@
       "weapon": "rod",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 900
     },
     {
       "id": "rod_5",
@@ -1242,7 +1370,8 @@
       "weapon": "rod",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 5000
     },
     {
       "id": "rod_7",
@@ -1254,7 +1383,8 @@
       "weapon": "rod",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 13000
     },
     {
       "id": "rod_9",
@@ -1266,7 +1396,8 @@
       "weapon": "rod",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 27000
     },
     {
       "id": "rod_11",
@@ -1278,7 +1409,8 @@
       "weapon": "rod",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 54800
     },
     {
       "id": "rod_15",
@@ -1290,7 +1422,8 @@
       "weapon": "rod",
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 92000
     },
     {
       "id": "rod_16",
@@ -1303,7 +1436,8 @@
       "quality": true,
       "maxUpgrade": 9,
       "power": 1.1,
-      "unique": true
+      "unique": true,
+      "price": 70000
     },
     {
       "id": "rod_17",
@@ -1318,7 +1452,8 @@
       "maxUpgrade": 9,
       "power": 1.5,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 150000
     },
     {
       "id": "armor_1",
@@ -1329,7 +1464,8 @@
       "requiredLevel": 1,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 60
     },
     {
       "id": "armor_3",
@@ -1340,7 +1476,8 @@
       "requiredLevel": 10,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 900
     },
     {
       "id": "armor_5",
@@ -1351,7 +1488,8 @@
       "requiredLevel": 20,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 5000
     },
     {
       "id": "armor_7",
@@ -1362,7 +1500,8 @@
       "requiredLevel": 30,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 13000
     },
     {
       "id": "armor_9",
@@ -1373,7 +1512,8 @@
       "requiredLevel": 40,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 27000
     },
     {
       "id": "armor_11",
@@ -1384,7 +1524,8 @@
       "requiredLevel": 52,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 54800
     },
     {
       "id": "armor_15",
@@ -1395,7 +1536,8 @@
       "requiredLevel": 65,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 92000
     },
     {
       "id": "armor_16",
@@ -1407,7 +1549,8 @@
       "quality": true,
       "maxUpgrade": 9,
       "power": 1.1,
-      "unique": true
+      "unique": true,
+      "price": 70000
     },
     {
       "id": "helmet_1",
@@ -1418,7 +1561,8 @@
       "requiredLevel": 1,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 45
     },
     {
       "id": "helmet_3",
@@ -1429,7 +1573,8 @@
       "requiredLevel": 10,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 675
     },
     {
       "id": "helmet_5",
@@ -1440,7 +1585,8 @@
       "requiredLevel": 20,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 3750
     },
     {
       "id": "helmet_7",
@@ -1451,7 +1597,8 @@
       "requiredLevel": 30,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 9750
     },
     {
       "id": "helmet_9",
@@ -1462,7 +1609,8 @@
       "requiredLevel": 40,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 20250
     },
     {
       "id": "helmet_11",
@@ -1473,7 +1621,8 @@
       "requiredLevel": 52,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 41100
     },
     {
       "id": "helmet_15",
@@ -1484,7 +1633,8 @@
       "requiredLevel": 65,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 69000
     },
     {
       "id": "helmet_16",
@@ -1496,7 +1646,8 @@
       "quality": true,
       "maxUpgrade": 9,
       "power": 1.1,
-      "unique": true
+      "unique": true,
+      "price": 52500
     },
     {
       "id": "boots_1",
@@ -1507,7 +1658,8 @@
       "requiredLevel": 1,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 45
     },
     {
       "id": "boots_3",
@@ -1518,7 +1670,8 @@
       "requiredLevel": 10,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 675
     },
     {
       "id": "boots_5",
@@ -1529,7 +1682,8 @@
       "requiredLevel": 20,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 3750
     },
     {
       "id": "boots_7",
@@ -1540,7 +1694,8 @@
       "requiredLevel": 30,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 9750
     },
     {
       "id": "boots_9",
@@ -1551,7 +1706,8 @@
       "requiredLevel": 40,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 20250
     },
     {
       "id": "boots_11",
@@ -1562,7 +1718,8 @@
       "requiredLevel": 52,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 41100
     },
     {
       "id": "boots_15",
@@ -1573,7 +1730,8 @@
       "requiredLevel": 65,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 69000
     },
     {
       "id": "boots_16",
@@ -1585,7 +1743,8 @@
       "quality": true,
       "maxUpgrade": 9,
       "power": 1.1,
-      "unique": true
+      "unique": true,
+      "price": 52500
     },
     {
       "id": "ring_1",
@@ -1596,7 +1755,8 @@
       "requiredLevel": 1,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 45
     },
     {
       "id": "ring_3",
@@ -1607,7 +1767,8 @@
       "requiredLevel": 10,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 675
     },
     {
       "id": "ring_5",
@@ -1618,7 +1779,8 @@
       "requiredLevel": 20,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 3750
     },
     {
       "id": "ring_7",
@@ -1629,7 +1791,8 @@
       "requiredLevel": 30,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 9750
     },
     {
       "id": "ring_9",
@@ -1640,7 +1803,8 @@
       "requiredLevel": 40,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 20250
     },
     {
       "id": "ring_11",
@@ -1651,7 +1815,8 @@
       "requiredLevel": 52,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 41100
     },
     {
       "id": "ring_15",
@@ -1662,7 +1827,8 @@
       "requiredLevel": 65,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 69000
     },
     {
       "id": "ring_16",
@@ -1674,7 +1840,8 @@
       "quality": true,
       "maxUpgrade": 9,
       "power": 1.1,
-      "unique": true
+      "unique": true,
+      "price": 52500
     },
     {
       "id": "necklace_1",
@@ -1685,7 +1852,8 @@
       "requiredLevel": 1,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 45
     },
     {
       "id": "necklace_3",
@@ -1696,7 +1864,8 @@
       "requiredLevel": 10,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 675
     },
     {
       "id": "necklace_5",
@@ -1707,7 +1876,8 @@
       "requiredLevel": 20,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 3750
     },
     {
       "id": "necklace_7",
@@ -1718,7 +1888,8 @@
       "requiredLevel": 30,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 9750
     },
     {
       "id": "necklace_9",
@@ -1729,7 +1900,8 @@
       "requiredLevel": 40,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 20250
     },
     {
       "id": "necklace_11",
@@ -1740,7 +1912,8 @@
       "requiredLevel": 52,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 41100
     },
     {
       "id": "necklace_15",
@@ -1751,7 +1924,8 @@
       "requiredLevel": 65,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 69000
     },
     {
       "id": "necklace_16",
@@ -1763,7 +1937,8 @@
       "quality": true,
       "maxUpgrade": 9,
       "power": 1.1,
-      "unique": true
+      "unique": true,
+      "price": 52500
     },
     {
       "id": "cape_1",
@@ -1774,7 +1949,8 @@
       "requiredLevel": 1,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 45
     },
     {
       "id": "cape_3",
@@ -1785,7 +1961,8 @@
       "requiredLevel": 10,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 675
     },
     {
       "id": "cape_5",
@@ -1796,7 +1973,8 @@
       "requiredLevel": 20,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 3750
     },
     {
       "id": "cape_7",
@@ -1807,7 +1985,8 @@
       "requiredLevel": 30,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 9750
     },
     {
       "id": "cape_9",
@@ -1818,7 +1997,8 @@
       "requiredLevel": 40,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 20250
     },
     {
       "id": "cape_11",
@@ -1829,7 +2009,8 @@
       "requiredLevel": 52,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 41100
     },
     {
       "id": "cape_15",
@@ -1840,7 +2021,8 @@
       "requiredLevel": 65,
       "quality": true,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 69000
     },
     {
       "id": "cape_16",
@@ -1852,7 +2034,8 @@
       "quality": true,
       "maxUpgrade": 9,
       "power": 1.1,
-      "unique": true
+      "unique": true,
+      "price": 52500
     },
     {
       "id": "warrior_armor_17",
@@ -1866,7 +2049,8 @@
       "maxUpgrade": 9,
       "power": 1.25,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 150000
     },
     {
       "id": "warrior_helmet_17",
@@ -1880,7 +2064,8 @@
       "maxUpgrade": 9,
       "power": 1.25,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 112500
     },
     {
       "id": "ninja_armor_17",
@@ -1894,7 +2079,8 @@
       "maxUpgrade": 9,
       "power": 1.25,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 150000
     },
     {
       "id": "ninja_helmet_17",
@@ -1908,7 +2094,8 @@
       "maxUpgrade": 9,
       "power": 1.25,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 112500
     },
     {
       "id": "sigil_armor_17",
@@ -1922,7 +2109,8 @@
       "maxUpgrade": 9,
       "power": 1.25,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 150000
     },
     {
       "id": "sigil_helmet_17",
@@ -1936,7 +2124,8 @@
       "maxUpgrade": 9,
       "power": 1.25,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 112500
     },
     {
       "id": "shaman_armor_17",
@@ -1950,7 +2139,8 @@
       "maxUpgrade": 9,
       "power": 1.25,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 150000
     },
     {
       "id": "shaman_helmet_17",
@@ -1964,7 +2154,8 @@
       "maxUpgrade": 9,
       "power": 1.25,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 112500
     },
     {
       "id": "necromancer_armor_17",
@@ -1978,7 +2169,8 @@
       "maxUpgrade": 9,
       "power": 1.25,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 150000
     },
     {
       "id": "necromancer_helmet_17",
@@ -1992,7 +2184,8 @@
       "maxUpgrade": 9,
       "power": 1.25,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 112500
     },
     {
       "id": "shinobi_armor_17",
@@ -2006,7 +2199,8 @@
       "maxUpgrade": 9,
       "power": 1.25,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 150000
     },
     {
       "id": "shinobi_helmet_17",
@@ -2020,7 +2214,8 @@
       "maxUpgrade": 9,
       "power": 1.25,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 112500
     },
     {
       "id": "wizard_armor_17",
@@ -2034,7 +2229,8 @@
       "maxUpgrade": 9,
       "power": 1.25,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 150000
     },
     {
       "id": "wizard_helmet_17",
@@ -2048,7 +2244,8 @@
       "maxUpgrade": 9,
       "power": 1.25,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 112500
     },
     {
       "id": "abyss_boots_17",
@@ -2061,7 +2258,8 @@
       "maxUpgrade": 9,
       "power": 1.25,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 112500
     },
     {
       "id": "abyss_ring_17",
@@ -2074,7 +2272,8 @@
       "maxUpgrade": 9,
       "power": 1.25,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 112500
     },
     {
       "id": "abyss_necklace_17",
@@ -2087,7 +2286,8 @@
       "maxUpgrade": 9,
       "power": 1.25,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 112500
     },
     {
       "id": "angel_wings_17",
@@ -2099,7 +2299,8 @@
       "quality": true,
       "maxUpgrade": 9,
       "power": 1.35,
-      "unique": true
+      "unique": true,
+      "price": 250000
     },
     {
       "id": "fallen_wings_17",
@@ -2111,7 +2312,8 @@
       "quality": true,
       "maxUpgrade": 9,
       "power": 1.35,
-      "unique": true
+      "unique": true,
+      "price": 250000
     },
     {
       "id": "reaper_cloak",
@@ -2123,7 +2325,8 @@
       "quality": true,
       "maxUpgrade": 9,
       "power": 1.35,
-      "unique": true
+      "unique": true,
+      "price": 250000
     },
     {
       "id": "abyss_cape_17",
@@ -2136,7 +2339,8 @@
       "maxUpgrade": 9,
       "power": 1.25,
       "unique": true,
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 112500
     },
     {
       "id": "abyss_wings_17",
@@ -2153,7 +2357,8 @@
         "angel_wings_17",
         "fallen_wings_17"
       ],
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 300000
     },
     {
       "id": "reaper_cloak_17",
@@ -2169,7 +2374,8 @@
       "conversionParents": [
         "reaper_cloak"
       ],
-      "usesAbyssalScaling": true
+      "usesAbyssalScaling": true,
+      "price": 300000
     },
     {
       "id": "mount_pony",
@@ -2179,7 +2385,8 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.2
+      "mountSpeed": 0.2,
+      "price": 50000
     },
     {
       "id": "mount_horse",
@@ -2189,7 +2396,8 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.3
+      "mountSpeed": 0.3,
+      "price": 300000
     },
     {
       "id": "mount_dread",
@@ -2199,7 +2407,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_reaper",
@@ -2209,7 +2419,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_spider",
@@ -2219,7 +2431,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_werewolf",
@@ -2229,7 +2443,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_beetle",
@@ -2239,7 +2455,8 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.35
+      "mountSpeed": 0.35,
+      "price": 500000
     },
     {
       "id": "mount_firewolf",
@@ -2249,7 +2466,8 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.4
+      "mountSpeed": 0.4,
+      "price": 1500000
     },
     {
       "id": "mount_dragon_blue",
@@ -2259,7 +2477,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_dragon_red",
@@ -2269,7 +2489,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_dragon_black",
@@ -2279,7 +2501,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_dragon_green",
@@ -2289,7 +2513,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_dragon_gold",
@@ -2299,7 +2525,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_dragon_white",
@@ -2309,7 +2537,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_cloud",
@@ -2319,7 +2549,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_cloud_red",
@@ -2329,7 +2561,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_cloud_shadow",
@@ -2339,7 +2573,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_phoenix",
@@ -2349,7 +2585,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_cerberus",
@@ -2359,7 +2597,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_cloud_blue",
@@ -2369,7 +2609,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_cloud_black",
@@ -2379,7 +2621,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_cloud_green",
@@ -2389,7 +2633,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_cloud_gold",
@@ -2399,7 +2645,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_cloud_white",
@@ -2409,7 +2657,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_phoenix_blue",
@@ -2419,7 +2669,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_phoenix_black",
@@ -2429,7 +2681,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_phoenix_green",
@@ -2439,7 +2693,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_phoenix_white",
@@ -2449,7 +2705,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_phoenix_gold",
@@ -2459,7 +2717,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_phoenix_crimson",
@@ -2469,7 +2729,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_phoenix_azure",
@@ -2479,7 +2741,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_phoenix_jade",
@@ -2489,7 +2753,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_phoenix_solar",
@@ -2499,7 +2765,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_phoenix_void",
@@ -2509,7 +2777,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_phoenix_frost",
@@ -2519,7 +2789,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_phoenix_sakura",
@@ -2529,7 +2801,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_rocket",
@@ -2539,7 +2813,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_serpent_blue",
@@ -2549,7 +2825,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_serpent_black",
@@ -2559,7 +2837,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_serpent_green",
@@ -2569,7 +2849,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_serpent_gold",
@@ -2579,7 +2861,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_serpent_white",
@@ -2589,7 +2873,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_raven",
@@ -2599,7 +2885,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_snail",
@@ -2609,7 +2897,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_mammoth",
@@ -2619,7 +2909,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_chariot",
@@ -2629,7 +2921,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.45
+      "mountSpeed": 0.45,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_lotus_white",
@@ -2639,7 +2933,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_shark",
@@ -2649,7 +2945,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_megalodon",
@@ -2659,7 +2957,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_sporemother",
@@ -2669,7 +2969,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_seaworm",
@@ -2679,7 +2981,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_clam",
@@ -2689,7 +2993,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_chimera_winged",
@@ -2699,7 +3005,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_ufo",
@@ -2709,7 +3017,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_mossback",
@@ -2719,7 +3029,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_scarab",
@@ -2729,7 +3041,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_frostwolf",
@@ -2739,7 +3053,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_glowsnail",
@@ -2749,7 +3065,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_serpent_cinder",
@@ -2759,7 +3077,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_raven_bone",
@@ -2769,7 +3089,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_lotus_starlit",
@@ -2779,7 +3101,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_thunderhorn",
@@ -2789,7 +3113,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_dunemaw",
@@ -2799,7 +3125,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_skaldir",
@@ -2809,7 +3137,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_mycelix",
@@ -2819,7 +3149,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_ignarok",
@@ -2829,7 +3161,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_nachtmor",
@@ -2839,7 +3173,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_tianlu",
@@ -2849,7 +3185,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_unicorn",
@@ -2859,7 +3197,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_lion",
@@ -2869,7 +3209,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_pegasus",
@@ -2879,7 +3221,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_pegasus_holy",
@@ -2889,7 +3233,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_pegasus_dark",
@@ -2899,7 +3245,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_white_tiger",
@@ -2909,7 +3257,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_crocodile",
@@ -2919,7 +3269,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_polar_bear",
@@ -2929,7 +3281,8 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.4
+      "mountSpeed": 0.4,
+      "price": 0
     },
     {
       "id": "mount_cat",
@@ -2939,7 +3292,8 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.3
+      "mountSpeed": 0.3,
+      "price": 300000
     },
     {
       "id": "mount_dog",
@@ -2949,7 +3303,8 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.3
+      "mountSpeed": 0.3,
+      "price": 300000
     },
     {
       "id": "mount_frog",
@@ -2959,7 +3314,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_wolf",
@@ -2969,7 +3326,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_grave_raven",
@@ -2979,7 +3338,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_skeleton",
@@ -2989,7 +3350,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_mushroom",
@@ -2999,7 +3362,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_ghost",
@@ -3009,7 +3374,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_wisp",
@@ -3019,7 +3386,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_fish",
@@ -3029,7 +3398,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_candy",
@@ -3039,7 +3410,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_candy_cyan",
@@ -3049,7 +3422,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_candy_venom",
@@ -3059,7 +3434,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_phone",
@@ -3069,7 +3446,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_b2",
@@ -3079,7 +3458,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_comet_rosso",
@@ -3089,7 +3470,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_comet_giallo",
@@ -3099,7 +3482,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_comet_verde",
@@ -3109,7 +3494,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_comet_bianco",
@@ -3119,7 +3506,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_comet_nero",
@@ -3129,7 +3518,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_roadster_cherry",
@@ -3139,7 +3530,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_roadster_green",
@@ -3149,7 +3542,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_roadster_lemans",
@@ -3159,7 +3554,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_roadster_blue",
@@ -3169,7 +3566,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_kei_mint",
@@ -3179,7 +3578,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_kei_sakura",
@@ -3189,7 +3590,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_kei_lemon",
@@ -3199,7 +3602,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "mount_kei_sky",
@@ -3209,7 +3614,9 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.5
+      "mountSpeed": 0.5,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_cat",
@@ -3220,7 +3627,8 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 60,
-      "itemPickupSeconds": 0
+      "itemPickupSeconds": 0,
+      "price": 5000
     },
     {
       "id": "pet_dog",
@@ -3231,7 +3639,8 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 60,
-      "itemPickupSeconds": 0
+      "itemPickupSeconds": 0,
+      "price": 5000
     },
     {
       "id": "pet_frog",
@@ -3242,7 +3651,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 30,
-      "itemPickupSeconds": 0
+      "itemPickupSeconds": 0,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_wolf",
@@ -3253,7 +3664,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 0
+      "itemPickupSeconds": 0,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_raven",
@@ -3264,7 +3677,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 0,
-      "itemPickupSeconds": 30
+      "itemPickupSeconds": 30,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_spider",
@@ -3275,7 +3690,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 0,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_skeleton",
@@ -3286,7 +3703,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 30,
-      "itemPickupSeconds": 30
+      "itemPickupSeconds": 30,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_mushroom",
@@ -3297,7 +3716,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 20,
-      "itemPickupSeconds": 30
+      "itemPickupSeconds": 30,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_ghost",
@@ -3308,7 +3729,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 25,
-      "itemPickupSeconds": 25
+      "itemPickupSeconds": 25,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_wisp",
@@ -3319,7 +3742,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 10,
-      "itemPickupSeconds": 15
+      "itemPickupSeconds": 15,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_fish",
@@ -3330,7 +3755,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 20,
-      "itemPickupSeconds": 25
+      "itemPickupSeconds": 25,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_unicorn",
@@ -3341,7 +3768,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_lion",
@@ -3352,7 +3781,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_thunderhorn",
@@ -3363,7 +3794,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 5,
-      "itemPickupSeconds": 10
+      "itemPickupSeconds": 10,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_dunemaw",
@@ -3374,7 +3807,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 5,
-      "itemPickupSeconds": 10
+      "itemPickupSeconds": 10,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_skaldir",
@@ -3385,7 +3820,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 5,
-      "itemPickupSeconds": 10
+      "itemPickupSeconds": 10,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_mycelix",
@@ -3396,7 +3833,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 5,
-      "itemPickupSeconds": 10
+      "itemPickupSeconds": 10,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_ignarok",
@@ -3407,7 +3846,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 5,
-      "itemPickupSeconds": 10
+      "itemPickupSeconds": 10,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_nachtmor",
@@ -3418,7 +3859,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 5,
-      "itemPickupSeconds": 10
+      "itemPickupSeconds": 10,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_tianlu",
@@ -3429,7 +3872,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 5,
-      "itemPickupSeconds": 10
+      "itemPickupSeconds": 10,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_candy",
@@ -3440,7 +3885,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_candy_cyan",
@@ -3451,7 +3898,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_candy_venom",
@@ -3462,7 +3911,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_polar_bear",
@@ -3473,7 +3924,8 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0
     },
     {
       "id": "pet_pony",
@@ -3484,7 +3936,8 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 60,
-      "itemPickupSeconds": 0
+      "itemPickupSeconds": 0,
+      "price": 5000
     },
     {
       "id": "pet_horse",
@@ -3495,7 +3948,8 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 60,
-      "itemPickupSeconds": 0
+      "itemPickupSeconds": 0,
+      "price": 5000
     },
     {
       "id": "pet_beetle",
@@ -3506,7 +3960,8 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 60,
-      "itemPickupSeconds": 0
+      "itemPickupSeconds": 0,
+      "price": 5000
     },
     {
       "id": "pet_firewolf",
@@ -3517,7 +3972,8 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 60,
-      "itemPickupSeconds": 0
+      "itemPickupSeconds": 0,
+      "price": 5000
     },
     {
       "id": "pet_reaper",
@@ -3528,7 +3984,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_dragon_blue",
@@ -3539,7 +3997,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_giant_spider",
@@ -3550,7 +4010,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_werewolf",
@@ -3561,7 +4023,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_cloud_red",
@@ -3572,7 +4036,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_cloud_shadow",
@@ -3583,7 +4049,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_chariot",
@@ -3594,7 +4062,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_mossback",
@@ -3605,7 +4075,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_scarab",
@@ -3616,7 +4088,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_frostwolf",
@@ -3627,7 +4101,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_glowsnail",
@@ -3638,7 +4114,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_serpent_cinder",
@@ -3649,7 +4127,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_raven_bone",
@@ -3660,7 +4140,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_lotus_starlit",
@@ -3671,7 +4153,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_dread",
@@ -3682,7 +4166,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_dragon_red",
@@ -3693,7 +4179,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_dragon_black",
@@ -3704,7 +4192,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_dragon_green",
@@ -3715,7 +4205,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_dragon_gold",
@@ -3726,7 +4218,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_dragon_white",
@@ -3737,7 +4231,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_cloud",
@@ -3748,7 +4244,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_phoenix",
@@ -3759,7 +4257,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_cerberus",
@@ -3770,7 +4270,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_cloud_blue",
@@ -3781,7 +4283,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_cloud_black",
@@ -3792,7 +4296,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_cloud_green",
@@ -3803,7 +4309,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_cloud_gold",
@@ -3814,7 +4322,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_cloud_white",
@@ -3825,7 +4335,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_phoenix_blue",
@@ -3836,7 +4348,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_phoenix_black",
@@ -3847,7 +4361,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_phoenix_green",
@@ -3858,7 +4374,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_phoenix_white",
@@ -3869,7 +4387,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_phoenix_gold",
@@ -3880,7 +4400,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_rocket",
@@ -3891,7 +4413,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_serpent_blue",
@@ -3902,7 +4426,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_serpent_black",
@@ -3913,7 +4439,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_serpent_green",
@@ -3924,7 +4452,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_serpent_gold",
@@ -3935,7 +4465,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_serpent_white",
@@ -3946,7 +4478,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_raven_fledgling",
@@ -3957,7 +4491,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_snail",
@@ -3968,7 +4504,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_mammoth",
@@ -3979,7 +4517,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_lotus_white",
@@ -3990,7 +4530,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_shark",
@@ -4001,7 +4543,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_megalodon",
@@ -4012,7 +4556,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_sporemother",
@@ -4023,7 +4569,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_seaworm",
@@ -4034,7 +4582,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_clam",
@@ -4045,7 +4595,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_chimera_winged",
@@ -4056,7 +4608,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_ufo",
@@ -4067,7 +4621,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_pegasus",
@@ -4078,7 +4634,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_pegasus_holy",
@@ -4089,7 +4647,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_pegasus_dark",
@@ -4100,7 +4660,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_white_tiger",
@@ -4111,7 +4673,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_crocodile",
@@ -4122,7 +4686,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_b2",
@@ -4133,7 +4699,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_comet_rosso",
@@ -4144,7 +4712,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_comet_giallo",
@@ -4155,7 +4725,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_comet_verde",
@@ -4166,7 +4738,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_comet_bianco",
@@ -4177,7 +4751,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_comet_nero",
@@ -4188,7 +4764,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_roadster_cherry",
@@ -4199,7 +4777,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_roadster_green",
@@ -4210,7 +4790,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_roadster_lemans",
@@ -4221,7 +4803,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_roadster_blue",
@@ -4232,7 +4816,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_kei_mint",
@@ -4243,7 +4829,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_kei_sakura",
@@ -4254,7 +4842,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_kei_lemon",
@@ -4265,7 +4855,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_kei_sky",
@@ -4276,7 +4868,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "pet_lantern",
@@ -4287,7 +4881,9 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0,
+      "premium": true
     },
     {
       "id": "outfit_tuxedo",
@@ -4296,7 +4892,8 @@
       "slot": "armor",
       "quality": false,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 1000000
     },
     {
       "id": "outfit_dress",
@@ -4305,7 +4902,8 @@
       "slot": "armor",
       "quality": false,
       "maxUpgrade": 9,
-      "power": 1
+      "power": 1,
+      "price": 1000000
     },
     {
       "id": "wedding_ring",
@@ -4344,7 +4942,8 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "tool": "pickaxe"
+      "tool": "pickaxe",
+      "price": 100000
     },
     {
       "id": "fishing_rod",
@@ -4354,7 +4953,8 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "tool": "rod"
+      "tool": "rod",
+      "price": 5000
     },
     {
       "id": "mount_santa_sled",
@@ -4364,7 +4964,8 @@
       "quality": false,
       "maxUpgrade": 9,
       "power": 1,
-      "mountSpeed": 0.4
+      "mountSpeed": 0.4,
+      "price": 0
     },
     {
       "id": "pet_rudolf",
@@ -4375,7 +4976,8 @@
       "maxUpgrade": 0,
       "power": 1,
       "goldPickupSeconds": 15,
-      "itemPickupSeconds": 20
+      "itemPickupSeconds": 20,
+      "price": 0
     }
   ]
 }

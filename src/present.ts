@@ -89,7 +89,12 @@ export function tooltipLines(result: ItemResult): TooltipLine[] {
     }
   }
   if (result.jewelSlots) {
-    lines.push({ text: '', style: 'gap' }, { text: `Jewel slot 0 / ${result.jewelSlots}`, style: 'normal' });
+    lines.push({ text: '', style: 'gap' });
+    for (const jewel of result.jewels) {
+      const effect = jewel.stat === 'crit' ? `${number(Math.round(jewel.value * 1e5) / 1e3, 3)}%` : number(jewel.value, 6);
+      lines.push({ text: `◆ Jewel: ${jewel.name}${jewel.plus ? ` +${jewel.plus}` : ''} (+${effect} ${jewel.label})`, style: 'normal' });
+    }
+    lines.push({ text: `Jewel slot ${result.jewels.length} / ${result.jewelSlots}`, style: 'normal' });
   }
   if (item.maxUpgrade) {
     const bonuses = result.bonusSlots !== undefined ? `      Bonuses ${result.bonuses.length} / ${result.bonusSlots}` : '';
