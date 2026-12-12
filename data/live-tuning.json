@@ -4,6 +4,13 @@
   "sellRate": 0.035,
   "jewels": {
     "_topaz": "Topaz +4 shows +27 DEX: 9 × (1 + 0.5 × 4).",
-    "topaz": { "value": 9 }
+    "topaz": {
+      "value": 9
+    }
+  },
+  "_rarityThresholds": "Bonus roll colors in game: 53, 55 and 56% green; 60, 67 and 73% yellow; 82, 90, 93, 94 and 95% orange. So yellow starts between 57 and 60%, and orange between 74 and 82%. 60 and 80 are the round values in those ranges; narrow them with rolls from 57 to 59% or 74 to 81%. The game uses the same thresholds for item quality names.",
+  "rarityThresholds": {
+    "yellow": 60,
+    "orange": 80
   }
 }

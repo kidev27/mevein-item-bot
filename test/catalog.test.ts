@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { catalog, searchItems } from '../src/catalog.ts';
-import { calculateItem, formatStat } from '../src/stats.ts';
-import { tooltipText } from '../src/present.ts';
+import { calculateItem, formatStat, rarityAt } from '../src/stats.ts';
+import { rarityColors, tooltipText } from '../src/present.ts';
 import { parseBonuses, parseJewels } from '../src/input.ts';
 import type { BonusInput } from '../src/stats.ts';
 
@@ -63,7 +63,7 @@ test('bonus lines match in-game rolls, and entered values are kept', () => {
   assert.throws(() => parseBonuses('STA plenty'), /Couldn't read/);
   assert.throws(() => calculateItem('bow_15', { bonuses: parseBonuses('Min Damage 50%') }), /can't roll as a bonus/);
   assert.throws(() => calculateItem('bow_15', { bonuses: parseBonuses('STA 50%, STA 60%') }), /appears twice/);
-  assert.throws(() => calculateItem('bow_15', { quality: 50, bonuses: parseBonuses('STA 1%, DEX 1%, WIS 1%') }), /2 bonus slots/);
+  assert.throws(() => calculateItem('bow_15', { quality: 65, bonuses: parseBonuses('STA 1%, DEX 1%, WIS 1%') }), /2 bonus slots/);
   assert.throws(() => calculateItem('mount_pony', { bonuses: parseBonuses('STA 50%') }), /aren't supported/);
   assert.ok(calculateItem('bow_17', { upgrade: 4, bonuses: parseBonuses('STA 100%') }).bonuses[0].value > 0);
 });
@@ -86,6 +86,13 @@ test('jewels and merchant prices match the in-game Wyrmstring and Bloodmoon bows
   assert.throws(() => calculateItem('pickaxe', { jewels: parseJewels('Ruby') }), /no jewel slots/);
   assert.equal(calculateItem('pet_cat').sellPrice, 175);
   assert.equal(calculateItem('mount_dread').sellPrice, 1); // the client's price for mounts and pets with no shop price
+});
+
+test('bonus roll colors follow the live thresholds seen in game', () => {
+  const colors = (rolls: number[], color: string) => rolls.forEach(roll => assert.equal(rarityColors[rarityAt(roll)], color, `${roll}%`));
+  colors([53, 55, 56], rarityColors.Uncommon);
+  colors([60, 67, 73], rarityColors.Rare);
+  colors([82, 90, 93, 94, 95], rarityColors.Epic);
 });
 
 test('every wearable item has finite stats at its supported endpoints', () => {
