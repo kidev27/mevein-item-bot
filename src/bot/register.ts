@@ -1,11 +1,8 @@
 import { REST, Routes } from 'discord.js';
 import { commands } from './commands.ts';
+import { discordEnv } from './env.ts';
 
-const { DISCORD_TOKEN: token, DISCORD_APPLICATION_ID: applicationId, DISCORD_GUILD_ID: guildId } = process.env;
-if (!token || !applicationId) {
-  console.error('Set DISCORD_TOKEN and DISCORD_APPLICATION_ID in .env (see .env.example).');
-  process.exit(1);
-}
+const { token, applicationId, guildId } = discordEnv(['DISCORD_TOKEN', 'DISCORD_APPLICATION_ID']);
 
 const rest = new REST().setToken(token);
 // Guild commands update instantly, so use them while testing. Without a guild ID, register globally.

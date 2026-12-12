@@ -1,13 +1,10 @@
 import { Client, Events, GatewayIntentBits, MessageFlags } from 'discord.js';
 import type { Interaction } from 'discord.js';
 import type { Slot } from '../catalog.ts';
+import { discordEnv } from './env.ts';
 import { autocompleteItems, buildReply, searchReply, viewReply } from './handlers.ts';
 
-const token = process.env.DISCORD_TOKEN;
-if (!token) {
-  console.error('Set DISCORD_TOKEN in .env (see .env.example).');
-  process.exit(1);
-}
+const { token } = discordEnv(['DISCORD_TOKEN']);
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
