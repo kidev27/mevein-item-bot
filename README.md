@@ -68,6 +68,7 @@ Commands registered to a test server appear immediately. If you leave `DISCORD_G
 | `/item build` | Posts the card image and its share code. Options: `item` (required, autocompletes), `quality` (default 100), `upgrade` (default +0), `corruption` (default 0), `bonuses` (e.g. `STA +19 73%, WIS 55%`), `jewels` (e.g. `Topaz +4 (+27 DEX), Ruby +2`). |
 | `/item raw` | Same options as `build`. Posts the stats as text with the share code, without an image. |
 | `/item view` | `code` (required): recreates the card from a share code such as `mv1:bow_17:q100:u4`. |
+| `/item import` | Opens a box to paste gear copied with the **Copy** button of [Mevein Toolkit](https://github.com/kidev27/mevein-toolkit), then posts a collage of the equipped gear with each item's share code. See the [loadout format](docs/loadout-format.md). |
 | `/item search` | `query` (required), `slot` (optional). Only you see the results. |
 | `/item help` | Lists the commands. Only you see it. The list is built from the command definitions, so it stays current. |
 

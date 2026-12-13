@@ -1,8 +1,12 @@
-import { ButtonStyle, ComponentType } from 'discord.js';
+import { ButtonStyle, ComponentType, TextInputStyle } from 'discord.js';
+import type { APIModalInteractionResponseCallbackData } from 'discord.js';
 import { getItem, searchItems } from '../catalog.ts';
 import type { Item, Slot } from '../catalog.ts';
 import { renderCard } from '../card.ts';
-import { tooltipText } from '../present.ts';
+import { renderCollage } from '../collage.ts';
+import { loadoutSlotName, maxLoadoutLength } from '../loadout.ts';
+import type { LoadoutPiece } from '../loadout.ts';
+import { itemTitle, tooltipText } from '../present.ts';
 import { parseBonuses, parseJewels } from '../input.ts';
 import { decodeBuild, shareCodeFor } from '../share-code.ts';
 import type { Build } from '../share-code.ts';
@@ -125,4 +129,31 @@ export function searchReply(query: string, slot?: Slot) {
   const shown = matches.slice(0, 20).map(item => `\`${item.id}\` ${choiceName(item)}`);
   if (matches.length > shown.length) shown.push(`…and ${matches.length - shown.length} more. Narrow the search.`);
   return shown.join('\n');
+}
+
+/** The paste box /item import opens. Discord allows up to 4,000 characters in one text box. */
+export const importModal: APIModalInteractionResponseCallbackData = {
+  custom_id: 'item:import',
+  title: 'Import equipped gear',
+  components: [{
+    type: ComponentType.ActionRow,
+    components: [{
+      type: ComponentType.TextInput, custom_id: 'loadout', style: TextInputStyle.Paragraph, required: true,
+      label: 'Gear export from Mevein Toolkit', max_length: maxLoadoutLength,
+      placeholder: 'In Mevein, open your inventory, click Copy, and paste here.',
+    }],
+  }],
+};
+
+const maxMessage = 2000;
+
+/** The public reply to an import: one collage image, and each item's share code so any card can be posted alone. */
+export async function collageReply(pieces: LoadoutPiece[]) {
+  const titles = pieces.map(piece => `${loadoutSlotName(piece.slot)}: ${itemTitle(calculateItem(piece.build.id, piece.build))}`);
+  const withCodes = ['**Equipped gear**', ...pieces.map((piece, index) => `${titles[index]} · \`${piece.code}\``)].join('\n');
+  return {
+    // Discord caps a message at 2,000 characters; long bonus lists fall back to names only.
+    content: withCodes.length <= maxMessage ? withCodes : ['**Equipped gear**', ...titles].join('\n'),
+    files: [{ attachment: await renderCollage(pieces), name: 'equipped-gear.png', description: titles.join('. ').slice(0, 1024) }],
+  };
 }

@@ -41,6 +41,9 @@ export const itemCommand = new SlashCommandBuilder()
     .addStringOption(option => option
       .setName('code').setDescription('Share code, e.g. mv1:bow_17:q100:u4').setRequired(true)))
   .addSubcommand(sub => sub
+    .setName('import')
+    .setDescription('Post a collage of equipped gear copied with Mevein Toolkit'))
+  .addSubcommand(sub => sub
     .setName('search')
     .setDescription('Find item IDs by name')
     .addStringOption(option => option

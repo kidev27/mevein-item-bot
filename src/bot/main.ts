@@ -2,7 +2,8 @@ import { Client, Events, GatewayIntentBits, MessageFlags } from 'discord.js';
 import type { Interaction } from 'discord.js';
 import type { Slot } from '../catalog.ts';
 import { discordEnv } from './env.ts';
-import { autocompleteItems, buildReply, cardButtonReply, helpReply, rawReply, searchReply, toBuild, viewReply } from './handlers.ts';
+import { autocompleteItems, buildReply, cardButtonReply, collageReply, helpReply, importModal, rawReply, searchReply, toBuild, viewReply } from './handlers.ts';
+import { parseLoadout } from '../loadout.ts';
 
 const { token } = discordEnv(['DISCORD_TOKEN']);
 
@@ -23,9 +24,31 @@ async function handle(interaction: Interaction) {
     await interaction.reply({ content, flags: MessageFlags.Ephemeral });
     return;
   }
+  if (interaction.isModalSubmit() && interaction.customId === importModal.custom_id) {
+    let pieces;
+    try {
+      pieces = parseLoadout(interaction.fields.getTextInputValue('loadout'));
+    } catch (error) {
+      // Problems with the paste are shown only to the person who pasted it.
+      await interaction.reply({ content: error instanceof Error ? error.message : 'Something went wrong.', flags: MessageFlags.Ephemeral });
+      return;
+    }
+    await interaction.deferReply();
+    try {
+      await interaction.editReply(await collageReply(pieces));
+    } catch (error) {
+      await interaction.deleteReply().catch(() => undefined);
+      await interaction.followUp({ content: error instanceof Error ? error.message : 'Something went wrong.', flags: MessageFlags.Ephemeral });
+    }
+    return;
+  }
   if (!interaction.isChatInputCommand() || interaction.commandName !== 'item') return;
   const sub = interaction.options.getSubcommand();
   try {
+    if (sub === 'import') {
+      await interaction.showModal(importModal);
+      return;
+    }
     if (sub === 'help') {
       await interaction.reply({ content: helpReply(), flags: MessageFlags.Ephemeral });
       return;

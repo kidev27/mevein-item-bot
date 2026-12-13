@@ -85,10 +85,10 @@ test('omitted options use defaults and every category renders', async () => {
   assert.match(rawReply(toBuild({ item: 'pickaxe', upgrade: 6 })), /Mining Damage Per Hit \+16/);
 });
 
-test('the slash command definition exposes build, raw, view, search, and help', () => {
+test('the slash command definition exposes build, raw, view, import, search, and help', () => {
   const [item] = commands;
   assert.equal(item.name, 'item');
-  assert.deepEqual(item.options?.map(option => option.name), ['build', 'raw', 'view', 'search', 'help']);
+  assert.deepEqual(item.options?.map(option => option.name), ['build', 'raw', 'view', 'import', 'search', 'help']);
   assert.match(helpReply(), /\*\*\/item raw\*\* item \[quality\]/);
 });
 
