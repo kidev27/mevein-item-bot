@@ -40,6 +40,29 @@ export function iconPath(id: string) {
   return existsSync(path) ? path : undefined;
 }
 
+// The card fonts have no ✦ (the game's bonus mark), so it is drawn as a shape; ◆ has about the same width.
+const star = '✦';
+const measurable = (text: string) => text.replace(star, '◆');
+
+/** Draws text, with a leading ✦ drawn as a four-pointed star in the same color. */
+export function fillMarked(ctx: SKRSContext2D, text: string, x: number, y: number) {
+  if (!text.startsWith(star)) return ctx.fillText(text, x, y);
+  const size = Number(ctx.font.match(/([\d.]+)px/)![1]);
+  const mark = ctx.measureText('◆').width;
+  const r = size * 0.42;
+  const cx = x + mark / 2;
+  const inner = r * 0.28;
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const angle = (Math.PI / 4) * i - Math.PI / 2;
+    const radius = i % 2 ? inner : r;
+    ctx.lineTo(cx + Math.cos(angle) * radius, y + Math.sin(angle) * radius);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillText(text.slice(star.length), x + mark, y);
+}
+
 /** Collapses runs of spaces as the browser does in the game's tooltip. */
 const collapse = (text: string) => text.replace(/\s+/g, ' ').trim();
 
@@ -47,7 +70,7 @@ const collapse = (text: string) => text.replace(/\s+/g, ' ').trim();
 function fit(ctx: SKRSContext2D, text: string, font: string, maxWidth: number) {
   ctx.font = font;
   let size = Number(font.match(/([\d.]+)px/)![1]);
-  while (size > 9 && ctx.measureText(text).width > maxWidth) {
+  while (size > 9 && ctx.measureText(measurable(text)).width > maxWidth) {
     size -= 0.5;
     ctx.font = font.replace(/[\d.]+px/, `${size}px`);
   }
@@ -70,7 +93,7 @@ export async function renderCard(result: ItemResult, { footer = true } = {}) {
   const contentWidth = Math.min(maxTextWidth, Math.max(...lines.map((line, index) => {
     if (line.style === 'gap') return 0;
     measure.font = fonts[line.style];
-    return Math.ceil(measure.measureText(line.text).width) + (index < 2 ? iconSpace : 0);
+    return Math.ceil(measure.measureText(measurable(line.text)).width) + (index < 2 ? iconSpace : 0);
   })));
   const width = contentWidth + padX * 2;
   const height = padY * 2 + lines.reduce((sum, line) => sum + heights[line.style], 0);
@@ -109,7 +132,7 @@ export async function renderCard(result: ItemResult, { footer = true } = {}) {
         : line.style === 'warn' || line.style === 'corrupt' || line.style === 'hint' ? theme[line.style] : theme.text;
       ctx.textBaseline = 'middle';
       const box = line.style === 'title' ? lineHeight - 2 * k : lineHeight;
-      ctx.fillText(line.text, padX, y + box / 2);
+      fillMarked(ctx, line.text, padX, y + box / 2);
     }
     y += lineHeight;
   });
