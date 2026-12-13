@@ -13,12 +13,16 @@ export interface TuneTarget {
     jewels: Record<string, { stat: string; value: number }>;
     sellRate: number;
   };
+  character: { classes: Record<string, Record<string, unknown> & { perPoint: Record<string, number> }> };
 }
 
 type Apply = (target: TuneTarget, value: number, ...parts: string[]) => void;
 
 // The server sends percent values in display units (0.25 for 0.25%), so they are divided by 100.
 const scaleFor = (target: TuneTarget, stat: string) => target.rules.percentStats.includes(stat) ? 100 : 1;
+// Class values the client edits as percents; every other class value is sent as is.
+const percentClassValues = new Set(['critChance', 'lifesteal', 'dexCrit', 'intCrit', 'luckCrit', 'luckFind']);
+const classValue = (key: string, value: number) => value / (percentClassValues.has(key) ? 100 : 1);
 function need<T>(value: T | undefined, what: string): T {
   if (value === undefined) throw new Error(`Live tune names an unknown ${what}.`);
   return value;
@@ -49,6 +53,17 @@ const rules: [RegExp, Apply][] = [
   }],
   // The share of an item's price a merchant pays, in percent.
   [/^rule\.sell\.rate$/, (target, value) => { target.rules.sellRate = value / 100; }],
+  // What a point of each attribute gives a class, such as its bloodline damage.
+  [/^class\.(\w+)\.stat\.(\w+)$/, (target, value, id, key) => {
+    const perPoint = need(target.character.classes[id], `class "${id}"`).perPoint;
+    need(perPoint[key], `class value "${id}.stat.${key}"`);
+    perPoint[key] = classValue(key, value);
+  }],
+  // A class's own numbers, such as HP per level. Only numbers the catalog holds can change.
+  [/^class\.(\w+)\.(\w+)$/, (target, value, id, key) => {
+    const found = need(target.character.classes[id], `class "${id}"`);
+    if (typeof found[key] === 'number') found[key] = classValue(key, value);
+  }],
 ];
 
 const ruleFor = (key: string) => rules.find(([pattern]) => pattern.test(key));

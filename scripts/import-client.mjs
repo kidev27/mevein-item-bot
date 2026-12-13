@@ -97,6 +97,25 @@ const rules = {
   normalVeinHealth: dataBetween('var Zi=', ',mX='),
   fishingChance: dataBetween('ZCe=', ',eRe=', { wJ: dataBetween('KCe=12,wJ=', ',qCe=') }),
 };
-const output = { source, rules, items };
+// Character rules for /playerstats: the client's own estimate of a character's stats from gear and points.
+const classStats = ['name', 'weapon', 'mainStat', 'maxHp', 'hpPerLevel', 'maxMp', 'mpPerLevel', 'baseDefense', 'defPerLevel',
+  'attackPower', 'atkPerLevel', 'dmgMult', 'moveSpeed', 'attackCooldown', 'attackReach', 'critChance', 'critMult', 'perPoint'];
+const classes = dataBetween(',Ke=', ',H0=', { u: () => null });
+const character = {
+  classes: Object.fromEntries(dataBetween(',to=', ',Ke=').map(id =>
+    [id, Object.fromEntries(classStats.map(key => [key, classes[id][key]]))])),
+  attributes: dataBetween(',Fb=', ',G9e='),
+  // Attribute points: perLevel a level after the first, each worth `value` points of the stat.
+  attributePoints: dataBetween('var D4=', ',TD='),
+  maxLevel: dataBetween('var yu=', ',lt='),
+  // Levels past this add a share of attack, HP and Item Find per level instead of class growth.
+  pastLevelFrom: dataBetween(',lt=', ',lX='),
+  pastLevelBonus: dataBetween(',Jl=', ',Ab='),
+  speedCap: dataBetween(',Ub=', ',MD=').speedCap,
+  glory: dataBetween('var mi=', ';function B1').map(({ name, fame }) => ({ name, fame })),
+  gloryFind: dataBetween('var fi=', ';var mi=').find,
+  guildPerks: dataBetween(',p2=', ',N_='),
+};
+const output = { source, rules, character, items };
 writeFileSync(new URL('../data/catalog.json', import.meta.url), `${JSON.stringify(output, null, 2)}\n`);
 console.log(`Imported ${items.length} wearable entries from ${source.build}.`);

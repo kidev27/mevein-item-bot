@@ -36,9 +36,44 @@ interface Line {
   max: number;
 }
 
+/** A character class's numbers, as the client lists them. Percent values are fractions (0.1 for 10%). */
+export type CharacterClass = {
+  name: string;
+  weapon: string;
+  mainStat: Stat;
+  maxHp: number;
+  hpPerLevel: number;
+  maxMp: number;
+  mpPerLevel: number;
+  baseDefense: number;
+  defPerLevel: number;
+  attackPower: number;
+  atkPerLevel: number;
+  dmgMult: number;
+  moveSpeed: number;
+  attackCooldown: number;
+  attackReach: number;
+  critChance: number;
+  critMult: number;
+  /** What a point of each attribute gives; `bloodline` is damage per point of the class's main stat. */
+  perPoint: Record<string, number>;
+};
+
 interface Catalog {
   source: { build: string; url: string; sha256: string };
   items: Item[];
+  character: {
+    classes: Record<string, CharacterClass>;
+    attributes: Stat[];
+    attributePoints: { perLevel: number; value: number };
+    maxLevel: number;
+    pastLevelFrom: number;
+    pastLevelBonus: { attack: number; hp: number; find: number };
+    speedCap: number;
+    glory: { name: string; fame: number }[];
+    gloryFind: number;
+    guildPerks: Record<string, { name: string; per: number; max: number; fmt: string }>;
+  };
   rules: {
     profiles: Partial<Record<Slot, Partial<Record<Stat, Line>>>>;
     minimumUpgradeGain: Partial<Record<Stat, number>>;

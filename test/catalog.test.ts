@@ -142,10 +142,16 @@ test('live tune keys map onto the catalog in the right units', () => {
   assert.equal(catalog.rules.minimumUpgradeGain.crit, 0.0025);
   assert.equal(catalog.rules.sellRate, 0.035);
   assert.deepEqual(catalog.rules.rarityThresholds, { green: 40, yellow: 60, orange: 80, red: 99 });
-  const target = structuredClone({ items: catalog.items, rules: catalog.rules });
+  const target = structuredClone({ items: catalog.items, rules: catalog.rules, character: catalog.character });
   applyLiveTune(target, { 'gear.roll.crit.hi': 0.1, 'gear.step.str': 3 });
   assert.deepEqual([target.rules.bonusRanges.crit[1], target.rules.minimumUpgradeGain.str], [0.001, 3]);
   assert.throws(() => applyLiveTune(target, { 'mob.wolf.hp': 9 }), /isn't used by the bot/);
   assert.throws(() => applyLiveTune(target, { 'jewel.value.opal': 9 }), /unknown jewel "opal"/);
   assert.equal(usesTuneKey('gear.quality.bossMin'), false);
+  // Class values: raw numbers as is, per-point percents divided by 100.
+  const { warrior, ninja } = catalog.character.classes;
+  assert.deepEqual([warrior.hpPerLevel, warrior.dmgMult, warrior.perPoint.bloodline, ninja.perPoint.bloodline], [76, 2.4, 0.45, 0.6]);
+  applyLiveTune(target, { 'class.ninja.stat.luckFind': 0.5, 'class.ninja.critChance': 30 });
+  assert.deepEqual([target.character.classes.ninja.perPoint.luckFind, target.character.classes.ninja.critChance], [0.005, 0.3]);
+  assert.throws(() => applyLiveTune(target, { 'class.paladin.hpPerLevel': 1 }), /unknown class "paladin"/);
 });

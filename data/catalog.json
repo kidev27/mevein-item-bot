@@ -385,6 +385,342 @@
       0.93
     ]
   },
+  "character": {
+    "classes": {
+      "warrior": {
+        "name": "Warrior",
+        "weapon": "greatsword",
+        "mainStat": "str",
+        "maxHp": 310,
+        "hpPerLevel": 56,
+        "maxMp": 35,
+        "mpPerLevel": 6,
+        "baseDefense": 8,
+        "defPerLevel": 0.6,
+        "attackPower": 11,
+        "atkPerLevel": 3,
+        "dmgMult": 1.5,
+        "moveSpeed": 155,
+        "attackCooldown": 0.7,
+        "attackReach": 50,
+        "critChance": 0.1,
+        "critMult": 1.8,
+        "perPoint": {
+          "strHp": 2,
+          "strHpReg": 0.006,
+          "staHp": 4,
+          "staDef": 1,
+          "dexCrit": 0.0005,
+          "intCrit": 0.0004,
+          "intMp": 0.8,
+          "wisMp": 0.8,
+          "wisMpReg": 0.005,
+          "luckCrit": 0.0002,
+          "luckFind": 0.004,
+          "bloodline": 0.3
+        }
+      },
+      "ninja": {
+        "name": "Archer",
+        "weapon": "bow",
+        "mainStat": "dex",
+        "maxHp": 140,
+        "hpPerLevel": 22,
+        "maxMp": 45,
+        "mpPerLevel": 7,
+        "baseDefense": 0,
+        "defPerLevel": 0,
+        "attackPower": 14,
+        "atkPerLevel": 5,
+        "dmgMult": 1,
+        "moveSpeed": 190,
+        "attackCooldown": 0.55,
+        "attackReach": 350,
+        "critChance": 0.25,
+        "critMult": 2.2,
+        "perPoint": {
+          "strHp": 2,
+          "strHpReg": 0.006,
+          "staHp": 4,
+          "staDef": 1,
+          "dexCrit": 0.0005,
+          "intCrit": 0.0004,
+          "intMp": 0.8,
+          "wisMp": 0.8,
+          "wisMpReg": 0.005,
+          "luckCrit": 0.0002,
+          "luckFind": 0.004,
+          "bloodline": 0.4
+        }
+      },
+      "sigil": {
+        "name": "Dark Sigil",
+        "weapon": "sword",
+        "mainStat": "int",
+        "maxHp": 160,
+        "hpPerLevel": 28,
+        "maxMp": 50,
+        "mpPerLevel": 8,
+        "baseDefense": 0,
+        "defPerLevel": 0,
+        "attackPower": 11,
+        "atkPerLevel": 3,
+        "dmgMult": 1.5,
+        "moveSpeed": 160,
+        "attackCooldown": 0.6,
+        "attackReach": 160,
+        "critChance": 0.12,
+        "critMult": 1.8,
+        "perPoint": {
+          "strHp": 2,
+          "strHpReg": 0.006,
+          "staHp": 4,
+          "staDef": 1,
+          "dexCrit": 0.0005,
+          "intCrit": 0.0004,
+          "intMp": 0.8,
+          "wisMp": 0.8,
+          "wisMpReg": 0.005,
+          "luckCrit": 0.0002,
+          "luckFind": 0.004,
+          "bloodline": 0.4
+        }
+      },
+      "shaman": {
+        "name": "Songweaver",
+        "weapon": "staff",
+        "mainStat": "wis",
+        "maxHp": 125,
+        "hpPerLevel": 20,
+        "maxMp": 80,
+        "mpPerLevel": 12,
+        "baseDefense": 0,
+        "defPerLevel": 0,
+        "attackPower": 10,
+        "atkPerLevel": 3,
+        "dmgMult": 0.9,
+        "moveSpeed": 150,
+        "attackCooldown": 0.8,
+        "attackReach": 300,
+        "critChance": 0.1,
+        "critMult": 1.8,
+        "perPoint": {
+          "strHp": 2,
+          "strHpReg": 0.006,
+          "staHp": 4,
+          "staDef": 1,
+          "dexCrit": 0.0005,
+          "intCrit": 0.0004,
+          "intMp": 0.8,
+          "wisMp": 0.8,
+          "wisMpReg": 0.005,
+          "luckCrit": 0.0002,
+          "luckFind": 0.004,
+          "bloodline": 0.4
+        }
+      },
+      "necromancer": {
+        "name": "Necromancer",
+        "weapon": "scythe",
+        "mainStat": "int",
+        "maxHp": 145,
+        "hpPerLevel": 24,
+        "maxMp": 50,
+        "mpPerLevel": 8,
+        "baseDefense": 0,
+        "defPerLevel": 0,
+        "attackPower": 11,
+        "atkPerLevel": 3,
+        "dmgMult": 1.5,
+        "moveSpeed": 160,
+        "attackCooldown": 0.6,
+        "attackReach": 60,
+        "critChance": 0.12,
+        "critMult": 1.8,
+        "perPoint": {
+          "strHp": 2,
+          "strHpReg": 0.006,
+          "staHp": 4,
+          "staDef": 1,
+          "dexCrit": 0.0005,
+          "intCrit": 0.0004,
+          "intMp": 0.8,
+          "wisMp": 0.8,
+          "wisMpReg": 0.005,
+          "luckCrit": 0.0002,
+          "luckFind": 0.004,
+          "bloodline": 0.4
+        }
+      },
+      "shinobi": {
+        "name": "Ninja",
+        "weapon": "dagger",
+        "mainStat": "dex",
+        "maxHp": 190,
+        "hpPerLevel": 32,
+        "maxMp": 45,
+        "mpPerLevel": 7,
+        "baseDefense": 3,
+        "defPerLevel": 0.3,
+        "attackPower": 13,
+        "atkPerLevel": 4,
+        "dmgMult": 1.4,
+        "moveSpeed": 185,
+        "attackCooldown": 0.45,
+        "attackReach": 45,
+        "critChance": 0.22,
+        "critMult": 2,
+        "perPoint": {
+          "strHp": 2,
+          "strHpReg": 0.006,
+          "staHp": 4,
+          "staDef": 1,
+          "dexCrit": 0.0005,
+          "intCrit": 0.0004,
+          "intMp": 0.8,
+          "wisMp": 0.8,
+          "wisMpReg": 0.005,
+          "luckCrit": 0.0002,
+          "luckFind": 0.004,
+          "bloodline": 0.4
+        }
+      },
+      "wizard": {
+        "name": "Wizard",
+        "weapon": "rod",
+        "mainStat": "wis",
+        "maxHp": 135,
+        "hpPerLevel": 23,
+        "maxMp": 70,
+        "mpPerLevel": 11,
+        "baseDefense": 0,
+        "defPerLevel": 0,
+        "attackPower": 11,
+        "atkPerLevel": 3,
+        "dmgMult": 1.4,
+        "moveSpeed": 155,
+        "attackCooldown": 0.7,
+        "attackReach": 320,
+        "critChance": 0.12,
+        "critMult": 1.8,
+        "perPoint": {
+          "strHp": 2,
+          "strHpReg": 0.006,
+          "staHp": 4,
+          "staDef": 1,
+          "dexCrit": 0.0005,
+          "intCrit": 0.0004,
+          "intMp": 0.8,
+          "wisMp": 0.8,
+          "wisMpReg": 0.005,
+          "luckCrit": 0.0002,
+          "luckFind": 0.004,
+          "bloodline": 0.4
+        }
+      }
+    },
+    "attributes": [
+      "str",
+      "sta",
+      "dex",
+      "int",
+      "wis",
+      "luck"
+    ],
+    "attributePoints": {
+      "perLevel": 3,
+      "value": 1
+    },
+    "maxLevel": 99,
+    "pastLevelFrom": 75,
+    "pastLevelBonus": {
+      "attack": 0.01,
+      "hp": 0.01,
+      "find": 0.01
+    },
+    "speedCap": 60,
+    "glory": [
+      {
+        "name": "Iron Helmet",
+        "fame": 1000
+      },
+      {
+        "name": "Silver Helmet",
+        "fame": 2500
+      },
+      {
+        "name": "Gold Helmet",
+        "fame": 5000
+      },
+      {
+        "name": "Iron Crown",
+        "fame": 10000
+      },
+      {
+        "name": "Silver Crown",
+        "fame": 15000
+      },
+      {
+        "name": "Gold Crown",
+        "fame": 25000
+      },
+      {
+        "name": "Jade Crown",
+        "fame": 50000
+      },
+      {
+        "name": "Dragon Crown",
+        "fame": 100000
+      },
+      {
+        "name": "Phoenix Crown",
+        "fame": 250000
+      },
+      {
+        "name": "Abyssal Crown",
+        "fame": 1000000
+      }
+    ],
+    "gloryFind": 0.01,
+    "guildPerks": {
+      "hp": {
+        "name": "Vitality",
+        "per": 2,
+        "max": 5,
+        "fmt": "+%d% Max HP"
+      },
+      "damage": {
+        "name": "Fury",
+        "per": 1,
+        "max": 5,
+        "fmt": "+%d% damage"
+      },
+      "gold": {
+        "name": "Fortune",
+        "per": 1,
+        "max": 5,
+        "fmt": "+%d% gold from monsters"
+      },
+      "defense": {
+        "name": "Bulwark",
+        "per": 20,
+        "max": 5,
+        "fmt": "+%d Defense"
+      },
+      "exp": {
+        "name": "Wisdom",
+        "per": 3,
+        "max": 5,
+        "fmt": "+%d% EXP"
+      },
+      "luck": {
+        "name": "Lucky",
+        "per": 1,
+        "max": 5,
+        "fmt": "+%d% LUCK"
+      }
+    }
+  },
   "items": [
     {
       "id": "sword_1",
