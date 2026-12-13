@@ -383,7 +383,29 @@
       0.89,
       0.91,
       0.93
-    ]
+    ],
+    "companionBonusLines": 4,
+    "companionLevels": {
+      "mount": {
+        "premium": 75,
+        "default": 20,
+        "items": {
+          "mount_pony": 20,
+          "mount_beetle": 40,
+          "mount_horse": 20,
+          "mount_firewolf": 60,
+          "mount_polar_bear": 60
+        }
+      },
+      "pet": {
+        "premium": 75,
+        "default": 20,
+        "items": {
+          "pet_cat": 20,
+          "pet_dog": 20
+        }
+      }
+    }
   },
   "character": {
     "classes": {

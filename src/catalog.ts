@@ -106,6 +106,8 @@ interface Catalog {
     pickaxeHit: number[];
     normalVeinHealth: number;
     fishingChance: number[];
+    companionBonusLines: number;
+    companionLevels: Record<'mount' | 'pet', { premium: number; default: number; items: Record<string, number> }>;
   };
 }
 

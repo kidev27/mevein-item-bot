@@ -1,0 +1,39 @@
+{
+  "_about": "Mount and pet tooltips from the live game (2026-12-13), transcribed from screenshots; the star before each bonus may be a different star character in the game. The pet carries its owner's name, \"wolf\".",
+  "mount": [
+    "Fire Wolf +5",
+    "+60% speed while riding",
+    "No riding in a fight; attacking dismounts you",
+    "Sold by the Stable Master",
+    "",
+    "Level +5 / +9",
+    "EXP 7,392 / 19,200 (every feed gives EXP)",
+    "Speed from its level +25% (+30% at +6)",
+    "✸ Max MP +43  39%",
+    "✸ STA +14  53%",
+    "✸ Defense +31  54%",
+    "✸ Critical Chance +1.8%  69%",
+    "Bonuses 4 / 4 (like level 60 gear)",
+    "[Z] ride or get off, from your mount slot",
+    "SOULBOUND · no trading or dropping; Account tab shares it",
+    "Well fed: 22 h 57 min (+5% speed)",
+    "Sells for 71,400 gold · [Right-click] options"
+  ],
+  "pet": [
+    "wolf",
+    "Werewolf Pup",
+    "Picks up gold every 20 s, items every 20 s",
+    "Takes gold and items within 350 px, nearest first",
+    "Gear from 90% quality (above +2: any)",
+    "Dropped by Werewolf.",
+    "",
+    "✸ STA +10  98%",
+    "✸ Max Damage +4  67%",
+    "✸ Min Damage +2  49%",
+    "✸ INT +10  96%",
+    "Bonuses 4 / 4 (like level 75 gear)",
+    "[Right-click] the pet slot to change what it takes",
+    "LOCKED · can't be dropped or sold",
+    "Sells for 1 gold · [Right-click] options"
+  ]
+}

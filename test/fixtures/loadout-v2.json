@@ -1,0 +1,42 @@
+{
+  "format": "mevein-loadout",
+  "version": 2,
+  "equipment": [
+    {
+      "slot": "weapon",
+      "code": "mv1:sword_15:q100:u7:c5:bfind@74=0.231:bsta@67=30:bdefense@70=64:bint@61=29:jsapphire+4=27:jsapphire+3=22.5"
+    },
+    {
+      "slot": "helmet",
+      "code": "mv1:helmet_15:q97:u5:bcrit@61=0.017:bmindmg@75=7:bmaxdmg@79=9"
+    },
+    {
+      "slot": "armor",
+      "code": "mv1:armor_11:q100:u3:bcrit@63=0.021:bint@66=19:bwis@81=23:bdex@83=24"
+    },
+    {
+      "slot": "boots",
+      "code": "mv1:boots_15:q81:u5:bsta@58=16:bint@72=18:bmaxdmg@49=9:jsapphire+4=27"
+    },
+    {
+      "slot": "ring",
+      "code": "mv1:ring_15:q90:u4:bluck@89=13:bfind@87=0.125:bint@47=11"
+    },
+    {
+      "slot": "necklace",
+      "code": "mv1:necklace_15:q96:u4:bcrit@50=0.014:bsta@67=13:bint@85=15"
+    },
+    {
+      "slot": "cape",
+      "code": "mv1:cape_15:q100:u3:c2:bdex@89=16:bluck@71=13:bfind@58=0.1:bint@58=12"
+    },
+    {
+      "slot": "mount",
+      "code": "mv1:mount_firewolf:u5:bmp@39=43:bsta@53=14:bdefense@54=31:bcrit@69=0.018"
+    },
+    {
+      "slot": "pet",
+      "code": "mv1:pet_werewolf:bsta@98=10:bmaxdmg@67=4:bmindmg@49=2:bint@96=10"
+    }
+  ]
+}

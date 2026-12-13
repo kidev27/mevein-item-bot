@@ -10,6 +10,8 @@ import { calculateItem } from '../src/stats.ts';
 // Shared with Mevein Toolkit: the export its Copy button made from real equipped gear, and those items' tooltips.
 const read = (file: string) => readFileSync(new URL(`fixtures/${file}`, import.meta.url), 'utf8');
 const example = read('loadout-v1.json');
+const exampleV2 = read('loadout-v2.json');
+const { _about: _note, ...companions } = JSON.parse(read('companion-tooltips.json')) as Record<string, string[]>;
 const { _about, ...tooltips } = JSON.parse(read('equipped-tooltips.json')) as Record<string, string[]>;
 const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const withEquipment = (equipment: unknown) => JSON.stringify({ format: 'mevein-loadout', version: 1, equipment });
@@ -37,13 +39,33 @@ test('keeps the bonus and jewel values the game showed', () => {
   assert.deepEqual(weapon.jewels?.map(jewel => [jewel.id, jewel.plus, jewel.value]), [['sapphire', 4, 27], ['sapphire', 3, 22.5]]);
 });
 
-test('rejects anything that isn\'t a complete, valid version 1 export', () => {
+test('reads a version 2 export with the mount and pet', () => {
+  const pieces = parseLoadout(exampleV2);
+  assert.deepEqual(pieces.map(piece => piece.slot), ['weapon', 'helmet', 'armor', 'boots', 'ring', 'necklace', 'cape', 'mount', 'pet']);
+  assert.deepEqual(pieces.slice(0, 7), parseLoadout(example));
+});
+
+test('mount and pet bonuses calculated from their rolls match the game\'s tooltips', () => {
+  // The bonus value shown in game, e.g. "+14" from "✸ STA +14  53%", for each bonus line.
+  const shown = (lines: string[]) => lines.filter(line => /^[\u2726\u2738]/.test(line))
+    .map(line => line.match(/\+([\d.]+%?)\s+\d+%$/)![1]);
+  for (const piece of parseLoadout(exampleV2).slice(7)) {
+    const rolls = piece.build.bonuses!.map(bonus => ({ ...bonus, value: undefined }));
+    const result = calculateItem(piece.build.id, { ...piece.build, bonuses: rolls });
+    assert.deepEqual(result.bonuses.map(bonus => tooltipText({ ...result, bonuses: [bonus] })
+      .find(line => line.startsWith('✦'))!.match(/\+([\d.]+%?)\s+\d+%$/)![1]), shown(companions[piece.slot]), piece.slot);
+    assert.ok(tooltipText(result).includes(companions[piece.slot].find(line => line.startsWith('Bonuses'))!.replace(/\s+/g, ' ')), piece.slot);
+  }
+});
+
+test('rejects anything that isn\'t a complete, valid export', () => {
   const rejects = (text: string, message: RegExp) => assert.throws(() => parseLoadout(text), message, text.slice(0, 60));
   rejects('mv1:bow_17:q100:u4', /isn't a gear export/);
   rejects('{"format":"other","version":1,"equipment":[]}', /isn't a gear export/);
-  rejects(JSON.stringify({ ...JSON.parse(example), version: 2 }), /version 2, and the bot reads version 1/);
+  rejects(JSON.stringify({ ...JSON.parse(example), version: 3 }), /version 3, and the bot reads versions 1 and 2/);
   rejects(withEquipment([]), /holds no gear/);
-  rejects(withEquipment([{ slot: 'mount', code: 'mv1:mount_pony:u1' }]), /"mount" isn't a gear slot/);
+  rejects(withEquipment([{ slot: 'mount', code: 'mv1:mount_pony:u1' }]), /"mount" isn't a slot in this export version/);
+  rejects(JSON.stringify({ ...JSON.parse(withEquipment([{ slot: 'pet', code: 'mv1:mount_pony:u1' }])), version: 2 }), /Pet: Mule isn't worn in that slot/);
   rejects(withEquipment([{ slot: 'helmet', code: 'mv1:helmet_15:q97:u5' }, { slot: 'helmet', code: 'mv1:helmet_15:q97:u5' }]), /Helmet slot appears twice/);
   rejects(withEquipment([{ slot: 'boots', code: 'mv1:helmet_15:q97:u5' }]), /Boots: Crimson Warhelm isn't worn in that slot/);
   rejects(withEquipment([{ slot: 'helmet', code: 'mv1:helmet_15:q97:u10' }]), /Helmet: Upgrade must be/);
@@ -59,6 +81,9 @@ test('/viewgear opens a paste box and posts one collage with every share code', 
   assert.ok(reply.content.length <= 2000);
   assert.match(reply.content, /^\*\*Equipped gear\*\*\nWeapon: Crimson Dragon Blade \+7 · `mv1:sword_15:q100:u7:c5:/);
   assert.equal(reply.content.split('\n').length, 8);
+  const withCompanions = await collageReply(parseLoadout(exampleV2));
+  assert.ok(withCompanions.content.length <= 2000);
+  assert.match(withCompanions.content, /\nMount: Fire Wolf \+5 · `mv1:mount_firewolf:u5:[^`]+`\nPet: Werewolf Pup · `mv1:pet_werewolf:/);
   const [file] = reply.files;
   assert.equal(file.name, 'equipped-gear.png');
   assert.deepEqual(file.attachment.subarray(0, 8), pngSignature);

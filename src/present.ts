@@ -1,4 +1,4 @@
-import { calculateItem, rarityAt } from './stats.ts';
+import { bonusLevel, calculateItem, rarityAt } from './stats.ts';
 
 export type ItemResult = ReturnType<typeof calculateItem>;
 type StatLine = ItemResult['stats'][number];
@@ -96,7 +96,12 @@ export function tooltipLines(result: ItemResult): TooltipLine[] {
     }
     lines.push({ text: `Jewel slot ${result.jewels.length} / ${result.jewelSlots}`, style: 'normal' });
   }
-  if (item.maxUpgrade) {
+  if (item.kind === 'mount' || item.kind === 'pet') {
+    // As in the game: mounts and pets state the gear level their bonus lines are sized like.
+    if (!result.bonuses.length) lines.push({ text: '', style: 'gap' });
+    lines.push({ text: `Bonuses ${result.bonuses.length} / ${result.bonusSlots}  (like level ${bonusLevel(item)} gear)`, style: 'normal' });
+    if (item.maxUpgrade) lines.push({ text: `Level  +${result.upgrade} / +${item.maxUpgrade}`, style: 'normal' });
+  } else if (item.maxUpgrade) {
     const bonuses = result.bonusSlots !== undefined ? `      Bonuses ${result.bonuses.length} / ${result.bonusSlots}` : '';
     lines.push({ text: '', style: 'gap' },
       { text: `Upgrade level  +${result.upgrade} / +${item.maxUpgrade}${bonuses}`, style: 'normal' });

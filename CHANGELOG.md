@@ -7,6 +7,8 @@
 - Removed `/item raw` (use `/builditem format:Text` or the **Stats as text** button), `/item view` (use `/builditem code:`) and `/item search` (the `item` option autocompletes).
 
 ### Added
+- `/viewgear` and `/playerstats` read version 2 of the gear export, which adds the mount and pet (Mevein Toolkit 0.5.0). Version 1 still works.
+- Mounts and pets take bonus lines, sized like gear of their own level (Fire Wolf 60, premium mounts and pets 75, most others 20), on cards, collages and character sheets.
 - `/playerstats` posts a character sheet: class, level, attribute points, glory headgear, guild perks and gear, from a Mevein Toolkit export, item share codes or a character code. The sheet uses the game client's own character-stat formula and the live server's class values. Its buttons share the code, show the gear collage, open an **Edit build** box and post the stats as text. A **Submit to tier list** button is shown for a later release.
 - `/viewgear` posts a collage of equipped gear pasted from the Mevein Toolkit **Copy** button. The format is described in [docs/loadout-format.md](docs/loadout-format.md).
 - MIT License.

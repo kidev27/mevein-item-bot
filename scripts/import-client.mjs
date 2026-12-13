@@ -25,6 +25,14 @@ function dataBetween(left, right, variables = {}) {
   return JSON.parse(JSON.stringify(runInNewContext(`(${expression})`, variables, { timeout: 200 })));
 }
 
+/** A mount or pet level table, with the premium level and default level from the function that reads it. */
+function companionLevel(left, right, rule) {
+  const levels = dataBetween(left, right);
+  const [, premium, fallback] = client.slice(client.indexOf(rule)).match(/^\w+=e=>Le\(e\)\.premium\?(\d+):[\w$]+\[e\]\?\?(\d+)/) ?? [];
+  if (!premium) throw new Error(`Level rule missing: ${rule}`);
+  return { premium: Number(premium), default: Number(fallback), items: levels };
+}
+
 const definitions = dataBetween('M9e=', ',Ae=M9e');
 const profiles = dataBetween('jh=', ',E4=');
 const rarity = dataBetween('Ns=', ',Ub=');
@@ -96,6 +104,12 @@ const rules = {
   pickaxeHit: dataBetween('Y0=ia,tJ=', ',BCe='),
   normalVeinHealth: dataBetween('var Zi=', ',mX='),
   fishingChance: dataBetween('ZCe=', ',eRe=', { wJ: dataBetween('KCe=12,wJ=', ',qCe=') }),
+  // Mounts and pets have only bonus lines, sized like gear of a set level: premium ones 75, others from a table.
+  companionBonusLines: dataBetween(',Kh=', ',ku='),
+  companionLevels: {
+    mount: companionLevel('var NRe=', ',oZ=', 'oZ=e=>Le(e).premium?'),
+    pet: companionLevel(',$Re=', ',rZ=', 'rZ=e=>Le(e).premium?'),
+  },
 };
 // Character rules for /playerstats: the client's own estimate of a character's stats from gear and points.
 const classStats = ['name', 'weapon', 'mainStat', 'maxHp', 'hpPerLevel', 'maxMp', 'mpPerLevel', 'baseDefense', 'defPerLevel',

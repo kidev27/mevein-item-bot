@@ -79,7 +79,8 @@ test('bonus lines match in-game rolls, and entered values are kept', () => {
   assert.throws(() => calculateItem('bow_15', { bonuses: parseBonuses('Min Damage 50%') }), /can't roll as a bonus/);
   assert.throws(() => calculateItem('bow_15', { bonuses: parseBonuses('STA 50%, STA 60%') }), /appears twice/);
   assert.throws(() => calculateItem('bow_15', { quality: 65, bonuses: parseBonuses('STA 1%, DEX 1%, WIS 1%') }), /2 bonus slots/);
-  assert.throws(() => calculateItem('mount_pony', { bonuses: parseBonuses('STA 50%') }), /aren't supported/);
+  assert.throws(() => calculateItem('pickaxe', { bonuses: parseBonuses('STA 50%') }), /has no bonus lines/);
+  assert.throws(() => calculateItem('mount_pony', { bonuses: parseBonuses('STA 1%, DEX 1%, WIS 1%, INT 1%, LUCK 1%') }), /4 bonus slots/);
   assert.ok(calculateItem('bow_17', { upgrade: 4, bonuses: parseBonuses('STA 100%') }).bonuses[0].value > 0);
 });
 

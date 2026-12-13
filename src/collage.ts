@@ -3,8 +3,8 @@ import { renderCard } from './card.ts';
 import type { LoadoutPiece, LoadoutSlot } from './loadout.ts';
 import { calculateItem } from './stats.ts';
 
-// The game's equipment grid, read row by row: necklace, helmet, cape / weapon, armor, ring / boots.
-const gridOrder: LoadoutSlot[] = ['necklace', 'helmet', 'cape', 'weapon', 'armor', 'ring', 'boots'];
+// The game's equipment grid, read row by row: necklace, helmet, cape / weapon, armor, ring / mount, boots, pet.
+const gridOrder: LoadoutSlot[] = ['necklace', 'helmet', 'cape', 'weapon', 'armor', 'ring', 'mount', 'boots', 'pet'];
 const background = '#0b1311';
 const gold = '#e2c88a';
 const muted = '#a6b8af';

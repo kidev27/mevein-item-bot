@@ -64,11 +64,20 @@ function gearStat(item: Item, stat: Stat, line: Line, quality: number, upgrade: 
     ordinaryStat(piece, stat, line, quality, plus, extra)));
 }
 
+const isCompanion = (item: Item) => item.kind === 'mount' || item.kind === 'pet';
+
+/** The level a bonus line is sized at: gear uses its required level; mounts and pets a level of their own. */
+export function bonusLevel(item: Item) {
+  if (!isCompanion(item)) return item.requiredLevel ?? 1;
+  const levels = rules.companionLevels[item.kind as 'mount' | 'pet'];
+  return item.premium ? levels.premium : levels.items[item.id] ?? levels.default;
+}
+
 function ordinaryBonus(item: Item, stat: Stat, roll: number, plus: number, extra = 0) {
   // The client sorts the pair, and the live server sends MP Regen's high end below its low end.
   const [low, high] = [...rules.bonusRanges[stat]].sort((a, b) => a - b);
   const minimum = rules.minimumUpgradeGain[stat] ?? 0;
-  const size = (low + (high - low) * curve(roll)) * (item.requiredLevel ?? 1) * (rules.bonusWeights[item.slot] ?? 0);
+  const size = (low + (high - low) * curve(roll)) * bonusLevel(item) * (rules.bonusWeights[item.slot] ?? 0);
   return rounded(stat, Math.max(size, minimum) + minimum * (plus + extra), true);
 }
 
@@ -188,9 +197,9 @@ export function calculateItem(id: string, options: Options = {}) {
   const stats = quality === undefined ? specialStats(item, upgrade) : baseStats.map(stat =>
     line(stat, labelOf(stat), rounded(stat, gearStat(item, stat, profile![stat]!, quality, upgrade) * wear), unitOf(stat)));
   const rarity = quality === undefined ? undefined : rarityAt(quality);
-  const bonusSlots = rarity && rules.bonusLines[rarity.toLowerCase() as keyof typeof rules.bonusLines];
-  // shortcut: mounts and pets also roll bonuses in game, with their own levels; gear only for now.
-  if (options.bonuses?.length && bonusSlots === undefined) throw new Error(`Bonuses on ${item.name} aren't supported yet.`);
+  const bonusSlots = isCompanion(item) ? rules.companionBonusLines
+    : rarity && rules.bonusLines[rarity.toLowerCase() as keyof typeof rules.bonusLines];
+  if (options.bonuses?.length && bonusSlots === undefined) throw new Error(`${item.name} has no bonus lines.`);
   const jewelSlots = rarity && (rarity === 'Legendary' ? rules.legendaryJewelSlots : rules.jewelSlots);
   const bonuses = bonusLines(item, options.bonuses ?? [], baseStats, bonusSlots ?? 0, upgrade);
   return {

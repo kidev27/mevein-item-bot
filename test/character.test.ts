@@ -41,6 +41,19 @@ test('gear, glory and guild perks add up on the sheet', () => {
   assert.equal(gloryTier(5000), 3);
 });
 
+test('a sheet from the version 2 export matches the in-game character window', () => {
+  // legend27, level 83 Dark Sigil, 246 points in INT, guild Bulwark 5 and Lucky 3 (and Fury 5, which the window leaves out).
+  const gear = parseGear(readFileSync(new URL('fixtures/loadout-v2.json', import.meta.url), 'utf8'));
+  const { stats } = calculateCharacter({ classId: 'sigil', level: 83, gear, points: { int: 246 },
+    buffs: { perks: { damage: 5, defense: 5, luck: 3 } } });
+  assert.deepEqual([stats.attributes.sta, stats.attributes.int, stats.minDmg, stats.maxDmg, stats.defense, stats.maxMp],
+    [83, 437, 691, 812, 764, 1320]);
+  assert.equal((stats.crit * 100).toFixed(1), '50.4');
+  assert.equal((stats.itemFind * 100).toFixed(1), '64.3');
+  // The window's 5,367 Max HP includes the guild hall altar's +5%, which the sheet doesn't take.
+  assert.equal(Math.round(stats.maxHp * 1.05), 5367);
+});
+
 test('the sheet refuses builds the game would not allow', () => {
   assert.throws(() => calculateCharacter({ classId: 'paladin', level: 1 }), /Unknown class/);
   assert.throws(() => calculateCharacter({ classId: 'warrior', level: 100 }), /Level must be/);
