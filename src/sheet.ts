@@ -7,12 +7,14 @@ import { buffsText, gearLines, sheetNote, sheetSections, sheetSubtitle, sheetTit
 // Same palette and fonts as the item cards and gear collage (fonts are registered by card.ts).
 const colors = {
   background: '#0b1311', panel: 'rgba(6, 13, 11, 0.97)', edge: 'rgba(214, 180, 108, 0.5)', gold: '#e2c88a',
-  text: '#d9d2bf', muted: '#a6b8af', hint: 'rgba(157, 179, 169, 0.7)', slot: '#0d1714', slotEdge: 'rgba(214, 180, 108, 0.25)',
+  text: '#d9d2bf', muted: '#a6b8af', highlight: 'rgba(226, 200, 138, 0.09)', highlightEdge: '#e2c88a', hint: 'rgba(157, 179, 169, 0.7)', slot: '#0d1714', slotEdge: 'rgba(214, 180, 108, 0.25)',
 };
 const width = 1280;
 const pad = 36;
 const gap = 20;
-const columnWidth = (width - pad * 2 - gap * 2) / 3;
+// Attributes get the widest column: their lines carry a gear + points note.
+const attributesWidth = 470;
+const columnWidths = [attributesWidth, ...Array(2).fill((width - pad * 2 - gap * 2 - attributesWidth) / 2)];
 const rowHeight = 34;
 const panelHead = 52;
 const panelPad = 20;
@@ -66,17 +68,25 @@ export async function renderSheet(result: CharacterResult) {
   ctx.fillText(sheetSubtitle(result), pad, pad + 70);
 
   sections.forEach((section, index) => {
-    const x = pad + index * (columnWidth + gap);
+    const x = pad + columnWidths.slice(0, index).reduce((sum, w) => sum + w + gap, 0);
+    const columnWidth = columnWidths[index];
     panel(ctx, x, top, columnWidth, statsHeight, section.title);
     section.rows.forEach((row, rowIndex) => {
       const y = top + panelHead + panelPad / 2 + rowIndex * rowHeight + rowHeight / 2;
+      if (row.highlight) {
+        // A soft gold band with a bar at its left edge, and the value in gold.
+        ctx.fillStyle = colors.highlight;
+        ctx.fillRect(x + 8, y - rowHeight / 2 + 2, columnWidth - 16, rowHeight - 4);
+        ctx.fillStyle = colors.highlightEdge;
+        ctx.fillRect(x + 8, y - rowHeight / 2 + 2, 3, rowHeight - 4);
+      }
       ctx.textAlign = 'right';
-      ctx.fillStyle = colors.text;
-      ctx.font = '600 21px "Card Inter"';
+      ctx.fillStyle = row.highlight ? colors.gold : colors.text;
+      ctx.font = row.highlight ? '600 22px "Card Inter"' : '600 21px "Card Inter"';
       ctx.fillText(row.value, x + columnWidth - panelPad, y);
       const valueWidth = ctx.measureText(row.value).width;
       ctx.textAlign = 'left';
-      ctx.fillStyle = colors.muted;
+      ctx.fillStyle = row.highlight ? colors.text : colors.muted;
       const label = row.note ? `${row.label}  (${row.note})` : row.label;
       fitText(ctx, label, x + panelPad, y, columnWidth - panelPad * 3 - valueWidth, '500 20px "Card Inter"');
     });

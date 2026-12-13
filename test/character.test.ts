@@ -94,6 +94,8 @@ test('points, buffs, gear and classes are read as people type them', () => {
   assert.throws(() => classIdFor('Paladin'), /Unknown class/);
   const text = sheetText(calculateCharacter({ classId: 'ninja', level: 1 }));
   assert.match(text, /^\*\*Archer\*\* · Level 1 · Gear score 0/);
-  assert.match(text, /Max HP: 140/);
+  assert.match(text, /Max HP: \*\*140\*\*/);
+  assert.match(text, /DEX · Bloodline: \*\*0\*\*/);
+  assert.doesNotMatch(text, /Attack interval|Critical Damage|Attack:/);
   assert.match(text, /Buffs: No buffs$/);
 });

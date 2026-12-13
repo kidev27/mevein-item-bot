@@ -3,7 +3,8 @@ import type { CharacterResult } from './character.ts';
 import { itemTitle, titleColor } from './present.ts';
 
 const { character, rules } = catalog;
-export interface SheetRow { label: string; value: string; note?: string }
+/** A sheet line. `highlight` marks the stats players compare first, and the class's bloodline attribute. */
+export interface SheetRow { label: string; value: string; note?: string; highlight?: boolean }
 export interface SheetSection { title: string; rows: SheetRow[] }
 
 const label = (stat: string) => rules.statLabels[stat] ?? stat.toUpperCase();
@@ -27,7 +28,10 @@ export function sheetSections(result: CharacterResult): SheetSection[] {
     const gear = Math.round(result.gearTotals[stat]);
     const points = result.points[stat] ?? 0;
     const note = [gear && `${whole(gear)} gear`, points && `${whole(points)} points`].filter(Boolean).join(' + ');
-    return { label: label(stat), value: decimal(stats.attributes[stat], 1), note: note || undefined };
+    // The class's own attribute also adds damage (its bloodline), so it is marked.
+    const bloodline = stat === result.class.mainStat;
+    return { label: bloodline ? `${label(stat)} · Bloodline` : label(stat), value: decimal(stats.attributes[stat], 1),
+      note: note || undefined, highlight: bloodline };
   });
   return [
     {
@@ -37,24 +41,21 @@ export function sheetSections(result: CharacterResult): SheetSection[] {
     {
       title: 'Offense',
       rows: [
-        { label: 'Damage', value: `${whole(stats.minDmg)} – ${whole(stats.maxDmg)}` },
-        { label: 'Attack', value: whole(stats.attack) },
-        { label: label('crit'), value: percent(stats.crit) },
-        { label: 'Critical Damage', value: `×${decimal(stats.critMult)}` },
+        { label: 'Damage', value: `${whole(stats.minDmg)} – ${whole(stats.maxDmg)}`, highlight: true },
+        { label: label('crit'), value: percent(stats.crit), highlight: true },
         { label: label('atkspd'), value: `+${percent(stats.atkSpeed)}` },
-        { label: 'Attack interval', value: `${decimal(stats.attackInterval)} s` },
       ],
     },
     {
       title: 'Defense and utility',
       rows: [
-        { label: label('hp'), value: whole(stats.maxHp) },
+        { label: label('hp'), value: whole(stats.maxHp), highlight: true },
         { label: label('mp'), value: whole(stats.maxMp) },
-        { label: label('defense'), value: whole(stats.defense) },
+        { label: label('defense'), value: whole(stats.defense), highlight: true },
         { label: label('hpreg'), value: decimal(stats.hpRegen) },
         { label: label('mpreg'), value: decimal(stats.mpRegen) },
-        { label: label('speed'), value: decimal(stats.speed) },
-        { label: label('find'), value: `+${percent(stats.itemFind)}` },
+        { label: label('speed'), value: decimal(stats.speed), highlight: true },
+        { label: label('find'), value: `+${percent(stats.itemFind)}`, highlight: true },
       ],
     },
   ];
@@ -78,7 +79,7 @@ export function sheetText(result: CharacterResult) {
   return [
     `**${sheetTitle(result)}** · ${sheetSubtitle(result)}`,
     ...sheetSections(result).flatMap(section => [`__${section.title}__`,
-      ...section.rows.map(row => `${row.label}: ${row.value}${row.note ? ` (${row.note})` : ''}`)]),
+      ...section.rows.map(row => `${row.label}: ${row.highlight ? `**${row.value}**` : row.value}${row.note ? ` (${row.note})` : ''}`)]),
     `__Gear__`, ...(result.gear.length ? gearLines(result).map(line => line.text) : ['None']),
     `Buffs: ${buffsText(result)}`,
   ].join('\n');
