@@ -1,0 +1,85 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { calculateCharacter, gloryTier, pointsAt } from '../src/character.ts';
+import { characterCodeFor, classIdFor, decodeCharacter, parseBuffs, parseGear, parsePoints } from '../src/character-code.ts';
+import { sheetText } from '../src/character-present.ts';
+
+const fixtureGear = () => parseGear(readFileSync(new URL('fixtures/loadout-v1.json', import.meta.url), 'utf8'));
+
+test('a character without gear follows the class growth, live tune and levels past 75', () => {
+  const fresh = calculateCharacter({ classId: 'warrior', level: 1 }).stats;
+  assert.deepEqual([fresh.minDmg, fresh.maxDmg, fresh.maxHp, fresh.maxMp, fresh.defense, fresh.speed, fresh.crit, fresh.itemFind],
+    [11, 11, 310, 35, 8, 155, 0.1, 0]);
+  // Level 99: class growth stops at 75; the 24 levels past it add 1% attack, HP and Item Find each.
+  // Live tune: Warrior HP per level 76 and bloodline 0.45 damage per STR.
+  const capped = calculateCharacter({ classId: 'warrior', level: 99, points: { str: 100 } }).stats;
+  assert.equal(capped.minDmg, Math.round((11 + 3 * 74 + 100 * 0.45) * 1.24));
+  assert.equal(capped.maxHp, Math.round((310 + 76 * 74 + 100 * 2) * 1.24));
+  assert.equal(capped.defense, 8 + Math.floor(0.6 * 75));
+  assert.equal(capped.itemFind, 0.24);
+  assert.equal(pointsAt(99), 294);
+  assert.equal(pointsAt(120), 294);
+});
+
+test('gear, glory and guild perks add up on the sheet', () => {
+  const gear = fixtureGear();
+  const plain = calculateCharacter({ classId: 'sigil', level: 99, gear, points: { int: 100 } });
+  assert.deepEqual(plain.stats.attributes, { str: 0, sta: 59, dex: 40, int: 281, wis: 23, luck: 26 });
+  assert.deepEqual([plain.stats.minDmg, plain.stats.maxDmg, plain.stats.defense, plain.stats.maxHp, plain.stats.maxMp],
+    [675, 812, 609, 5749, 1152]);
+  assert.equal(plain.gearScore, 943);
+  const buffed = calculateCharacter({ classId: 'sigil', level: 99, gear, points: { int: 100 },
+    buffs: { glory: 3, perks: { hp: 5, defense: 2, damage: 1, luck: 5 } } });
+  assert.equal(buffed.stats.attributes.luck, 26 * 1.05);
+  assert.equal(buffed.stats.maxHp, Math.round(5749 * 1.1));
+  assert.equal(buffed.stats.defense, 649);
+  assert.equal(buffed.stats.minDmg, Math.round(675 * 1.01));
+  assert.ok(Math.abs(buffed.stats.itemFind - plain.stats.itemFind - 0.03 - 26 * 0.05 * 0.004) < 1e-9);
+  assert.equal(gloryTier(4999), 2);
+  assert.equal(gloryTier(5000), 3);
+});
+
+test('the sheet refuses builds the game would not allow', () => {
+  assert.throws(() => calculateCharacter({ classId: 'paladin', level: 1 }), /Unknown class/);
+  assert.throws(() => calculateCharacter({ classId: 'warrior', level: 100 }), /Level must be/);
+  assert.throws(() => calculateCharacter({ classId: 'warrior', level: 10, points: { str: 28 } }), /a level 10 character has 27/);
+  assert.throws(() => calculateCharacter({ classId: 'warrior', level: 10, points: { power: 1 } }), /isn't an attribute/);
+  assert.throws(() => calculateCharacter({ classId: 'warrior', level: 99, gear: fixtureGear() }), /can't wear Crimson Dragon Blade/);
+  assert.throws(() => calculateCharacter({ classId: 'sigil', level: 60, gear: fixtureGear() }), /requires level/);
+  assert.throws(() => calculateCharacter({ classId: 'ninja', level: 99, gear: [{ id: 'bow_17', upgrade: 0 }, { id: 'bow_15', upgrade: 0 }] }), /Two items/);
+  assert.throws(() => calculateCharacter({ classId: 'warrior', level: 1, buffs: { perks: { hp: 6 } } }), /Vitality rank/);
+  assert.throws(() => calculateCharacter({ classId: 'warrior', level: 1, buffs: { perks: { gold: 1 } } }), /doesn't change stats|isn't a guild perk/);
+  assert.throws(() => calculateCharacter({ classId: 'warrior', level: 1, buffs: { glory: 11 } }), /Glory tier/);
+});
+
+test('character codes round-trip with gear, buffs and a name', () => {
+  const result = calculateCharacter({ classId: 'sigil', level: 99, gear: fixtureGear(), points: { int: 100, sta: 20 },
+    buffs: { glory: 3, perks: { hp: 5 } }, name: 'Kinu: the 2nd' });
+  const code = characterCodeFor(result);
+  assert.match(code, /^mvc1:sigil:l99:sta20:int100:glory3:perk-hp5:name-Kinu%3A%20the%202nd mv1:sword_15:/);
+  assert.equal(code.split(' ').length, 8);
+  assert.equal(characterCodeFor(calculateCharacter(decodeCharacter(code))), code);
+  assert.equal(characterCodeFor(calculateCharacter({ classId: 'ninja', level: 5 })), 'mvc1:ninja:l5');
+  for (const bad of ['mvc2:ninja:l5', 'mvc1:ninja:l5:x', 'mvc1:ninja:l5:name-%E0']) {
+    assert.throws(() => decodeCharacter(bad), /not a valid character code/, bad);
+  }
+  assert.throws(() => decodeCharacter('mvc1:ninja'), /Level must be/);
+});
+
+test('points, buffs, gear and classes are read as people type them', () => {
+  assert.deepEqual(parsePoints('STR 40, sta: 20\nINT 5'), { str: 40, sta: 20, int: 5 });
+  assert.throws(() => parsePoints('strength 4'), /Couldn't read/);
+  assert.deepEqual(parseBuffs('Glory 3, Vitality 5, lucky 2'), { glory: 3, perks: { hp: 5, luck: 2 } });
+  assert.throws(() => parseBuffs('Fortune 2'), /Couldn't read/);
+  assert.deepEqual(parseGear(''), []);
+  assert.equal(parseGear('mv1:bow_17:q100:u4  mv1:helmet_15:q97:u5').length, 2);
+  assert.equal(fixtureGear().length, 7);
+  assert.equal(classIdFor('Archer'), 'ninja');
+  assert.equal(classIdFor('dark sigil'), 'sigil');
+  assert.throws(() => classIdFor('Paladin'), /Unknown class/);
+  const text = sheetText(calculateCharacter({ classId: 'ninja', level: 1 }));
+  assert.match(text, /^\*\*Archer\*\* · Level 1 · Gear score 0/);
+  assert.match(text, /Max HP: 140/);
+  assert.match(text, /Buffs: No buffs$/);
+});

@@ -121,6 +121,9 @@ export async function buildItemReply(input: BuildInput & { format?: string | nul
 const helpNotes: Record<string, string> = {
   builditem: 'Start from `item`, or load a card with `code` and change it with the other options. '
     + 'Every card has **Share code**, **Command** and **Stats as text** buttons; each answers only you.',
+  playerstats: 'Pick a `class` and `level`, then add attribute points, buffs and `gear` (a Toolkit export or item share codes). '
+    + 'Or load a sheet with `code` and change it with the other options. Every sheet has **Share code**, **View gear**, '
+    + '**Edit build** and **Stats as text** buttons; each answers only you, and Edit build posts a new sheet.',
   viewgear: 'In Mevein, open your inventory and click **Copy** in the square beside the tool slot '
     + '([Mevein Toolkit](https://github.com/kidev27/mevein-toolkit)). Then run `/viewgear` and paste it.',
 };

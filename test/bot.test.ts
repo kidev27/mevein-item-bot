@@ -6,6 +6,8 @@ import {
 import type { BuildInput } from '../src/bot/handlers.ts';
 import { commands } from '../src/bot/commands.ts';
 import { decodeBuild, encodeBuild } from '../src/share-code.ts';
+import { characterFromEdit, editModal, playerStatsReply, sheetButtonReply, toCharacter } from '../src/bot/playerstats.ts';
+import { readFileSync } from 'node:fs';
 
 const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 // /builditem with the default image format.
@@ -102,13 +104,14 @@ test('format:Text posts the stats as public text instead of a card', async () =>
   assert.ok('files' in await buildItemReply({ item: 'bow_17', upgrade: 4 }));
 });
 
-test('the commands are /builditem, /viewgear and /help, and help is built from them', () => {
-  assert.deepEqual(commands.map(command => command.name), ['builditem', 'viewgear', 'help']);
+test('the commands are /builditem, /playerstats, /viewgear and /help, and help is built from them', () => {
+  assert.deepEqual(commands.map(command => command.name), ['builditem', 'playerstats', 'viewgear', 'help']);
   const overview = helpReply();
   assert.match(overview.content, /\*\*\/builditem\*\* · Post an item card/);
   const menu = overview.components[0].components[0];
   assert.equal(menu.custom_id, 'help:topic');
-  assert.deepEqual(menu.options.map(option => option.value), ['builditem', 'viewgear', 'help']);
+  assert.deepEqual(menu.options.map(option => option.value), ['builditem', 'playerstats', 'viewgear', 'help']);
+  assert.match(helpReply('playerstats').content, /`vitality` \(optional\): Guild Vitality perk rank \(\+2% Max HP a rank\)/);
   const builditem = helpReply('builditem');
   assert.match(builditem.content, /`code` \(optional\): Share code to load/);
   assert.match(builditem.content, /`format` \(optional\)/);
@@ -120,4 +123,47 @@ test('every command is a server command, so replies are public to the channel', 
     assert.deepEqual(command.integration_types, [0], command.name);
     assert.deepEqual(command.contexts, [0], command.name);
   }
+});
+
+const gearExport = readFileSync(new URL('fixtures/loadout-v1.json', import.meta.url), 'utf8');
+
+test('/playerstats posts a sheet with a character code that loads and changes', async () => {
+  const sheet = await playerStatsReply({ class: 'sigil', level: 99, gear: gearExport, points: { int: 100, str: null }, perks: { hp: 5 } });
+  assert.ok('files' in sheet);
+  assert.deepEqual(sheet.files[0].attachment.subarray(0, 8), pngSignature);
+  const code = sheet.content.match(/`(mvc1:[^`]+)`/)![1];
+  assert.match(code, /^mvc1:sigil:l99:int100:perk-hp5 mv1:sword_15:/);
+  assert.deepEqual(sheet.components[0].components.map(button => [button.custom_id, button.disabled]),
+    [['sheet:code', false], ['sheet:gear', false], ['sheet:edit', false], ['sheet:text', false], ['sheet:tierlist', true]]);
+  // A code keeps everything; options given on top change only what they name.
+  const changed = toCharacter({ code, level: 90, points: { sta: 10 }, perks: { hp: 0 } });
+  assert.deepEqual([changed.classId, changed.level, changed.points, changed.buffs?.perks, changed.gear?.length],
+    ['sigil', 90, { int: 100, sta: 10 }, { hp: 0 }, 7]);
+  assert.throws(() => toCharacter({ level: 5 }), /Give a `class` and `level`/);
+  const text = await playerStatsReply({ class: 'Archer', level: 3, format: 'text' });
+  assert.ok(!('files' in text));
+  assert.match(text.content, /^\*\*Archer\*\* · Level 3/);
+  assert.match(text.content, /Character code: `mvc1:ninja:l3`$/);
+});
+
+test('sheet buttons answer privately, and Edit build round-trips through its box', async () => {
+  const sheet = await playerStatsReply({ class: 'sigil', level: 99, gear: gearExport, glory: 2, perks: { luck: 3 }, name: 'Kinu' });
+  const code = sheet.content.match(/`(mvc1:[^`]+)`/)![1];
+  assert.deepEqual(await sheetButtonReply('sheet:code', sheet.content), { content: code });
+  assert.match((await sheetButtonReply('sheet:text', sheet.content)).content, /^\*\*Kinu\*\* · Dark Sigil · Level 99/);
+  const gear = await sheetButtonReply('sheet:gear', sheet.content);
+  assert.ok('files' in gear && gear.files[0].name === 'equipped-gear.png');
+  await assert.rejects(sheetButtonReply('sheet:code', 'no code'), /no character code/);
+
+  const modal = editModal(sheet.content);
+  const values = Object.fromEntries(modal.components.map(row => {
+    const input = (row as { components: { custom_id: string; value?: string }[] }).components[0];
+    return [input.custom_id, input.value ?? ''];
+  }));
+  assert.deepEqual([values.class, values.name, values.points, values.buffs], ['Dark Sigil 99', 'Kinu', '', 'Glory 2, Lucky 3']);
+  assert.equal(values.gear.split(' ').length, 7);
+  const edited = characterFromEdit({ ...values, points: 'INT 50', class: 'Dark Sigil level 98' });
+  assert.deepEqual([edited.level, edited.points, edited.buffs], [98, { int: 50 }, { glory: 2, perks: { luck: 3 } }]);
+  assert.throws(() => characterFromEdit({ ...values, class: 'Dark Sigil' }), /like "Dark Sigil 99"/);
+  assert.throws(() => characterFromEdit({ ...values, class: 'Warrior 99' }), /can't wear/);
 });

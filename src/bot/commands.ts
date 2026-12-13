@@ -1,5 +1,6 @@
 import { ApplicationIntegrationType, InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import { catalog } from '../catalog.ts';
+import { maxNameLength, pointsAt, sheetPerks } from '../character.ts';
 
 const { maxQuality, maxUpgrade } = catalog.rules;
 
@@ -40,4 +41,39 @@ export const helpCommand = serverCommand()
   .setName('help')
   .setDescription('Show what the MeveinX commands do and how to use them');
 
-export const commands = [buildItemCommand, viewGearCommand, helpCommand].map(command => command.toJSON());
+const { character } = catalog;
+// Built from the client's class, attribute, glory and guild perk data, so a new class or perk needs no code change.
+export const playerStatsCommand = serverCommand()
+  .setName('playerstats')
+  .setDescription('Post a character sheet from class, level, attribute points, buffs and gear')
+  .addStringOption(option => option
+    .setName('class').setDescription('Character class. Leave out when you give a code')
+    .addChoices(...Object.entries(character.classes).map(([id, cls]) => ({ name: cls.name, value: id }))))
+  .addIntegerOption(option => option
+    .setName('level').setDescription('Character level').setMinValue(1).setMaxValue(character.maxLevel))
+  .addStringOption(option => option
+    .setName('gear').setDescription('Gear: a Mevein Toolkit export, or item share codes separated by spaces'))
+  .addStringOption(option => option
+    .setName('code').setDescription('Character code to load, from a sheet\'s Share code button. Other options change it'));
+for (const stat of character.attributes) {
+  playerStatsCommand.addIntegerOption(option => option
+    .setName(stat).setDescription(`Attribute points spent on ${stat.toUpperCase()}`).setMinValue(0).setMaxValue(pointsAt(character.maxLevel)));
+}
+playerStatsCommand.addIntegerOption(option => option
+  .setName('glory').setDescription('Glory headgear worn (adds Item Find)')
+  .addChoices({ name: 'None', value: 0 }, ...character.glory.map((tier, index) =>
+    ({ name: `${tier.name} (${tier.fame.toLocaleString('en-US')} fame)`, value: index + 1 }))));
+for (const id of sheetPerks) {
+  const perk = character.guildPerks[id];
+  playerStatsCommand.addIntegerOption(option => option
+    .setName(perk.name.toLowerCase()).setDescription(`Guild ${perk.name} perk rank (${perk.fmt.replace('%d', String(perk.per))} a rank)`)
+    .setMinValue(0).setMaxValue(perk.max));
+}
+playerStatsCommand
+  .addStringOption(option => option
+    .setName('name').setDescription('Character name to show on the sheet').setMaxLength(maxNameLength))
+  .addStringOption(option => option
+    .setName('format').setDescription('Post an image sheet (default) or the stats as text')
+    .addChoices({ name: 'Image sheet', value: 'card' }, { name: 'Text', value: 'text' }));
+
+export const commands = [buildItemCommand, playerStatsCommand, viewGearCommand, helpCommand].map(command => command.toJSON());

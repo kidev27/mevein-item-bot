@@ -7,6 +7,7 @@
 - Removed `/item raw` (use `/builditem format:Text` or the **Stats as text** button), `/item view` (use `/builditem code:`) and `/item search` (the `item` option autocompletes).
 
 ### Added
+- `/playerstats` posts a character sheet: class, level, attribute points, glory headgear, guild perks and gear, from a Mevein Toolkit export, item share codes or a character code. The sheet uses the game client's own character-stat formula and the live server's class values. Its buttons share the code, show the gear collage, open an **Edit build** box and post the stats as text. A **Submit to tier list** button is shown for a later release.
 - `/viewgear` posts a collage of equipped gear pasted from the Mevein Toolkit **Copy** button. The format is described in [docs/loadout-format.md](docs/loadout-format.md).
 - MIT License.
 - Dockerfile for hosting the bot, with the official icons exported at build time.

@@ -1,10 +1,11 @@
 # Mevein Item Bot
 
-A Discord bot that renders Mevein wearable items as PNG cards. Each card copies the in-game tooltip layout and uses the item's official icon. You can choose any item, quality, and upgrade level, and anyone can recreate the same card from its share code.
+A Discord bot that renders Mevein wearable items as PNG cards. Each card copies the in-game tooltip layout and uses the item's official icon. You can choose any item, quality, and upgrade level, and anyone can recreate the same card from its share code. It also builds character sheets from a class, level, attribute points, buffs and gear.
 
 ```
 /builditem item:Abyssal Wyrmstring Bow quality:100 upgrade:4
 /builditem code:mv1:bow_17:q100:u4 upgrade:6
+/playerstats class:Dark Sigil level:99 int:150 sta:80 gear:mv1:sword_15:q100:u7
 /viewgear
 ```
 
@@ -66,10 +67,13 @@ Commands registered to a test server appear immediately. If you leave `DISCORD_G
 | Command | What it does |
 | --- | --- |
 | `/builditem` | Posts an item card and its share code. Give `item` (autocompletes) to start from scratch, or `code` to load a share code; the other options change it: `quality` (default 100), `upgrade` (default +0), `corruption` (default 0), `bonuses` (e.g. `STA +19 73%, WIS 55%`) and `jewels` (e.g. `Topaz +4 (+27 DEX), Ruby +2`). With `format:Text` it posts the stats as text instead of an image. |
+| `/playerstats` | Posts a character sheet and its character code. Give `class` and `level`, then any of: attribute points (`str`, `sta`, `dex`, `int`, `wis`, `luck`), `glory` headgear, guild perk ranks (`vitality`, `fury`, `bulwark`, `lucky`), `gear` (a [Mevein Toolkit](https://github.com/kidev27/mevein-toolkit) export or item share codes separated by spaces) and `name`. Or give `code` to load a sheet; the other options change it. With `format:Text` it posts the stats as text. |
 | `/viewgear` | Opens a box to paste gear copied with the **Copy** button of [Mevein Toolkit](https://github.com/kidev27/mevein-toolkit), then posts a collage of the equipped gear with each item's share code. See the [loadout format](docs/loadout-format.md). |
 | `/help` | Lists the commands, with a menu that shows each one's options. Only you see it. It is built from the command definitions, so it stays current. |
 
 Every card has three buttons: **Share code**, **Command** (a `/builditem` command that posts the same card) and **Stats as text**. Each replies only to the person who clicks it, as plain text they can copy. To post the stats as text for everyone, use `/builditem format:Text`.
+
+Every character sheet has **Share code**, **View gear** (the collage of its gear), **Edit build** and **Stats as text** buttons, each answering only the person who clicks it. **Edit build** opens a box filled in with the sheet's class, level, name, points, buffs and gear, and posts a new sheet. **Submit to tier list** is shown but not available yet.
 
 Errors, such as an unknown item or an out-of-range upgrade, are only shown to the person who ran the command.
 
@@ -107,6 +111,7 @@ To update, pull the latest code, rebuild, then run `docker rm -f mevein-item-bot
 - Jewels are written as the game shows them: `Topaz +4` or `Topaz +4 (+27 DEX)`. An effect in brackets is used as is; otherwise it is calculated. Share codes include jewels as `:jtopaz+4`.
 - The card shows what a merchant pays, using the client's formula: item price × sell rate, scaled by upgrade, bonus lines past the second, and quality. The text format leaves the price out.
 - [Live tune data](data/live-tune.json) holds the values the live server changes from the public client, named as the server's `tune` message names them. [src/live-tune.ts](src/live-tune.ts) maps each key onto the catalog; percent values arrive in display units (`0.25` for 0.25%) and are divided by 100. To refresh it after a game update, open DevTools > Network > Socket in the game, reload, save the first message the server sends to a file outside this repository (it also holds account details), and run `node scripts/import-live-tune.mjs path/to/message.json`.
+- Character sheets use the game client's own estimate of a character's stats from class, level, gear and attribute points, with the class values the live server retunes. Glory headgear and the guild Lucky perk are part of that estimate. The server applies the other guild perks; the sheet follows their in-game text (Vitality +2% Max HP, Fury +1% damage, Bulwark +20 Defense a rank). Skills, potions, blessings, forts and altars aren't included. A character code is `mvc1:<class>:l<level>`, then attribute points such as `:int150`, `:glory3`, guild perks such as `:perk-hp5` and `:name-<URL-encoded name>`, followed by each item's `mv1` share code, separated by spaces.
 - Cards don't include character buffs or the LOCKED line, which is a player setting. A preview doesn't mean that quality or upgrade level is obtainable for that item on the live server.
 - Regenerate the pinned snapshot with `node scripts/import-client.mjs /path/to/public-client.js`. A new build requires reviewing its data layout and rules before changing the pinned checksum.
 

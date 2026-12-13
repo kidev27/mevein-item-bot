@@ -19,7 +19,7 @@ const classNames: Record<string, string> = {
   warrior: 'Warrior', ninja: 'Archer', sigil: 'Dark Sigil', shaman: 'Songweaver',
   necromancer: 'Necromancer', shinobi: 'Ninja', wizard: 'Wizard',
 };
-const weaponClasses: Record<string, string> = {
+export const weaponClasses: Record<string, string> = {
   greatsword: 'warrior', bow: 'ninja', sword: 'sigil', dark_blade: 'sigil', staff: 'shaman',
   scythe: 'necromancer', dagger: 'shinobi', rod: 'wizard',
 };

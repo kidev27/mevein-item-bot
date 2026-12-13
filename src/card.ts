@@ -35,7 +35,7 @@ const fonts = {
 const heights = { title: (15 * 1.25 + 2) * k, normal: 11.5 * 1.5 * k, warn: 11.5 * 1.5 * k, bonus: 11.5 * 1.5 * k, corrupt: 11.5 * 1.5 * k, hint: 12 * 1.5 * k, gap: 11.5 * 1.5 * k };
 const icon = heights.title + heights.normal;
 
-function iconPath(id: string) {
+export function iconPath(id: string) {
   const path = fileURLToPath(new URL(`${id}.png`, iconDir));
   return existsSync(path) ? path : undefined;
 }
