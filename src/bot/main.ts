@@ -1,8 +1,7 @@
 import { Client, Events, GatewayIntentBits, MessageFlags } from 'discord.js';
 import type { Interaction } from 'discord.js';
-import type { Slot } from '../catalog.ts';
 import { discordEnv } from './env.ts';
-import { autocompleteItems, buildReply, cardButtonReply, collageReply, helpReply, importModal, rawReply, searchReply, toBuild, viewReply } from './handlers.ts';
+import { autocompleteItems, buildItemReply, cardButtonReply, collageReply, helpReply, importModal } from './handlers.ts';
 import { parseLoadout } from '../loadout.ts';
 
 const { token } = discordEnv(['DISCORD_TOKEN']);
@@ -10,7 +9,7 @@ const { token } = discordEnv(['DISCORD_TOKEN']);
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
 async function handle(interaction: Interaction) {
-  if (interaction.isAutocomplete() && interaction.commandName === 'item') {
+  if (interaction.isAutocomplete() && interaction.commandName === 'builditem') {
     await interaction.respond(autocompleteItems(interaction.options.getFocused()));
     return;
   }
@@ -42,42 +41,32 @@ async function handle(interaction: Interaction) {
     }
     return;
   }
-  if (!interaction.isChatInputCommand() || interaction.commandName !== 'item') return;
-  const sub = interaction.options.getSubcommand();
+  if (interaction.isStringSelectMenu() && interaction.customId === 'help:topic') {
+    await interaction.update(helpReply(interaction.values[0]));
+    return;
+  }
+  if (!interaction.isChatInputCommand()) return;
   try {
-    if (sub === 'import') {
+    if (interaction.commandName === 'viewgear') {
       await interaction.showModal(importModal);
       return;
     }
-    if (sub === 'help') {
-      await interaction.reply({ content: helpReply(), flags: MessageFlags.Ephemeral });
+    if (interaction.commandName === 'help') {
+      await interaction.reply({ ...helpReply(), flags: MessageFlags.Ephemeral });
       return;
     }
-    const buildOptions = () => ({
-      item: interaction.options.getString('item', true),
+    if (interaction.commandName !== 'builditem') return;
+    // Validate and render before replying so errors stay private to the caller.
+    await interaction.reply(await buildItemReply({
+      item: interaction.options.getString('item'),
+      code: interaction.options.getString('code'),
       quality: interaction.options.getNumber('quality'),
       upgrade: interaction.options.getInteger('upgrade'),
       corruption: interaction.options.getInteger('corruption'),
       bonuses: interaction.options.getString('bonuses'),
       jewels: interaction.options.getString('jewels'),
-    });
-    if (sub === 'raw') {
-      await interaction.reply({ content: rawReply(toBuild(buildOptions())) });
-      return;
-    }
-    if (sub === 'search') {
-      const slot = interaction.options.getString('slot') as Slot | null;
-      await interaction.reply({
-        content: searchReply(interaction.options.getString('query', true), slot ?? undefined),
-        flags: MessageFlags.Ephemeral,
-      });
-      return;
-    }
-    // Validate and render before replying so errors stay private to the caller.
-    const reply = sub === 'view'
-      ? await viewReply(interaction.options.getString('code', true))
-      : await buildReply(buildOptions());
-    await interaction.reply(reply);
+      format: interaction.options.getString('format'),
+    }));
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Something went wrong.';
     const response = { content: message, flags: MessageFlags.Ephemeral } as const;

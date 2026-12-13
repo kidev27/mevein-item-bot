@@ -35,7 +35,7 @@ export function cardButtonReply(customId: string, messageContent: string) {
   // The code alone, without formatting, so long-press → Copy Text copies exactly the code.
   if (customId === 'card:code') return code;
   // A slash command anyone can paste into Discord to post this same card.
-  if (customId === 'card:command') return `/item view code:${code}`;
+  if (customId === 'card:command') return `/builditem code:${code}`;
   if (customId === 'card:raw') return rawReply(decodeBuild(code));
   throw new Error('Unknown button.');
 }
@@ -84,7 +84,7 @@ export async function cardReply(build: Build): Promise<CardReply> {
   };
 }
 
-/** The item's stats as text, for /item raw. */
+/** The item's stats as text, for /builditem format:Text and the Stats as text button. */
 export function rawReply(build: Build) {
   const result = calculateItem(build.id, build);
   const [title, ...details] = tooltipText(result);
@@ -92,48 +92,65 @@ export function rawReply(build: Build) {
 }
 
 export interface BuildInput {
-  item: string; quality?: number | null; upgrade?: number | null; corruption?: number | null;
-  bonuses?: string | null; jewels?: string | null;
+  item?: string | null; code?: string | null; quality?: number | null; upgrade?: number | null;
+  corruption?: number | null; bonuses?: string | null; jewels?: string | null;
 }
 
-/** Turns /item build and /item raw options into a build. */
+/** Turns /builditem options into a build: an item from scratch, or a share code with the options given changing it. */
 export function toBuild(input: BuildInput): Build {
+  if (input.item && input.code) throw new Error('Give an item or a share code, not both.');
+  if (!input.item && !input.code) throw new Error('Give an item name, or a share code in `code`.');
+  const base: Build = input.code ? decodeBuild(input.code) : { id: resolveItem(input.item!).id, upgrade: 0 };
   return {
-    id: resolveItem(input.item).id, quality: input.quality ?? undefined, upgrade: input.upgrade ?? 0,
-    corruption: input.corruption ?? undefined, bonuses: input.bonuses ? parseBonuses(input.bonuses) : undefined,
-    jewels: input.jewels ? parseJewels(input.jewels) : undefined,
+    ...base,
+    quality: input.quality ?? base.quality,
+    upgrade: input.upgrade ?? base.upgrade,
+    corruption: input.corruption ?? base.corruption,
+    bonuses: input.bonuses ? parseBonuses(input.bonuses) : base.bonuses,
+    jewels: input.jewels ? parseJewels(input.jewels) : base.jewels,
   };
 }
 
-export function buildReply(input: BuildInput) {
-  return cardReply(toBuild(input));
+/** /builditem: a public card, or with format:Text the same stats as public text. */
+export async function buildItemReply(input: BuildInput & { format?: string | null }) {
+  const build = toBuild(input);
+  return input.format === 'text' ? { content: rawReply(build) } : cardReply(build);
 }
 
-export function viewReply(code: string) {
-  return cardReply(decodeBuild(code));
+// Details the command definitions can't hold, shown when a command is picked in /help.
+const helpNotes: Record<string, string> = {
+  builditem: 'Start from `item`, or load a card with `code` and change it with the other options. '
+    + 'Every card has **Share code**, **Command** and **Stats as text** buttons; each answers only you.',
+  viewgear: 'In Mevein, open your inventory and click **Copy** in the square beside the tool slot '
+    + '([Mevein Toolkit](https://github.com/kidev27/mevein-toolkit)). Then run `/viewgear` and paste it.',
+};
+
+/** The private /help reply: every command, and a menu that shows one command's options. Built from the definitions. */
+export function helpReply(topic?: string) {
+  const command = commands.find(entry => entry.name === topic);
+  const content = command
+    ? [`**/${command.name}** · ${command.description}`, helpNotes[command.name] ?? '',
+      ...(command.options ?? []).map(option => `\`${option.name}\`${option.required ? '' : ' (optional)'}: ${option.description}`)]
+      .filter(Boolean).join('\n')
+    : ['**MeveinX commands**', ...commands.map(entry => `**/${entry.name}** · ${entry.description}`),
+      '', 'Pick a command below for its options.'].join('\n');
+  return {
+    content,
+    components: [{
+      type: ComponentType.ActionRow,
+      components: [{
+        type: ComponentType.StringSelect, custom_id: 'help:topic', placeholder: 'Pick a command for details',
+        options: commands.map(entry => ({
+          label: `/${entry.name}`, value: entry.name, description: entry.description.slice(0, 100), default: entry.name === topic,
+        })),
+      }],
+    }],
+  };
 }
 
-/** Generated from the command definitions, so it stays current as commands change. */
-export function helpReply() {
-  const [item] = commands;
-  return item.options!.map(sub => {
-    const options = 'options' in sub ? sub.options ?? [] : [];
-    const usage = options.map(option => option.required ? option.name : `[${option.name}]`).join(' ');
-    return `**/item ${sub.name}** ${usage}\n${sub.description}`;
-  }).join('\n\n');
-}
-
-export function searchReply(query: string, slot?: Slot) {
-  const matches = searchItems(query, slot);
-  if (!matches.length) return 'No wearable items match that search.';
-  const shown = matches.slice(0, 20).map(item => `\`${item.id}\` ${choiceName(item)}`);
-  if (matches.length > shown.length) shown.push(`…and ${matches.length - shown.length} more. Narrow the search.`);
-  return shown.join('\n');
-}
-
-/** The paste box /item import opens. Discord allows up to 4,000 characters in one text box. */
+/** The paste box /viewgear opens. Discord allows up to 4,000 characters in one text box. */
 export const importModal: APIModalInteractionResponseCallbackData = {
-  custom_id: 'item:import',
+  custom_id: 'viewgear:paste',
   title: 'Import equipped gear',
   components: [{
     type: ComponentType.ActionRow,
@@ -147,7 +164,7 @@ export const importModal: APIModalInteractionResponseCallbackData = {
 
 const maxMessage = 2000;
 
-/** The public reply to an import: one collage image, and each item's share code so any card can be posted alone. */
+/** The public reply to /viewgear: one collage image, and each item's share code so any card can be posted alone. */
 export async function collageReply(pieces: LoadoutPiece[]) {
   const titles = pieces.map(piece => `${loadoutSlotName(piece.slot)}: ${itemTitle(calculateItem(piece.build.id, piece.build))}`);
   const withCodes = ['**Equipped gear**', ...pieces.map((piece, index) => `${titles[index]} · \`${piece.code}\``)].join('\n');

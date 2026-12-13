@@ -52,9 +52,8 @@ test('rejects anything that isn\'t a complete, valid version 1 export', () => {
   rejects(' '.repeat(4001), /too long/);
 });
 
-test('/item import opens a paste box and posts one collage with every share code', async () => {
-  const sub = commands[0].options!.find(option => option.name === 'import');
-  assert.ok(sub);
+test('/viewgear opens a paste box and posts one collage with every share code', async () => {
+  assert.ok(commands.some(command => command.name === 'viewgear'));
   assert.equal(importModal.title.length <= 45, true);
   const reply = await collageReply(parseLoadout(example));
   assert.ok(reply.content.length <= 2000);

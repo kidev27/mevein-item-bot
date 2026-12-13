@@ -3,9 +3,9 @@
 A Discord bot that renders Mevein wearable items as PNG cards. Each card copies the in-game tooltip layout and uses the item's official icon. You can choose any item, quality, and upgrade level, and anyone can recreate the same card from its share code.
 
 ```
-/item build item:Abyssal Wyrmstring Bow quality:100 upgrade:4
-/item view code:mv1:bow_17:q100:u4
-/item search query:sabatons
+/builditem item:Abyssal Wyrmstring Bow quality:100 upgrade:4
+/builditem code:mv1:bow_17:q100:u4 upgrade:6
+/viewgear
 ```
 
 ## Set up
@@ -65,14 +65,11 @@ Commands registered to a test server appear immediately. If you leave `DISCORD_G
 
 | Command | What it does |
 | --- | --- |
-| `/item build` | Posts the card image and its share code. Options: `item` (required, autocompletes), `quality` (default 100), `upgrade` (default +0), `corruption` (default 0), `bonuses` (e.g. `STA +19 73%, WIS 55%`), `jewels` (e.g. `Topaz +4 (+27 DEX), Ruby +2`). |
-| `/item raw` | Same options as `build`. Posts the stats as text with the share code, without an image. |
-| `/item view` | `code` (required): recreates the card from a share code such as `mv1:bow_17:q100:u4`. |
-| `/item import` | Opens a box to paste gear copied with the **Copy** button of [Mevein Toolkit](https://github.com/kidev27/mevein-toolkit), then posts a collage of the equipped gear with each item's share code. See the [loadout format](docs/loadout-format.md). |
-| `/item search` | `query` (required), `slot` (optional). Only you see the results. |
-| `/item help` | Lists the commands. Only you see it. The list is built from the command definitions, so it stays current. |
+| `/builditem` | Posts an item card and its share code. Give `item` (autocompletes) to start from scratch, or `code` to load a share code; the other options change it: `quality` (default 100), `upgrade` (default +0), `corruption` (default 0), `bonuses` (e.g. `STA +19 73%, WIS 55%`) and `jewels` (e.g. `Topaz +4 (+27 DEX), Ruby +2`). With `format:Text` it posts the stats as text instead of an image. |
+| `/viewgear` | Opens a box to paste gear copied with the **Copy** button of [Mevein Toolkit](https://github.com/kidev27/mevein-toolkit), then posts a collage of the equipped gear with each item's share code. See the [loadout format](docs/loadout-format.md). |
+| `/help` | Lists the commands, with a menu that shows each one's options. Only you see it. It is built from the command definitions, so it stays current. |
 
-Every card has three buttons: **Share code**, **Command** (an `/item view` command that posts the same card) and **Stats as text**. Each replies only to the person who clicks it, as plain text they can copy.
+Every card has three buttons: **Share code**, **Command** (a `/builditem` command that posts the same card) and **Stats as text**. Each replies only to the person who clicks it, as plain text they can copy. To post the stats as text for everyone, use `/builditem format:Text`.
 
 Errors, such as an unknown item or an out-of-range upgrade, are only shown to the person who ran the command.
 
@@ -108,7 +105,7 @@ To update, pull the latest code, rebuild, then run `docker rm -f mevein-item-bot
 - Bonuses are written as the game shows them: `STA +19 73%` or `Critical Chance +1.4% 53%`, separated by commas. With only a roll (`WIS 55%`), the bot calculates the value. With a value, the card shows that value exactly. Share codes include bonuses as `:bsta@73`, with `=19` when a value was entered.
 - The live server retunes some numbers that the public client doesn't include. Max MP and MP Regen bonus values, and the roll thresholds that color bonus lines, differ from the client defaults. Enter values for those stats to match an item exactly. Base stats, corruption, and the other bonus stats match in-game tooltips.
 - Jewels are written as the game shows them: `Topaz +4` or `Topaz +4 (+27 DEX)`. An effect in brackets is used as is; otherwise it is calculated. Share codes include jewels as `:jtopaz+4`.
-- The card shows what a merchant pays, using the client's formula: item price × sell rate, scaled by upgrade, bonus lines past the second, and quality. `/item raw` leaves the price out.
+- The card shows what a merchant pays, using the client's formula: item price × sell rate, scaled by upgrade, bonus lines past the second, and quality. The text format leaves the price out.
 - [Live tuning](data/live-tuning.json) holds values the live server uses that differ from the public client, such as the sell rate and the Topaz jewel. Each value there is confirmed against an in-game tooltip and is merged over the client defaults, so a new value needs no code change.
 - Cards don't include character buffs or the LOCKED line, which is a player setting. A preview doesn't mean that quality or upgrade level is obtainable for that item on the live server.
 - Regenerate the pinned snapshot with `node scripts/import-client.mjs /path/to/public-client.js`. A new build requires reviewing its data layout and rules before changing the pinned checksum.

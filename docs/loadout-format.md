@@ -1,6 +1,6 @@
 # Loadout format
 
-`/item import` reads the text that the **Copy** button of [Mevein Toolkit](https://github.com/kidev27/mevein-toolkit) puts on the clipboard. The button sits in the empty square beside the tool slot of the in-game inventory. This page is the contract between the two projects. [src/loadout.ts](../src/loadout.ts) reads it.
+`/viewgear` reads the text that the **Copy** button of [Mevein Toolkit](https://github.com/kidev27/mevein-toolkit) puts on the clipboard. The button sits in the empty square beside the tool slot of the in-game inventory. This page is the contract between the two projects. [src/loadout.ts](../src/loadout.ts) reads it.
 
 ## Version 1
 
@@ -20,7 +20,7 @@ The text is one JSON object:
 - `format` is always `mevein-loadout`.
 - `version` is `1`. The bot rejects any other version, so a later format can change without old bots misreading it.
 - `equipment` has one entry per worn gear slot: `weapon`, `helmet`, `armor`, `boots`, `ring`, `necklace` or `cape`. An empty slot has no entry. Each slot appears at most once.
-- `code` is an `mv1` share code, the same code `/item view` takes. Its item must belong to the slot it is listed under.
+- `code` is an `mv1` share code, the same code `/builditem code:` takes. Its item must belong to the slot it is listed under.
 
 [test/fixtures/loadout-v1.json](../test/fixtures/loadout-v1.json) is a complete example read from real equipped gear. [test/fixtures/equipped-tooltips.json](../test/fixtures/equipped-tooltips.json) holds the game tooltips it was read from, and the tests check that each card matches its tooltip line for line.
 

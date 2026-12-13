@@ -1,12 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  autocompleteItems, buildReply, cardButtonReply, helpReply, rawReply, resolveItem, searchReply, toBuild, viewReply,
+  autocompleteItems, buildItemReply, cardButtonReply, cardReply, helpReply, rawReply, resolveItem, toBuild,
 } from '../src/bot/handlers.ts';
+import type { BuildInput } from '../src/bot/handlers.ts';
 import { commands } from '../src/bot/commands.ts';
 import { decodeBuild, encodeBuild } from '../src/share-code.ts';
 
 const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+// /builditem with the default image format.
+const buildReply = (input: BuildInput) => cardReply(toBuild(input));
+const viewReply = (code: string) => cardReply(toBuild({ code }));
 
 test('share codes round-trip and reject malformed or invalid builds', () => {
   assert.equal(encodeBuild({ id: 'bow_17', quality: 100, upgrade: 4 }), 'mv1:bow_17:q100:u4');
@@ -37,10 +41,9 @@ test('autocomplete and typed names resolve to catalog items', () => {
   assert.equal(resolveItem('Abyssal Wyrmstring Bow').id, 'bow_17');
   assert.throws(() => resolveItem('abyssal'), /matches \d+ items/);
   assert.throws(() => resolveItem('zzzz'), /No wearable item/);
-  assert.match(searchReply('wyrmstring'), /`bow_17` Abyssal Wyrmstring Bow/);
 });
 
-test('/item build returns a PNG card and a share code that /item view reproduces', async () => {
+test('/builditem returns a PNG card and a share code that /builditem code: reproduces', async () => {
   const built = await buildReply({ item: 'bow_17', quality: 100, upgrade: 4 });
   assert.equal(built.content, 'Share code: `mv1:bow_17:q100:u4`');
   const raw = rawReply(toBuild({ item: 'bow_17', quality: 100, upgrade: 4 }));
@@ -56,7 +59,7 @@ test('/item build returns a PNG card and a share code that /item view reproduces
   assert.deepEqual(viewed.files[0].attachment, file.attachment);
 });
 
-test('/item build accepts bonuses copied from the game', async () => {
+test('/builditem accepts bonuses copied from the game', async () => {
   const built = await buildReply({ item: 'rod_15', quality: 100, bonuses: 'WIS 55%, Max MP +84 53%' });
   assert.equal(built.content, 'Share code: `mv1:rod_15:q100:u0:bwis@55:bmp@53=84`');
   const raw = rawReply(toBuild({ item: 'rod_15', quality: 100, bonuses: 'WIS 55%, Max MP +84 53%' }));
@@ -70,7 +73,7 @@ test('card buttons privately return the share code or the stats text', async () 
   assert.deepEqual(card.components[0].components.map(button => [button.custom_id, button.label]),
     [['card:code', 'Share code'], ['card:command', 'Command'], ['card:raw', 'Stats as text']]);
   assert.equal(cardButtonReply('card:code', card.content), 'mv1:bow_17:q100:u6:jtopaz+4');
-  assert.equal(cardButtonReply('card:command', card.content), '/item view code:mv1:bow_17:q100:u6:jtopaz+4');
+  assert.equal(cardButtonReply('card:command', card.content), '/builditem code:mv1:bow_17:q100:u6:jtopaz+4');
   assert.equal(cardButtonReply('card:raw', card.content), rawReply(decodeBuild('mv1:bow_17:q100:u6:jtopaz+4')));
   assert.throws(() => cardButtonReply('card:code', 'no code here'), /no share code/);
 });
@@ -85,14 +88,36 @@ test('omitted options use defaults and every category renders', async () => {
   assert.match(rawReply(toBuild({ item: 'pickaxe', upgrade: 6 })), /Mining Damage Per Hit \+16/);
 });
 
-test('the slash command definition exposes build, raw, view, import, search, and help', () => {
-  const [item] = commands;
-  assert.equal(item.name, 'item');
-  assert.deepEqual(item.options?.map(option => option.name), ['build', 'raw', 'view', 'import', 'search', 'help']);
-  assert.match(helpReply(), /\*\*\/item raw\*\* item \[quality\]/);
+test('a share code loads a build, and the other options change it', async () => {
+  const code = 'mv1:rod_15:q100:u0:bwis@55:bmp@53=84';
+  assert.equal((await buildReply({ code, upgrade: 5 })).content, 'Share code: `mv1:rod_15:q100:u5:bwis@55:bmp@53=84`');
+  assert.equal((await buildReply({ code, bonuses: 'STA 60%' })).content, 'Share code: `mv1:rod_15:q100:u0:bsta@60`');
+  assert.throws(() => toBuild({ item: 'bow_17', code }), /not both/);
+  assert.throws(() => toBuild({}), /Give an item name/);
 });
 
-test('/item is a server command, so cards are public to the channel', () => {
-  assert.deepEqual(commands[0].integration_types, [0]);
-  assert.deepEqual(commands[0].contexts, [0]);
+test('format:Text posts the stats as public text instead of a card', async () => {
+  const text = await buildItemReply({ item: 'bow_17', upgrade: 4, format: 'text' });
+  assert.deepEqual(text, { content: rawReply(toBuild({ item: 'bow_17', upgrade: 4 })) });
+  assert.ok('files' in await buildItemReply({ item: 'bow_17', upgrade: 4 }));
+});
+
+test('the commands are /builditem, /viewgear and /help, and help is built from them', () => {
+  assert.deepEqual(commands.map(command => command.name), ['builditem', 'viewgear', 'help']);
+  const overview = helpReply();
+  assert.match(overview.content, /\*\*\/builditem\*\* · Post an item card/);
+  const menu = overview.components[0].components[0];
+  assert.equal(menu.custom_id, 'help:topic');
+  assert.deepEqual(menu.options.map(option => option.value), ['builditem', 'viewgear', 'help']);
+  const builditem = helpReply('builditem');
+  assert.match(builditem.content, /`code` \(optional\): Share code to load/);
+  assert.match(builditem.content, /`format` \(optional\)/);
+  assert.equal(builditem.components[0].components[0].options[0].default, true);
+});
+
+test('every command is a server command, so replies are public to the channel', () => {
+  for (const command of commands) {
+    assert.deepEqual(command.integration_types, [0], command.name);
+    assert.deepEqual(command.contexts, [0], command.name);
+  }
 });

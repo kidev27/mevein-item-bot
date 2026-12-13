@@ -2,8 +2,12 @@
 
 ## Unreleased
 
+### Changed
+- Replaced `/item` with three commands. `/builditem` builds a card from an item or loads a share code, which the other options then change; `format:Text` posts the stats as text. `/viewgear` posts the equipped-gear collage. `/help` lists the commands, with a menu for each one's options.
+- Removed `/item raw` (use `/builditem format:Text` or the **Stats as text** button), `/item view` (use `/builditem code:`) and `/item search` (the `item` option autocompletes).
+
 ### Added
-- `/item import` posts a collage of equipped gear pasted from the Mevein Toolkit **Copy** button. The format is described in [docs/loadout-format.md](docs/loadout-format.md).
+- `/viewgear` posts a collage of equipped gear pasted from the Mevein Toolkit **Copy** button. The format is described in [docs/loadout-format.md](docs/loadout-format.md).
 - MIT License.
 - Dockerfile for hosting the bot, with the official icons exported at build time.
 - Bot logo in `assets/logo.png`, drawn by `scripts/make-logo.mjs`.
