@@ -27,15 +27,13 @@ export const maxNameLength = 24;
 /**
  * Guild perks that change the character sheet. The client only lists them; the server applies them, so these follow the
  * perk text ("+2% Max HP", "+20 Defense") and are applied after the client's formula. Lucky is inside the formula.
- * shortcut: exact server rounding unknown; confirm against an in-game character window with perks active.
+ * The in-game character window adds Bulwark to Defense but leaves Fury out of Damage (it applies to hits), so Fury
+ * is listed under buffs only.
+ * shortcut: Vitality's rounding is unconfirmed; check it against a character window with Vitality active.
  */
 const perkEffects: Record<string, (stats: SheetStats, amount: number) => void> = {
   hp: (stats, amount) => { stats.maxHp = Math.round(stats.maxHp * (1 + amount / 100)); },
-  damage: (stats, amount) => {
-    stats.minDmg = Math.round(stats.minDmg * (1 + amount / 100));
-    stats.maxDmg = Math.round(stats.maxDmg * (1 + amount / 100));
-    stats.attack = Math.round((stats.minDmg + stats.maxDmg) / 2);
-  },
+  damage: () => undefined,
   defense: (stats, amount) => { stats.defense += amount; },
   luck: () => undefined,
 };

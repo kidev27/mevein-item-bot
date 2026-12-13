@@ -34,7 +34,8 @@ test('gear, glory and guild perks add up on the sheet', () => {
   assert.equal(buffed.stats.attributes.luck, 26 * 1.05);
   assert.equal(buffed.stats.maxHp, Math.round(5749 * 1.1));
   assert.equal(buffed.stats.defense, 649);
-  assert.equal(buffed.stats.minDmg, Math.round(675 * 1.01));
+  // Fury applies to hits; the in-game character window leaves it out of Damage, and so does the sheet.
+  assert.equal(buffed.stats.minDmg, 675);
   assert.ok(Math.abs(buffed.stats.itemFind - plain.stats.itemFind - 0.03 - 26 * 0.05 * 0.004) < 1e-9);
   assert.equal(gloryTier(4999), 2);
   assert.equal(gloryTier(5000), 3);
