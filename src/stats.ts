@@ -65,7 +65,8 @@ function gearStat(item: Item, stat: Stat, line: Line, quality: number, upgrade: 
 }
 
 function ordinaryBonus(item: Item, stat: Stat, roll: number, plus: number, extra = 0) {
-  const [low, high] = rules.bonusRanges[stat];
+  // The client sorts the pair, and the live server sends MP Regen's high end below its low end.
+  const [low, high] = [...rules.bonusRanges[stat]].sort((a, b) => a - b);
   const minimum = rules.minimumUpgradeGain[stat] ?? 0;
   const size = (low + (high - low) * curve(roll)) * (item.requiredLevel ?? 1) * (rules.bonusWeights[item.slot] ?? 0);
   return rounded(stat, Math.max(size, minimum) + minimum * (plus + extra), true);

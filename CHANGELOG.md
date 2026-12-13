@@ -15,6 +15,7 @@
 
 ### Fixed
 - HP, MP and critical chance gains per upgrade level now match the live server.
+- Item data now uses the live server's tune values: Abyssal armor, helmet, boots, ring, necklace, wings and cape power; HP, MP, HP Regen and MP Regen bonus ranges; jewel values; and quality thresholds (green 40%, red 99%). Max MP and MP Regen bonuses no longer need entered values. `scripts/import-live-tune.mjs` refreshes the data from the game's first socket message.
 - `/item` is now a server-only command, so cards are always posted for the whole channel instead of privately.
 
 ## 0.1.0 — 2026-12-12
@@ -28,7 +29,7 @@ First release: a Discord bot you can run in your own server.
 - Merchant sell price on the card.
 - **Share code**, **Command** and **Stats as text** buttons under each card.
 - `npm run card` and `npm run item` to render cards and calculate stats locally.
-- Item data from public client build 3bab18485f8b, with [live tuning](data/live-tuning.json) for values the live server changes.
+- Item data from public client build 3bab18485f8b, with live tuning for values the live server changes.
 
 ### Known limits
 - Max MP and MP Regen bonus values are tuned on the live server; enter the values to match an item exactly.

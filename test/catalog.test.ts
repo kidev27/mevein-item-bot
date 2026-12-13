@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { catalog, searchItems } from '../src/catalog.ts';
+import { catalog, getItem, searchItems } from '../src/catalog.ts';
+import { applyLiveTune, usesTuneKey } from '../src/live-tune.ts';
 import { calculateItem, formatStat, rarityAt } from '../src/stats.ts';
 import { rarityColors, tooltipText } from '../src/present.ts';
 import { parseBonuses, parseJewels } from '../src/input.ts';
@@ -69,8 +70,9 @@ test('bonus lines match in-game rolls, and entered values are kept', () => {
     calculateItem(id, { quality: 100, bonuses: list }).bonuses.map(formatStat);
   assert.deepEqual(bonuses('bow_15', parseBonuses('✦ STA 73%, Critical Chance 53%, DEX 73%')), ['19', '1.4%', '19']);
   assert.deepEqual(bonuses('rod_15', parseBonuses('WIS 55%, LUCK 67%')), ['13', '16']);
-  // Max MP is retuned on the live server, so an entered value wins over the client default.
-  assert.deepEqual(bonuses('rod_15', parseBonuses('Max MP +84 53%, MP Regen +28.49 60%')), ['84', '28.49']);
+  // Max MP and MP Regen use the live server's bonus ranges; an entered value is kept as is.
+  assert.deepEqual(bonuses('rod_15', parseBonuses('Max MP 53%, MP Regen 60%')), ['84', '28.49']);
+  assert.deepEqual(bonuses('rod_15', parseBonuses('Max MP +85 53%')), ['85']);
   assert.deepEqual(parseBonuses('crit +1.4% 53%'), [{ stat: 'crit', roll: 53, value: 0.014 }]);
   assert.throws(() => parseBonuses('Speedy +3 50%'), /Unknown bonus stat/);
   assert.throws(() => parseBonuses('STA plenty'), /Couldn't read/);
@@ -90,8 +92,10 @@ test('jewels and merchant prices match the in-game Wyrmstring and Bloodmoon bows
   assert.ok(tooltipText(wyrm).includes('Jewel slot 2 / 2'));
   assert.ok(!tooltipText(wyrm).some(line => line.startsWith('Sells for')), 'the price is on the card only');
   assert.equal(calculateItem('bow_15', { corruption: 2, bonuses: rolls('sta', 'crit', 'dex', 'mp') }).sellPrice, 8694);
-  // live-tuning.json overrides Topaz only; other jewels keep the client values.
-  assert.equal(catalog.rules.jewels.amber.value, 3);
+  // Live tune values: Amber is raw, Jade is a percent sent in display units, Onyx keeps the client value.
+  assert.equal(catalog.rules.jewels.amber.value, 9);
+  assert.equal(catalog.rules.jewels.jade.value, 0.0075);
+  assert.equal(catalog.rules.jewels.onyx.value, 5);
   assert.deepEqual(parseJewels('jade +2 (+1%)'), [{ id: 'jade', plus: 2, value: 0.01 }]);
   assert.throws(() => parseJewels('Opal +1'), /Unknown jewel/);
   assert.throws(() => calculateItem('bow_15', { quality: 50, jewels: parseJewels('Ruby, Ruby') }), /1 jewel slot/);
@@ -131,4 +135,17 @@ test('special categories use their own rules and validate unsupported parameters
   assert.throws(() => calculateItem('bow_17', { quality: 111 }), /Quality must be/);
   assert.throws(() => calculateItem('bow_17', { upgrade: 0.5 }), /whole number/);
   assert.throws(() => calculateItem('hp_potion'), /Unknown wearable item/);
+});
+
+test('live tune keys map onto the catalog in the right units', () => {
+  assert.equal(getItem('warrior_armor_17').power, 1.5);
+  assert.equal(catalog.rules.minimumUpgradeGain.crit, 0.0025);
+  assert.equal(catalog.rules.sellRate, 0.035);
+  assert.deepEqual(catalog.rules.rarityThresholds, { green: 40, yellow: 60, orange: 80, red: 99 });
+  const target = structuredClone({ items: catalog.items, rules: catalog.rules });
+  applyLiveTune(target, { 'gear.roll.crit.hi': 0.1, 'gear.step.str': 3 });
+  assert.deepEqual([target.rules.bonusRanges.crit[1], target.rules.minimumUpgradeGain.str], [0.001, 3]);
+  assert.throws(() => applyLiveTune(target, { 'mob.wolf.hp': 9 }), /isn't used by the bot/);
+  assert.throws(() => applyLiveTune(target, { 'jewel.value.opal': 9 }), /unknown jewel "opal"/);
+  assert.equal(usesTuneKey('gear.quality.bossMin'), false);
 });
