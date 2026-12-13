@@ -42,6 +42,19 @@ test('Crimson Sabatons match the in-game tooltip, in the game\'s line order', ()
   assert.equal(calculateItem('boots_15', { quality: 69 }).bonusSlots, 2);
 });
 
+test('upgraded gear gains HP, MP and crit as on the live server', () => {
+  // Equipped pieces read from in-game tooltips.
+  const lines = (id: string, options: Parameters<typeof calculateItem>[1]) => tooltipText(calculateItem(id, options));
+  assert.ok(lines('necklace_15', { quality: 96, upgrade: 4 }).includes('Max HP +106'));
+  assert.ok(lines('necklace_15', { quality: 96, upgrade: 4 }).includes('Max MP +155'));
+  assert.ok(lines('ring_15', { quality: 90, upgrade: 4 }).includes('Max HP +117'));
+  assert.ok(lines('ring_15', { quality: 90, upgrade: 4 }).includes('Max MP +112'));
+  assert.ok(lines('boots_15', { quality: 81, upgrade: 5 }).includes('Max HP +102'));
+  assert.ok(lines('armor_11', { quality: 100, upgrade: 3 }).includes('Max HP +162'));
+  const cape = lines('cape_15', { quality: 100, upgrade: 3, corruption: 2 });
+  assert.ok(cape.includes('Max HP +96') && cape.includes('Critical Chance +11.4%'));
+});
+
 test('corruption wears base stats down like the in-game Bloodmoon Dragon Bow', () => {
   const result = calculateItem('bow_15', { quality: 100, corruption: 2 });
   assert.deepEqual(result.stats.map(formatStat), ['107', '183', '7%']);

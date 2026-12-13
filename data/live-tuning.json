@@ -12,5 +12,11 @@
   "rarityThresholds": {
     "yellow": 60,
     "orange": 80
+  },
+  "_minimumUpgradeGain": "Live gains per upgrade level, from seven equipped Red and Pink pieces at +3 to +7: Crimson Heart 96% +4 shows Max HP +106 and Max MP +155, Crimson Sabatons 81% +5 Max HP +102, Bloodstone Ring 90% +4 Max HP +117 and Max MP +112. The client's 4 HP and 3 MP per level fall short by 2 and 1 per level on every piece. Crit rests on one piece so far: Crimson Shroud 100% +3 with Corruption 2 shows Critical Chance +11.4%; confirm it on another piece with base crit.",
+  "minimumUpgradeGain": {
+    "hp": 6,
+    "mp": 4,
+    "crit": 0.0025
   }
 }
