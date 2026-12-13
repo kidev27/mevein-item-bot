@@ -72,7 +72,7 @@ function gearTotals(items: ItemResult[]) {
 }
 
 /** Gear score as the client counts it: each base and bonus line in upgrade steps of its stat. Jewels don't count. */
-function gearScore(items: ItemResult[]) {
+export function gearScore(items: ItemResult[]) {
   return items.reduce((sum, result) => {
     if (result.quality === undefined) return sum;
     const steps = [...result.stats, ...result.bonuses].reduce((total, line) => {
@@ -111,6 +111,7 @@ function clientStats(cls: CharacterClass, level: number, gear: Record<Stat, numb
     atkSpeed,
     attackInterval: cls.attackCooldown / (1 + Math.max(0, atkSpeed)),
     speed: cls.moveSpeed + Math.min(character.speedCap, gear.speed),
+    bloodline,
     itemFind: gear.find + attributes.luck * per.luckFind + past * character.pastLevelBonus.find + glory * character.gloryFind,
     attributes,
   };

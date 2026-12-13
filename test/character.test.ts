@@ -96,6 +96,8 @@ test('points, buffs, gear and classes are read as people type them', () => {
   assert.match(text, /^\*\*Archer\*\* · Level 1 · Gear score 0/);
   assert.match(text, /Max HP: \*\*140\*\*/);
   assert.match(text, /DEX · Bloodline: \*\*0\*\*/);
+  assert.match(text, /Min Damage: \*\*14\*\*\nMax Damage: \*\*14\*\*/);
+  assert.match(text, /Rank: –/);
   assert.doesNotMatch(text, /Attack interval|Critical Damage|Attack:/);
   assert.match(text, /Buffs: No buffs$/);
 });

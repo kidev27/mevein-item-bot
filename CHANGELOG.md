@@ -7,6 +7,8 @@
 - Removed `/item raw` (use `/builditem format:Text` or the **Stats as text** button), `/item view` (use `/builditem code:`) and `/item search` (the `item` option autocompletes).
 
 ### Added
+- The gear collage shows each item as a same-size tile: name and icon, rarity, tier and slot, gear score, required level and corruption, then stats, bonus lines and jewels.
+- Character sheets are laid out across: name, level, class, gear score, points and rank (a dash until the tier list) beside the attributes, then the worn gear's icons, then the combat stats in three columns. Damage shows as Min Damage and Max Damage, and Bloodline damage is listed.
 - `/viewgear` and `/playerstats` read version 2 of the gear export, which adds the mount and pet (Mevein Toolkit 0.5.0). Version 1 still works.
 - Mounts and pets take bonus lines, sized like gear of their own level (Fire Wolf 60, premium mounts and pets 75, most others 20), on cards, collages and character sheets.
 - Character sheets highlight the class's bloodline attribute and the stats players compare first: Damage, Critical Chance, Max HP, Defense, Movement Speed and Item Find. They no longer show Attack, Critical Damage or the attack interval.
@@ -18,6 +20,7 @@
 - README section on hosting the bot for other servers.
 
 ### Fixed
+- The ✦ mark on bonus lines showed as an empty box; it is now drawn as a star.
 - HP, MP and critical chance gains per upgrade level now match the live server.
 - Item data now uses the live server's tune values: Abyssal armor, helmet, boots, ring, necklace, wings and cape power; HP, MP, HP Regen and MP Regen bonus ranges; jewel values; and quality thresholds (green 40%, red 99%). Max MP and MP Regen bonuses no longer need entered values. `scripts/import-live-tune.mjs` refreshes the data from the game's first socket message.
 - `/item` is now a server-only command, so cards are always posted for the whole channel instead of privately.

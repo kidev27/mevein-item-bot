@@ -2,41 +2,44 @@ import { createCanvas, loadImage } from '@napi-rs/canvas';
 import type { SKRSContext2D } from '@napi-rs/canvas';
 import { iconPath } from './card.ts';
 import type { CharacterResult } from './character.ts';
-import { buffsText, gearLines, sheetNote, sheetSections, sheetSubtitle, sheetTitle } from './character-present.ts';
+import { attributeRows, buffsText, profileRows, sheetNote, statColumns } from './character-present.ts';
+import type { SheetRow } from './character-present.ts';
+import { loadoutSlots } from './loadout.ts';
+import { itemTitle, titleColor } from './present.ts';
 
 // Same palette and fonts as the item cards and gear collage (fonts are registered by card.ts).
 const colors = {
   background: '#0b1311', panel: 'rgba(6, 13, 11, 0.97)', edge: 'rgba(214, 180, 108, 0.5)', gold: '#e2c88a',
-  text: '#d9d2bf', muted: '#a6b8af', highlight: 'rgba(226, 200, 138, 0.09)', highlightEdge: '#e2c88a', hint: 'rgba(157, 179, 169, 0.7)', slot: '#0d1714', slotEdge: 'rgba(214, 180, 108, 0.25)',
+  text: '#d9d2bf', muted: '#a6b8af', gear: '#5fd068', highlight: 'rgba(226, 200, 138, 0.09)', highlightEdge: '#e2c88a',
+  hint: 'rgba(157, 179, 169, 0.7)', slot: '#0d1714',
 };
-const width = 1280;
-const pad = 36;
-const gap = 20;
-// Attributes get the widest column: their lines carry a gear + points note.
-const attributesWidth = 470;
-const columnWidths = [attributesWidth, ...Array(2).fill((width - pad * 2 - gap * 2 - attributesWidth) / 2)];
-const rowHeight = 34;
-const panelHead = 52;
-const panelPad = 20;
-const iconSize = 44;
-const gearRow = iconSize + 14;
-const gearColumns = 3;
+const fonts = {
+  title: '600 44px "Card Lora"', label: '500 29px "Card Inter"', value: '600 29px "Card Inter"',
+  buffs: '500 29px "Card Inter"', note: '500 24px "Card Inter"',
+};
+const width = 1500;
+const pad = 30;
+const header = 90;
+const rowHeight = 44;
+const panelPad = 24;
+const gap = 30;
+const iconGap = 20;
+// The gear strip shows every slot, so its squares fill the panel width edge to edge.
+const square = (width - pad * 2 - iconGap * (loadoutSlots.length - 1)) / loadoutSlots.length;
 
-function panel(ctx: SKRSContext2D, x: number, y: number, w: number, h: number, title: string) {
+function panel(ctx: SKRSContext2D, x: number, y: number, w: number, h: number) {
   ctx.beginPath();
-  ctx.roundRect(x + 0.5, y + 0.5, w - 1, h - 1, 8);
+  ctx.roundRect(x, y, w, h, 8);
   ctx.fillStyle = colors.panel;
   ctx.fill();
+  ctx.lineWidth = 1.5;
   ctx.strokeStyle = colors.edge;
-  ctx.lineWidth = 1;
   ctx.stroke();
-  ctx.textAlign = 'left';
-  ctx.fillStyle = colors.gold;
-  ctx.font = '600 26px "Card Lora"';
-  ctx.fillText(title, x + panelPad, y + panelHead / 2 + 4);
 }
 
-/** Draws text shrunk to fit `maxWidth`. */
+const panelHeight = (rows: number) => rows * rowHeight + panelPad * 2;
+
+/** Shrinks the font until the text fits `maxWidth`, then draws it. */
 function fitText(ctx: SKRSContext2D, text: string, x: number, y: number, maxWidth: number, font: string) {
   let size = Number(font.match(/([\d.]+)px/)![1]);
   ctx.font = font;
@@ -47,14 +50,45 @@ function fitText(ctx: SKRSContext2D, text: string, x: number, y: number, maxWidt
   ctx.fillText(text, x, y);
 }
 
-/** Renders a character sheet: attributes, combat stats, worn gear and buffs, as a PNG buffer. */
+/** Draws panel rows: label on the left, value on the right, gear share in green before the value. */
+function drawRows(ctx: SKRSContext2D, rows: SheetRow[], x: number, top: number, w: number) {
+  rows.forEach((row, index) => {
+    const y = top + panelPad + index * rowHeight + rowHeight / 2;
+    if (row.highlight) {
+      // A soft gold band with a bar at its left edge, and the value in gold.
+      ctx.fillStyle = colors.highlight;
+      ctx.fillRect(x - 10, y - rowHeight / 2 + 2, w + 20, rowHeight - 4);
+      ctx.fillStyle = colors.highlightEdge;
+      ctx.fillRect(x - 10, y - rowHeight / 2 + 2, 4, rowHeight - 4);
+    }
+    ctx.textAlign = 'right';
+    ctx.font = fonts.value;
+    ctx.fillStyle = row.highlight || row.accent ? colors.gold : colors.text;
+    ctx.fillText(row.value, x + w, y);
+    let used = ctx.measureText(row.value).width;
+    if (row.gear) {
+      const note = `(+${row.gear.toLocaleString('en-US')})`;
+      ctx.font = fonts.label;
+      ctx.fillStyle = colors.gear;
+      ctx.fillText(note, x + w - used - 12, y);
+      used += ctx.measureText(note).width + 12;
+    }
+    ctx.textAlign = 'left';
+    ctx.fillStyle = row.highlight ? colors.text : colors.muted;
+    fitText(ctx, row.label, x, y, w - used - 16, fonts.label);
+  });
+}
+
+/** Renders a character sheet: profile and attributes, the worn gear, combat stats and buffs, as a PNG buffer. */
 export async function renderSheet(result: CharacterResult) {
-  const sections = sheetSections(result);
-  const statsHeight = panelHead + panelPad + Math.max(...sections.map(section => section.rows.length)) * rowHeight;
-  const gear = gearLines(result);
-  const gearHeight = panelHead + panelPad + Math.max(1, Math.ceil(gear.length / gearColumns)) * gearRow;
-  const top = pad + 96;
-  const height = top + statsHeight + gap + gearHeight + 96;
+  const top = [profileRows(result), attributeRows(result)];
+  const columns = statColumns(result);
+  const topHeight = panelHeight(Math.max(...top.map(rows => rows.length)));
+  const statsHeight = panelHeight(Math.max(...columns.map(column => column.rows.length)));
+  const gearTop = header + topHeight + gap;
+  const statsTop = gearTop + square + gap;
+  const footer = statsTop + statsHeight;
+  const height = footer + 110;
   const canvas = createCanvas(width, height);
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = colors.background;
@@ -62,65 +96,54 @@ export async function renderSheet(result: CharacterResult) {
   ctx.textBaseline = 'middle';
 
   ctx.fillStyle = colors.gold;
-  fitText(ctx, sheetTitle(result), pad, pad + 24, width - pad * 2, '600 44px "Card Lora"');
-  ctx.fillStyle = colors.muted;
-  ctx.font = '500 24px "Card Inter"';
-  ctx.fillText(sheetSubtitle(result), pad, pad + 70);
+  ctx.font = fonts.title;
+  ctx.fillText('Character', pad, 46);
 
-  sections.forEach((section, index) => {
-    const x = pad + columnWidths.slice(0, index).reduce((sum, w) => sum + w + gap, 0);
-    const columnWidth = columnWidths[index];
-    panel(ctx, x, top, columnWidth, statsHeight, section.title);
-    section.rows.forEach((row, rowIndex) => {
-      const y = top + panelHead + panelPad / 2 + rowIndex * rowHeight + rowHeight / 2;
-      if (row.highlight) {
-        // A soft gold band with a bar at its left edge, and the value in gold.
-        ctx.fillStyle = colors.highlight;
-        ctx.fillRect(x + 8, y - rowHeight / 2 + 2, columnWidth - 16, rowHeight - 4);
-        ctx.fillStyle = colors.highlightEdge;
-        ctx.fillRect(x + 8, y - rowHeight / 2 + 2, 3, rowHeight - 4);
-      }
-      ctx.textAlign = 'right';
-      ctx.fillStyle = row.highlight ? colors.gold : colors.text;
-      ctx.font = row.highlight ? '600 22px "Card Inter"' : '600 21px "Card Inter"';
-      ctx.fillText(row.value, x + columnWidth - panelPad, y);
-      const valueWidth = ctx.measureText(row.value).width;
-      ctx.textAlign = 'left';
-      ctx.fillStyle = row.highlight ? colors.text : colors.muted;
-      const label = row.note ? `${row.label}  (${row.note})` : row.label;
-      fitText(ctx, label, x + panelPad, y, columnWidth - panelPad * 3 - valueWidth, '500 20px "Card Inter"');
-    });
+  // Two panels side by side: who the character is, and its attributes.
+  const half = (width - pad * 3) / 2;
+  top.forEach((rows, index) => {
+    const x = pad + index * (half + pad);
+    panel(ctx, x, header, half, topHeight);
+    drawRows(ctx, rows, x + panelPad, header, half - panelPad * 2);
   });
 
-  const gearTop = top + statsHeight + gap;
-  panel(ctx, pad, gearTop, width - pad * 2, gearHeight, 'Gear');
-  const gearColumn = (width - pad * 2 - panelPad * 2) / gearColumns;
-  if (!gear.length) {
-    ctx.fillStyle = colors.muted;
-    ctx.font = '500 21px "Card Inter"';
-    ctx.fillText('No gear', pad + panelPad, gearTop + panelHead + panelPad / 2 + gearRow / 2);
-  }
-  for (const [index, line] of gear.entries()) {
-    const x = pad + panelPad + (index % gearColumns) * gearColumn;
-    const y = gearTop + panelHead + panelPad / 2 + Math.floor(index / gearColumns) * gearRow;
-    ctx.beginPath();
-    ctx.roundRect(x, y, iconSize, iconSize, 5);
+  // One square per slot, empty when nothing is worn there.
+  for (const [index, slot] of loadoutSlots.entries()) {
+    const x = pad + index * (square + iconGap);
+    const item = result.gear.find(piece => piece.item.slot === slot);
     ctx.fillStyle = colors.slot;
-    ctx.fill();
-    ctx.strokeStyle = colors.slotEdge;
-    ctx.stroke();
-    const path = iconPath(line.id);
-    if (path) ctx.drawImage(await loadImage(path), x + 3, y + 3, iconSize - 6, iconSize - 6);
-    ctx.textAlign = 'left';
-    ctx.fillStyle = line.color;
-    fitText(ctx, line.text, x + iconSize + 12, y + iconSize / 2, gearColumn - iconSize - 24, '600 21px "Card Inter"');
+    ctx.fillRect(x, gearTop, square, square);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = item ? titleColor(item) : colors.edge;
+    ctx.strokeRect(x, gearTop, square, square);
+    if (!item) continue;
+    const path = iconPath(item.item.id);
+    if (path) ctx.drawImage(await loadImage(path), x + 8, gearTop + 8, square - 16, square - 16);
+    else {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = titleColor(item);
+      fitText(ctx, itemTitle(item), x + square / 2, gearTop + square / 2, square - 12, fonts.note);
+    }
+    if (item.upgrade) {
+      ctx.textAlign = 'right';
+      ctx.font = fonts.value;
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#000';
+      ctx.strokeText(`+${item.upgrade}`, x + square - 6, gearTop + square - 20);
+      ctx.fillStyle = '#fff';
+      ctx.fillText(`+${item.upgrade}`, x + square - 6, gearTop + square - 20);
+    }
   }
 
-  const footer = gearTop + gearHeight;
+  panel(ctx, pad, statsTop, width - pad * 2, statsHeight);
+  const column = (width - pad * 2 - panelPad * 2) / columns.length;
+  columns.forEach((section, index) =>
+    drawRows(ctx, section.rows, pad + panelPad + index * column + (index ? panelPad / 2 : 0), statsTop, column - panelPad * 1.5));
+
   ctx.textAlign = 'left';
   ctx.fillStyle = colors.text;
-  fitText(ctx, `Buffs: ${buffsText(result)}`, pad, footer + 32, width - pad * 2, '500 21px "Card Inter"');
+  fitText(ctx, `Buffs: ${buffsText(result)}`, pad, footer + 38, width - pad * 2, fonts.buffs);
   ctx.fillStyle = colors.hint;
-  fitText(ctx, sheetNote, pad, footer + 66, width - pad * 2, '500 18px "Card Inter"');
+  fitText(ctx, sheetNote, pad, footer + 80, width - pad * 2, fonts.note);
   return canvas.encode('png');
 }

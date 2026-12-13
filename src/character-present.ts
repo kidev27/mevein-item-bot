@@ -3,9 +3,15 @@ import type { CharacterResult } from './character.ts';
 import { itemTitle, titleColor } from './present.ts';
 
 const { character, rules } = catalog;
-/** A sheet line. `highlight` marks the stats players compare first, and the class's bloodline attribute. */
-export interface SheetRow { label: string; value: string; note?: string; highlight?: boolean }
+/**
+ * A sheet line. `highlight` marks the stats players compare first, and the class's bloodline attribute;
+ * `accent` colors a value without the band; `gear` is how much of an attribute comes from gear.
+ */
+export interface SheetRow { label: string; value: string; gear?: number; highlight?: boolean; accent?: boolean }
 export interface SheetSection { title: string; rows: SheetRow[] }
+
+/** Shown for Rank until the tier list ranks characters. */
+export const rankPlaceholder = '–';
 
 const label = (stat: string) => rules.statLabels[stat] ?? stat.toUpperCase();
 const whole = (value: number) => Math.round(value).toLocaleString('en-US');
@@ -21,44 +27,68 @@ export function sheetSubtitle(result: CharacterResult) {
     .filter(Boolean).join(' · ');
 }
 
-/** The sheet's stats, grouped as on the image; the text format uses the same rows. */
-export function sheetSections(result: CharacterResult): SheetSection[] {
-  const { stats } = result;
-  const attributeRows = character.attributes.map(stat => {
-    const gear = Math.round(result.gearTotals[stat]);
-    const points = result.points[stat] ?? 0;
-    const note = [gear && `${whole(gear)} gear`, points && `${whole(points)} points`].filter(Boolean).join(' + ');
+const pointsRow = (result: CharacterResult): SheetRow =>
+  ({ label: 'Points spent', value: `${whole(result.pointsUsed)} / ${whole(result.pointsAvailable)}` });
+const rankRow: SheetRow = { label: 'Rank', value: rankPlaceholder };
+
+/** Who the character is: the image's first panel. */
+export function profileRows(result: CharacterResult): SheetRow[] {
+  return [
+    { label: 'Name', value: result.name ?? '–' },
+    { label: 'Level', value: String(result.level) },
+    { label: 'Class', value: result.class.name, accent: true },
+    { label: 'Gear Score', value: whole(result.gearScore) },
+    pointsRow(result),
+    rankRow,
+  ];
+}
+
+export function attributeRows(result: CharacterResult): SheetRow[] {
+  return character.attributes.map(stat => {
     // The class's own attribute also adds damage (its bloodline), so it is marked.
     const bloodline = stat === result.class.mainStat;
-    return { label: bloodline ? `${label(stat)} · Bloodline` : label(stat), value: decimal(stats.attributes[stat], 1),
-      note: note || undefined, highlight: bloodline };
+    return { label: bloodline ? `${label(stat)} · Bloodline` : label(stat), value: decimal(result.stats.attributes[stat], 1),
+      gear: Math.round(result.gearTotals[stat]) || undefined, highlight: bloodline };
   });
+}
+
+/** The combat stats, one section per column of the image's bottom panel. */
+export function statColumns(result: CharacterResult): SheetSection[] {
+  const { stats } = result;
   return [
     {
-      title: 'Attributes',
-      rows: [...attributeRows, { label: 'Points spent', value: `${whole(result.pointsUsed)} / ${whole(result.pointsAvailable)}` }],
+      title: 'Health and defense',
+      rows: [
+        { label: label('hp'), value: whole(stats.maxHp), highlight: true },
+        { label: label('hpreg'), value: decimal(stats.hpRegen) },
+        { label: label('mp'), value: whole(stats.maxMp) },
+        { label: label('mpreg'), value: decimal(stats.mpRegen) },
+        { label: label('defense'), value: whole(stats.defense), highlight: true },
+      ],
     },
     {
       title: 'Offense',
       rows: [
-        { label: 'Damage', value: `${whole(stats.minDmg)} – ${whole(stats.maxDmg)}`, highlight: true },
-        { label: label('crit'), value: percent(stats.crit), highlight: true },
+        { label: label('mindmg'), value: whole(stats.minDmg), highlight: true },
+        { label: label('maxdmg'), value: whole(stats.maxDmg), highlight: true },
         { label: label('atkspd'), value: `+${percent(stats.atkSpeed)}` },
+        { label: label('crit'), value: percent(stats.crit), highlight: true },
+        { label: label('speed'), value: decimal(stats.speed), highlight: true },
       ],
     },
     {
-      title: 'Defense and utility',
+      title: 'Utility',
       rows: [
-        { label: label('hp'), value: whole(stats.maxHp), highlight: true },
-        { label: label('mp'), value: whole(stats.maxMp) },
-        { label: label('defense'), value: whole(stats.defense), highlight: true },
-        { label: label('hpreg'), value: decimal(stats.hpRegen) },
-        { label: label('mpreg'), value: decimal(stats.mpRegen) },
-        { label: label('speed'), value: decimal(stats.speed), highlight: true },
         { label: label('find'), value: `+${percent(stats.itemFind)}`, highlight: true },
+        { label: 'Bloodline damage', value: `+${whole(stats.bloodline)}` },
       ],
     },
   ];
+}
+
+/** Every sheet section, for the text format. */
+export function sheetSections(result: CharacterResult): SheetSection[] {
+  return [{ title: 'Attributes', rows: [...attributeRows(result), pointsRow(result), rankRow] }, ...statColumns(result)];
 }
 
 /** The buffs line: glory headgear and guild perk ranks, or that there are none. */
@@ -79,7 +109,7 @@ export function sheetText(result: CharacterResult) {
   return [
     `**${sheetTitle(result)}** · ${sheetSubtitle(result)}`,
     ...sheetSections(result).flatMap(section => [`__${section.title}__`,
-      ...section.rows.map(row => `${row.label}: ${row.highlight ? `**${row.value}**` : row.value}${row.note ? ` (${row.note})` : ''}`)]),
+      ...section.rows.map(row => `${row.label}: ${row.highlight ? `**${row.value}**` : row.value}${row.gear ? ` (+${whole(row.gear)} gear)` : ''}`)]),
     `__Gear__`, ...(result.gear.length ? gearLines(result).map(line => line.text) : ['None']),
     `Buffs: ${buffsText(result)}`,
   ].join('\n');
