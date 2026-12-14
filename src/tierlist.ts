@@ -6,7 +6,8 @@ import { calculateCharacter } from './character.ts';
 import type { CharacterResult } from './character.ts';
 import { characterCodeFor, decodeCharacter } from './character-code.ts';
 
-export type EntryStatus = 'pending' | 'approved' | 'rejected';
+export type EntryStatus = 'pending' | 'approved' | 'rejected' | 'superseded' | 'removed';
+export interface ReviewCopy { destination: string; messageId: string; status: EntryStatus }
 /**
  * One submitted build. Only the character code is kept, not its scores: scores are worked out again each time,
  * so changed weights in data/build-score.json or a new live tune apply to every entry at once.
@@ -23,6 +24,12 @@ export interface TierEntry {
   submittedAt: string;
   reviewedAt?: string;
   reviewerId?: string;
+  previousId?: string;
+  notes?: string;
+  reason?: string;
+  removedBy?: string;
+  removedAt?: string;
+  copies?: ReviewCopy[];
 }
 
 /** The tier lists a build is ranked in: the score names in data/build-score.json, such as overall, dps and find. */
@@ -57,19 +64,26 @@ export class TierStore {
     return this.#entries.find(entry => entry.id === id);
   }
 
+  recordCopy(entry: TierEntry, copy: ReviewCopy) {
+    entry.copies = [...(entry.copies ?? []).filter(c => c.destination !== copy.destination), copy];
+    this.#save();
+  }
+
   /** Adds a build to review. Throws a user-facing error when it can't enter the tier list. */
   submit(result: CharacterResult, userId: string, guildId?: string) {
     const problems = entryProblems(result);
+    if (!result.name) problems.push('Add a character name using Edit build before submitting.');
     if (problems.length) throw new Error(`This build can't enter the tier list yet:\n- ${problems.join('\n- ')}`);
     const code = characterCodeFor(result);
     const character = { classId: result.class.id, name: result.name, userId };
-    if (this.#entries.some(entry => entry.code === code && entry.status !== 'rejected')) {
-      throw new Error('This build is already on the tier list or waiting for review.');
-    }
-    // A newer submission of the same character replaces one still waiting for review.
-    this.#entries = this.#entries.filter(entry => !(sameCharacter(entry, character) && entry.status === 'pending'));
+    const previous = this.entries('approved').find(other => sameCharacter(other, character));
+    const pending = this.entries('pending').find(other => sameCharacter(other, character));
+    const key = (value: string) => value.replace(/:name-[^ ]+/, '').split(' ').sort().join(' ');
+    if (previous && key(previous.code) === key(code)) throw new Error('This build is already approved on the tier list.');
+    if (pending && key(pending.code) === key(code)) throw new Error('This build is already waiting for review.');
+    if (pending) pending.status = 'superseded';
     const entry: TierEntry = {
-      id: randomUUID().slice(0, 8), code, classId: result.class.id, name: result.name, userId, guildId,
+      id: randomUUID(), previousId: previous?.id, code, classId: result.class.id, name: result.name, userId, guildId,
       status: 'pending', submittedAt: new Date().toISOString(),
     };
     this.#entries.push(entry);
@@ -78,28 +92,44 @@ export class TierStore {
   }
 
   /** Approves or rejects a pending entry. An approved build replaces the same character's earlier one. */
-  review(id: string, approve: boolean, reviewerId: string) {
+  review(id: string, approve: boolean, reviewerId: string, notes = '', reason = '') {
     const entry = this.get(id);
     if (!entry) throw new Error('That submission no longer exists.');
     if (entry.status !== 'pending') throw new Error(`That submission was already ${entry.status}.`);
     if (approve) {
-      this.#entries = this.#entries.filter(other => !(other.status === 'approved' && sameCharacter(other, entry)));
+      const previous = this.entries('approved').find(other => sameCharacter(other, entry));
+      if (previous) previous.status = 'superseded';
     }
-    Object.assign(entry, { status: approve ? 'approved' : 'rejected', reviewedAt: new Date().toISOString(), reviewerId });
+    if (!approve && !reason.trim()) throw new Error('Enter a rejection reason.');
+    Object.assign(entry, { notes: notes.trim(), reason: reason.trim(), status: approve ? 'approved' : 'rejected', reviewedAt: new Date().toISOString(), reviewerId });
     this.#save();
     return entry;
   }
 
   /** Takes an entry off the list. */
-  remove(id: string) {
+  remove(id: string, reviewerId: string, reason: string) {
     const entry = this.get(id);
     if (!entry) throw new Error('That entry no longer exists.');
-    this.#entries = this.#entries.filter(other => other !== entry);
+    if (entry.status !== 'approved') throw new Error('Only current approved builds can be removed.');
+    if (!reason.trim()) throw new Error('Enter a removal reason.');
+    entry.status = 'removed';
+    entry.reason = reason.trim();
+    entry.removedBy = reviewerId;
+    entry.removedAt = new Date().toISOString();
     this.#save();
     return entry;
   }
 
   #save() {
+    try {
+      this.#write();
+    } catch (error) {
+      this.#entries = existsSync(this.#file) ? JSON.parse(readFileSync(this.#file, 'utf8')).entries : [];
+      throw error;
+    }
+  }
+
+  #write() {
     mkdirSync(dirname(this.#file), { recursive: true });
     const temporary = `${this.#file}.tmp`;
     writeFileSync(temporary, `${JSON.stringify({ entries: this.#entries }, null, 2)}\n`);

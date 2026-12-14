@@ -126,7 +126,7 @@ const helpNotes: Record<string, string> = {
     + 'Or pick a `class` and `level` and add points, buffs and `gear` yourself. A sheet\'s **Share code** loads in `code` too; the other options change it. Every sheet has **Share code**, **View gear**, '
     + '**Edit build** and **Stats as text** buttons; each answers only you, and Edit build posts a new sheet. '
     + '**Submit to tier list** sends your build for review; see `/tierlist`.',
-  tierlist: 'To enter, post your sheet with `/playerstats` and press **Submit to tier list**: level 75 or higher with all nine gear slots filled. '
+  tierlist: 'To enter, post your sheet with `/playerstats` and press **Submit to tier list**: a character name, level 75+ and all nine slots are required. Use the same button for updates. '
     + 'A reviewer verifies each build before it shows. Builds are ranked within their class, from F to SSS, '
     + 'by Overall (damage and survival), DPS or Item Find. Choose a character to see their sheet or gear privately.',
   finditems: 'Try `/finditems item:bow bonuses:DEX 30, Critical Chance 5%`. All bonus lines must match. '

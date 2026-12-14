@@ -113,50 +113,82 @@ export async function browseReply(customId: string, selection?: string, store = 
 }
 
 const button = (custom_id: string, label: string, style: ButtonStyle) => ({ type: ComponentType.Button, style, custom_id, label });
-const reviewButtons = (entry: TierEntry) => ({
-  type: ComponentType.ActionRow,
-  components: entry.status === 'pending'
-    ? [button(`tier:approve:${entry.id}`, 'Approve', ButtonStyle.Success), button(`tier:reject:${entry.id}`, 'Reject', ButtonStyle.Danger)]
-    : entry.status === 'approved' ? [button(`tier:remove:${entry.id}`, 'Remove from tier list', ButtonStyle.Secondary)] : [],
-});
+function reviewButtons(entry: TierEntry) {
+  const action = (key: string, label: string, style = ButtonStyle.Secondary) =>
+    button(`tier:${key}:${entry.id}`, label, style);
+  const components = [];
+  if (entry.status === 'pending' || entry.status === 'approved') {
+    components.push(action('gear', 'View gear'));
+    if (entry.previousId) components.push(action('previous', 'Previous build'));
+    if (entry.status === 'pending') components.push(action('approve', 'Approve', ButtonStyle.Success),
+      action('reject', 'Reject', ButtonStyle.Danger));
+    else components.push(action('remove', 'Remove from tier list', ButtonStyle.Danger));
+  }
+  return components.length ? [{ type: ComponentType.ActionRow, components }] : [];
+}
 
-const reviewText = (entry: TierEntry, removedBy?: string) => {
-  const state = removedBy ? `Removed by <@${removedBy}>` : entry.status === 'pending' ? 'Waiting for review'
-    : `${entry.status === 'approved' ? 'Approved' : 'Rejected'} by <@${entry.reviewerId}>`;
-  return [`**Tier list submission** \`${entry.id}\` from <@${entry.userId}> · ${state}`, `Character code: \`${entry.code}\``].join('\n');
-};
+const resultFor = (entry: TierEntry) => calculateCharacter(decodeCharacter(entry.code));
 
-/** The message posted to the review channel: the sheet, its code and the review buttons. */
-export async function reviewMessage(entry: TierEntry) {
-  const result = calculateCharacter(decodeCharacter(entry.code));
-  const row = reviewButtons(entry);
-  return {
-    content: reviewText(entry), allowedMentions: { parse: [] },
-    files: [{ attachment: await renderSheet(result), name: 'character-sheet.png' }],
-    components: row.components.length ? [row] : [],
+function comparison(previous: TierEntry, entry: TierEntry) {
+  const values = (build: TierEntry) => {
+    const result = resultFor(build);
+    return [result.gearScore, Math.round(combatStats(result).dps), result.stats.maxHp,
+      result.stats.defense, Number((result.stats.itemFind * 100).toFixed(1))];
   };
+  const before = values(previous);
+  const after = values(entry);
+  return ['Gear score', 'DPS', 'Max HP', 'Defense', 'Item Find (%)'].map((label, i) => {
+    const delta = Number((after[i] - before[i]).toFixed(1));
+    return `${label}  ${before[i]} → ${after[i]} (${delta > 0 ? '+' : ''}${delta})`;
+  }).join('\n');
 }
 
-/** The review message after a decision: same text with the new state, and only the buttons that still apply. */
-export function reviewedMessage(entry: TierEntry, removedBy?: string) {
-  const row = reviewButtons(entry);
-  return { content: reviewText(entry, removedBy), allowedMentions: { parse: [] }, components: !removedBy && row.components.length ? [row] : [] };
+export function reviewedMessage(entry: TierEntry, store = tierStore) {
+  const states = {
+    pending: 'Waiting for review', approved: `Approved by <@${entry.reviewerId}>`,
+    rejected: `Rejected by <@${entry.reviewerId}>`, removed: `Removed by <@${entry.removedBy}>`,
+    superseded: 'Replaced by a newer build',
+  };
+  const previous = entry.previousId && store.get(entry.previousId);
+  const lines = [`**Tier list ${previous ? 'update' : 'submission'}** from <@${entry.userId}> · ${states[entry.status]}`,
+    `${escapeMarkdown(entry.name ?? 'Unnamed')} · ${classes[entry.classId]?.name ?? entry.classId} · \`${entry.id}\``];
+  if (previous && entry.status === 'pending') {
+    try {
+      lines.push(`Previous rank · ${sheetRank(resultFor(previous), store) ?? 'Unranked'}`, comparison(previous, entry));
+    } catch { lines.push('Previous build unavailable.'); }
+  }
+  const decided = entry.removedAt ?? entry.reviewedAt;
+  if (decided) lines.push(`Reviewed <t:${Math.floor(Date.parse(decided) / 1000)}:R>`);
+  if (entry.reason) lines.push(`Reason · ${escapeMarkdown(entry.reason)}`);
+  if (entry.notes) lines.push(`Reviewer notes · ${escapeMarkdown(entry.notes)}`);
+  const code = `Character code: \`${entry.code}\``;
+  if (lines.join('\n').length + code.length < 2000) lines.push(code);
+  return { content: lines.join('\n'), allowedMentions: noMentions, components: reviewButtons(entry) };
 }
 
-/** What a review button does. Throws a user-facing error for anyone who isn't a reviewer. */
-export function reviewAction(customId: string, userId: string, store = tierStore, reviewerIds = tierConfig.reviewerIds) {
+export async function reviewMessage(entry: TierEntry, store = tierStore) {
+  return { ...reviewedMessage(entry, store),
+    files: [{ attachment: await renderSheet(resultFor(entry)), name: 'character-sheet.png' }] };
+}
+
+export function reviewAction(customId: string, userId: string, store = tierStore, reviewerIds = tierConfig.reviewerIds,
+  notes = '', reason = '') {
   if (!isReviewer(userId, reviewerIds)) throw new Error('Only tier list reviewers can do that.');
   const [, action, id] = customId.split(':');
-  if (action === 'remove') return { entry: store.remove(id), action };
+  if (action === 'remove') return { entry: store.remove(id, userId, reason), action };
   if (action !== 'approve' && action !== 'reject') throw new Error('Unknown button.');
-  return { entry: store.review(id, action === 'approve', userId), action };
+  return { entry: store.review(id, action === 'approve', userId, notes, reason), action };
 }
 
-/** The message sent to the submitter after a review. */
 export function decisionNotice(entry: TierEntry, action: string, store = tierStore) {
-  const result = calculateCharacter(decodeCharacter(entry.code));
-  const what = `Your level ${result.level} ${result.class.name} build${result.name ? ` (${result.name})` : ''}`;
-  if (action === 'approve') return `${what} is verified and on the tier list: ${sheetRank(result, store) ?? 'ranked'}. See \`/tierlist\`.`;
-  if (action === 'remove') return `${what} was taken off the tier list.`;
-  return `${what} wasn't verified for the tier list. Ask a reviewer why, or submit it again after a change.`;
+  const result = resultFor(entry);
+  const what = `Your level ${result.level} ${result.class.name} build${result.name ? ` (${escapeMarkdown(result.name)})` : ''}`;
+  if (action === 'approve') {
+    const ranks = ['overall', 'dps', 'find'].map(list => rankOf(store.entries('approved'), result, list)).filter(Boolean);
+    return `${what} is verified and on the tier list: ${ranks.join('\n')}. See \`/tierlist\`.`;
+  }
+  const decision = action === 'remove' ? 'was taken off the tier list' : 'was rejected';
+  const retained = action === 'reject' && entry.previousId && store.get(entry.previousId)?.status === 'approved';
+  return `${what} ${decision}. Reason · ${escapeMarkdown(entry.reason ?? '')}`
+    + (retained ? '\nYour previous build remains ranked.' : '');
 }

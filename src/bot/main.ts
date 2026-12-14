@@ -1,3 +1,4 @@
+import { handleReview, scheduleReviews } from './reviews.ts';
 import { findItemCard, findPage } from './finditems.ts';
 import { Client, Events, GatewayIntentBits, MessageFlags } from 'discord.js';
 import type { ButtonInteraction, Interaction } from 'discord.js';
@@ -5,7 +6,7 @@ import { discordEnv } from './env.ts';
 import { autocompleteItems, buildItemReply, cardButtonReply, collageReply, helpReply, importModal } from './handlers.ts';
 import { parseLoadout } from '../loadout.ts';
 import { characterFromEdit, codeFromSheet, editModal, editModalId, playerStatsReply, sheetButtonReply, sheetReply } from './playerstats.ts';
-import { browseReply, decisionNotice, reviewAction, reviewedMessage, reviewMessage, tierConfig, tierListReply, tierStore } from './tierlist.ts';
+import { browseReply, tierConfig, tierListReply, tierStore } from './tierlist.ts';
 import { calculateCharacter } from '../character.ts';
 import { decodeCharacter } from '../character-code.ts';
 import { sheetPerks } from '../character.ts';
@@ -80,18 +81,8 @@ async function handle(interaction: Interaction) {
     }
     return;
   }
-  if (interaction.isButton() && interaction.customId.startsWith('tier:')) {
-    let reviewed;
-    try {
-      reviewed = reviewAction(interaction.customId, interaction.user.id);
-    } catch (error) {
-      await interaction.reply({ content: error instanceof Error ? error.message : 'Something went wrong.', flags: MessageFlags.Ephemeral });
-      return;
-    }
-    const { entry, action } = reviewed;
-    await interaction.update(reviewedMessage(entry, action === 'remove' ? interaction.user.id : undefined));
-    // Closed DMs only mean the submitter isn't told; the review still stands.
-    await client.users.send(entry.userId, decisionNotice(entry, action)).catch(() => undefined);
+  if ((interaction.isButton() || interaction.isModalSubmit()) && interaction.customId.startsWith('tier:')) {
+    await handleReview(interaction);
     return;
   }
   if (interaction.isButton() && interaction.customId.startsWith('sheet:')) {
@@ -205,33 +196,25 @@ async function handle(interaction: Interaction) {
  * is set, otherwise to each reviewer by DM.
  */
 async function submitToTierList(interaction: ButtonInteraction) {
-  const { reviewChannelId, reviewerIds } = tierConfig;
-  if (!reviewChannelId && !reviewerIds.length) return { content: "The tier list isn't open yet." };
+  if (!tierConfig.reviewerIds.length) return { content: "The tier list isn't open yet." };
   // Only whoever posted the sheet can submit it, so nobody enters someone else's build.
   const author = interaction.message.interactionMetadata?.user.id;
-  if (author && author !== interaction.user.id) return { content: 'Only the person who posted this sheet can submit it.' };
+  if (author !== interaction.user.id) return { content: 'Only the person who posted this sheet can submit it.' };
   const result = calculateCharacter(decodeCharacter(codeFromSheet(interaction.message.content)));
   const entry = tierStore.submit(result, interaction.user.id, interaction.guildId ?? undefined);
-  const message = await reviewMessage(entry);
-  const sends = reviewChannelId
-    ? [client.channels.fetch(reviewChannelId).then(async channel => {
-      if (!channel?.isSendable()) throw new Error(`Review channel ${reviewChannelId} can't be posted to.`);
-      await channel.send(message);
-    })]
-    : reviewerIds.map(id => client.users.send(id, message));
-  const sent = await Promise.allSettled(sends);
-  for (const failed of sent.filter(outcome => outcome.status === 'rejected')) console.error('Tier list review failed to send:', failed.reason);
-  // Kept only if at least one reviewer can see it.
-  if (!sent.some(outcome => outcome.status === 'fulfilled')) {
-    tierStore.remove(entry.id);
-    throw new Error("The tier list can't take submissions right now. Try again later.");
-  }
-  return { content: 'Submitted. Your build is pending verification: a reviewer checks it before it shows on `/tierlist`. '
-    + "You'll get a DM with the result if your DMs are open." };
+  scheduleReviews(client);
+  const status = entry.previousId
+    ? 'Update pending. Your current ranking stays active until the update is approved.'
+    : 'Submission pending. A reviewer will check your build before it appears on /tierlist.';
+  return { content: status + ' You’ll get a DM with the decision if your DMs are open.' };
 }
 
 client.on(Events.InteractionCreate, interaction => {
   handle(interaction).catch(error => console.error('Interaction failed:', error));
 });
-client.once(Events.ClientReady, ready => console.log(`Logged in as ${ready.user.tag}`));
+client.once(Events.ClientReady, ready => {
+  console.log(`Logged in as ${ready.user.tag}`);
+  scheduleReviews(ready);
+  setInterval(() => scheduleReviews(ready), 5 * 60_000).unref();
+});
 await client.login(token);

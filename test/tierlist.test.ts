@@ -1,3 +1,4 @@
+import { decisionModal, syncReviews } from '../src/bot/reviews.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync } from 'node:fs';
@@ -29,7 +30,7 @@ test('a submitted build waits for review and is ranked once approved', async () 
   const tiers = store(file);
   const strong = tiers.submit(archer('Balls', 252), '10');
   assert.equal(strong.status, 'pending');
-  assert.throws(() => tiers.submit(archer('Balls', 252), '10'), /already on the tier list or waiting/);
+  assert.throws(() => tiers.submit(archer('Balls', 252), '10'), /already waiting/);
   assert.throws(() => tiers.submit(calculateCharacter({ classId: 'ninja', level: 70 }), '10'), /Reach level 75[\s\S]*Fill every gear slot/);
   // Pending builds aren't ranked.
   assert.deepEqual(rankClass(tiers.entries(), 'ninja', 'overall'), []);
@@ -69,9 +70,9 @@ test('a submitted build waits for review and is ranked once approved', async () 
   const better = tiers.submit(archer('Balls', 200), '10');
   reviewAction(`tier:approve:${better.id}`, '1', tiers, reviewers);
   assert.deepEqual(tiers.entries('approved').filter(entry => entry.userId === '10').map(entry => entry.name), ['Daniel', 'Balls']);
-  const { entry } = reviewAction(`tier:remove:${weak.id}`, '1', tiers, reviewers);
-  assert.deepEqual(reviewedMessage(entry, '1').components, []);
-  assert.match(reviewedMessage(entry, '1').content, /Removed by <@1>/);
+  const { entry } = reviewAction(`tier:remove:${weak.id}`, '1', tiers, reviewers, '', 'Retired');
+  assert.deepEqual(reviewedMessage(entry, tiers).components, []);
+  assert.match(reviewedMessage(entry, tiers).content, /Removed by <@1>/);
   assert.deepEqual(store(file).entries(), JSON.parse(JSON.stringify(tiers.entries())));
   assert.ok(JSON.parse(readFileSync(file, 'utf8')).entries.length);
 });
@@ -79,7 +80,7 @@ test('a submitted build waits for review and is ranked once approved', async () 
 test('a rejected build stays off the list and can be submitted again', () => {
   const tiers = store();
   const entry = tiers.submit(archer('Balls', 252), '10');
-  reviewAction(`tier:reject:${entry.id}`, '1', tiers, reviewers);
+  reviewAction(`tier:reject:${entry.id}`, '1', tiers, reviewers, '', 'Check gear');
   assert.deepEqual(rankClass(tiers.entries(), 'ninja', 'overall'), []);
   assert.equal(tiers.submit(archer('Balls', 252), '10').status, 'pending');
 });
@@ -109,12 +110,12 @@ test('item search follows current approvals and preserves matching cards across 
   const upgrade = { item: 'bow', upgrade: 7 };
   const pending = tiers.submit(updated, '10');
   assert.equal(findItems(tiers, upgrade).size, 0);
-  tiers.review(pending.id, false, '1');
+  tiers.review(pending.id, false, '1', '', 'Check gear');
   assert.equal(findItems(tiers, upgrade).size, 0);
   tiers.review(tiers.submit(updated, '10').id, true, '1');
   assert.equal(findItems(tiers, upgrade).size, 1);
   assert.equal(findItems(tiers, {}).size, 10);
-  tiers.remove(other.id);
+  tiers.remove(other.id, '1', 'Retired');
   await assert.rejects(findItemCard(tiers, key), /no longer/);
   assert.equal(findItems(tiers, {}).size, 9);
 });
@@ -129,7 +130,7 @@ test('private item pages retain filters and refresh when entries are removed', (
   assert.match(all.content, /Page 1\/2/);
   assert.doesNotMatch(all.content, /123456789|First/);
   assert.match(findPage(tiers, 'all', 1).content, /Page 2\/2/);
-  tiers.remove(entry.id);
+  tiers.remove(entry.id, '1', 'Retired');
   assert.deepEqual(findPage(tiers, 'all', 0).components, []);
 });
 
@@ -167,6 +168,72 @@ test('tier list pages reach every rank and inspection follows the approved entry
   assert.match((await browseReply(menu.custom_id!, update.id, tiers)).content, /Refresh/);
   tiers.review(update.id, true, '1');
   assert.match((await browseReply(sheet.custom_id!, undefined, tiers)).content, /Refresh/);
-  tiers.remove(entries[0].id);
+  tiers.remove(entries[0].id, '1', 'Retired');
   assert.match((await browseReply(menu.custom_id!, entries[0].id, tiers)).content, /Refresh/);
+});
+
+test('names are required only on submission and an update cannot displace a ranking before approval', () => {
+  const file = tempFile();
+  const tiers = store(file);
+  const unnamed = archer('  ', 210);
+  assert.equal(unnamed.name, undefined);
+  assert.throws(() => tiers.submit(unnamed, '10'), /character name/);
+  const original = tiers.submit(archer('Nova', 210), '10');
+  tiers.review(original.id, true, '1', 'Checked in game');
+  assert.throws(() => tiers.submit(archer('NOVA', 210), '10'), /already approved/);
+  const old = tiers.submit(archer('nova', 220), '10');
+  const current = tiers.submit(archer('Nova', 230), '10');
+  assert.throws(() => tiers.review(old.id, true, '1'), /superseded/);
+  assert.equal(current.previousId, original.id);
+  assert.match(reviewedMessage(current, tiers).content, /Previous rank[\s\S]*Gear score[\s\S]*DPS/);
+  assert.throws(() => tiers.review(current.id, false, '1'), /reason/);
+  tiers.review(current.id, false, '1', 'private evidence', 'Please check the bow');
+  const notice = decisionNotice(current, 'reject', tiers);
+  assert.match(notice, /check the bow[\s\S]*remains ranked/);
+  assert.doesNotMatch(notice, /private evidence/);
+  assert.equal(store(file).get(current.id)?.notes, 'private evidence');
+  assert.equal(tiers.entries('approved')[0].id, original.id);
+  const accepted = tiers.submit(archer('nova', 230), '10');
+  tiers.review(accepted.id, true, '2');
+  assert.deepEqual(tiers.entries('approved').map(entry => entry.id), [accepted.id]);
+  assert.throws(() => tiers.remove(accepted.id, '1', ' '), /reason/);
+  tiers.remove(accepted.id, '1', 'Withdrawn');
+  assert.equal(store(file).get(accepted.id)?.removedBy, '1');
+  assert.match(decisionNotice(accepted, 'remove', tiers), /Withdrawn/);
+  assert.equal(decisionModal('remove', accepted.id).components.length, 1);
+});
+
+test('review delivery retries missing copies after restart and synchronizes the first decision', async t => {
+  t.mock.method(console, 'error', () => {});
+  const file = tempFile();
+  const tiers = store(file);
+  const entry = tiers.submit(archer('Nova', 210), '10');
+  const destinations = ['dm:1', 'dm:2'];
+  const calls: string[] = [];
+  let offline = true;
+  const delivery: Parameters<typeof syncReviews>[2] = {
+    async send(dest) {
+      calls.push(dest);
+      if (offline && dest === 'dm:2') throw new Error('Closed DMs');
+      return 'message-' + dest;
+    },
+    async edit(dest, message, snapshot) {
+      calls.push(message + '-' + snapshot.status);
+      if (offline && dest === 'dm:1') throw new Error('Edit unavailable');
+    },
+  };
+  await syncReviews(tiers, destinations, delivery);
+  const restarted = store(file);
+  assert.equal(restarted.entries('pending').length, 1);
+  offline = false;
+  await syncReviews(restarted, destinations, delivery);
+  assert.deepEqual(calls, ['dm:1', 'dm:2', 'dm:2']);
+  restarted.review(entry.id, true, '2');
+  assert.throws(() => restarted.review(entry.id, false, '1', '', 'Late'), /already approved/);
+  offline = true;
+  await syncReviews(restarted, destinations, delivery);
+  offline = false;
+  await syncReviews(store(file), destinations, delivery);
+  assert.deepEqual(calls.slice(3), ['message-dm:1-approved', 'message-dm:2-approved', 'message-dm:1-approved']);
+  assert.equal(store(file).get(entry.id)?.reviewerId, '2');
 });
