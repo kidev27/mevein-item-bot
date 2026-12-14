@@ -2,6 +2,7 @@ import { createCanvas, loadImage } from '@napi-rs/canvas';
 import type { SKRSContext2D } from '@napi-rs/canvas';
 import { iconPath } from './card.ts';
 import type { CharacterResult } from './character.ts';
+import type { SheetInput } from './character-present.ts';
 import { attributeRows, buffsText, profileRows, sheetNote, statColumns } from './character-present.ts';
 import type { SheetRow } from './character-present.ts';
 import { loadoutSlots } from './loadout.ts';
@@ -80,7 +81,7 @@ function drawRows(ctx: SKRSContext2D, rows: SheetRow[], x: number, top: number, 
 }
 
 /** Renders a character sheet: profile and attributes, the worn gear, combat stats and buffs, as a PNG buffer. */
-export async function renderSheet(result: CharacterResult) {
+export async function renderSheet(result: SheetInput) {
   const top = [profileRows(result), attributeRows(result)];
   const columns = statColumns(result);
   const topHeight = panelHeight(Math.max(...top.map(rows => rows.length)));

@@ -5,3 +5,5 @@ node_modules
 output
 assets/items/*.png
 assets/items/manifest.json
+# Tier list entries the bot writes.
+storage/

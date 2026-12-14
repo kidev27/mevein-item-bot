@@ -10,8 +10,10 @@ const { character, rules } = catalog;
 export interface SheetRow { label: string; value: string; gear?: number; highlight?: boolean; accent?: boolean }
 export interface SheetSection { title: string; rows: SheetRow[] }
 
-/** Shown for Rank until the tier list ranks characters. */
+/** Shown for Rank when the build isn't on the tier list. */
 export const rankPlaceholder = '–';
+/** A calculated character, with its tier list rank when it has one. */
+export type SheetInput = CharacterResult & { rank?: string };
 
 const label = (stat: string) => rules.statLabels[stat] ?? stat.toUpperCase();
 const whole = (value: number) => Math.round(value).toLocaleString('en-US');
@@ -30,17 +32,17 @@ export function sheetSubtitle(result: CharacterResult) {
 
 const pointsRow = (result: CharacterResult): SheetRow =>
   ({ label: 'Points spent', value: `${whole(result.pointsUsed)} / ${whole(result.pointsAvailable)}` });
-const rankRow: SheetRow = { label: 'Rank', value: rankPlaceholder };
+const rankRow = (result: SheetInput): SheetRow => ({ label: 'Rank', value: result.rank ?? rankPlaceholder, accent: !!result.rank });
 
 /** Who the character is: the image's first panel. */
-export function profileRows(result: CharacterResult): SheetRow[] {
+export function profileRows(result: SheetInput): SheetRow[] {
   return [
     { label: 'Name', value: result.name ?? '–' },
     { label: 'Level', value: String(result.level) },
     { label: 'Class', value: result.class.name, accent: true },
     { label: 'Gear Score', value: whole(result.gearScore) },
     pointsRow(result),
-    rankRow,
+    rankRow(result),
   ];
 }
 
@@ -88,8 +90,8 @@ export function statColumns(result: CharacterResult): SheetSection[] {
 }
 
 /** Every sheet section, for the text format. */
-export function sheetSections(result: CharacterResult): SheetSection[] {
-  return [{ title: 'Attributes', rows: [...attributeRows(result), pointsRow(result), rankRow] }, ...statColumns(result)];
+export function sheetSections(result: SheetInput): SheetSection[] {
+  return [{ title: 'Attributes', rows: [...attributeRows(result), pointsRow(result), rankRow(result)] }, ...statColumns(result)];
 }
 
 /** The buffs line: glory headgear and guild perk ranks, or that there are none. */
@@ -106,7 +108,7 @@ export const gearLines = (result: CharacterResult) =>
 export const sheetNote = "Estimated with the game client's formula. Skills, potions, blessings and other timed boosts aren't included.";
 
 /** The character sheet as text, for format:Text and the Stats as text button. */
-export function sheetText(result: CharacterResult) {
+export function sheetText(result: SheetInput) {
   return [
     `**${sheetTitle(result)}** · ${sheetSubtitle(result)}`,
     ...sheetSections(result).flatMap(section => [`__${section.title}__`,

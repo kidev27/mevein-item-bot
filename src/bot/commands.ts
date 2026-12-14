@@ -1,6 +1,7 @@
 import { ApplicationIntegrationType, InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import { catalog } from '../catalog.ts';
 import { maxNameLength, pointsAt, sheetPerks } from '../character.ts';
+import { listName, tierLists } from '../tierlist.ts';
 
 const { maxQuality, maxUpgrade } = catalog.rules;
 
@@ -76,4 +77,14 @@ playerStatsCommand
     .setName('format').setDescription('Post an image sheet (default) or the stats as text')
     .addChoices({ name: 'Image sheet', value: 'card' }, { name: 'Text', value: 'text' }));
 
-export const commands = [buildItemCommand, playerStatsCommand, viewGearCommand, helpCommand].map(command => command.toJSON());
+export const tierListCommand = serverCommand()
+  .setName('tierlist')
+  .setDescription('Show the verified builds of each class, ranked F to SSS')
+  .addStringOption(option => option
+    .setName('class').setDescription('Show one class in full (default: the top builds of every class)')
+    .addChoices(...Object.entries(character.classes).map(([id, cls]) => ({ name: cls.name, value: id }))))
+  .addStringOption(option => option
+    .setName('list').setDescription('Rank by Overall (default), DPS or Item Find')
+    .addChoices(...tierLists().map(list => ({ name: listName(list), value: list }))));
+
+export const commands = [buildItemCommand, playerStatsCommand, tierListCommand, viewGearCommand, helpCommand].map(command => command.toJSON());

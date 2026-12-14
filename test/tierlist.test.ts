@@ -1,0 +1,75 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { calculateCharacter } from '../src/character.ts';
+import { parseGear } from '../src/character-code.ts';
+import { sheetText } from '../src/character-present.ts';
+import { rankClass, rankOf, TierStore } from '../src/tierlist.ts';
+import { decisionNotice, reviewAction, reviewedMessage, reviewMessage, tierListReply } from '../src/bot/tierlist.ts';
+
+const archerGear = 'mv1:bow_17:q100:u6:bdefense@95=128:bfind@56=0.414:bdex@93=60:bcrit@95=0.071:jtopaz+4=27:jtopaz+4=27 '
+  + 'mv1:helmet_15:q99:u6:bstr@86=19:bdex@77=18:bsta@87=20:bmaxdmg@55=9:jtopaz+4=27:jonyx+3=12.5 '
+  + 'mv1:armor_15:q99:u5:c3:bdex@91=36:bsta@95=37:bcrit@87=0.039:bmindmg@69=11 '
+  + 'mv1:boots_15:q99:u4:c3:bsta@55=13:bmaxdmg@76=9:bdex@67=15:bcrit@78=0.019:jtopaz+3=22.5:jonyx+4=15 '
+  + 'mv1:ring_15:q99:u8:bmaxdmg@66=10:bcrit@68=0.024:bdex@76=20:bdefense@65=46:jonyx+3=12.5:jtopaz+4=27 '
+  + 'mv1:necklace_15:q100:u7:bdefense@98=51:bdex@93=22:bsta@93=22:bluck@81=21:jonyx+3=12.5:jtopaz+4=27 '
+  + 'mv1:cape_15:q99:u5:c3:bdex@57=16:bmaxdmg@80=10:bsta@81=19:bfind@74=0.15:jtopaz+3=22.5 '
+  + 'mv1:mount_clam:u6:bcrit@50=0.02:bhpreg@69=3.22:bfind@73=0.175:bwis@53=17 mv1:pet_cat:bmaxdmg@44=1:bluck@41=2:bmindmg@62=1:bwis@73=2';
+const archer = (name: string, dex: number) =>
+  calculateCharacter({ classId: 'ninja', level: 85, name, gear: parseGear(archerGear), points: { dex } });
+const tempFile = () => join(mkdtempSync(join(tmpdir(), 'tierlist-')), 'tierlist.json');
+const store = (file = tempFile()) => new TierStore(file);
+const reviewers = ['1'];
+
+test('a submitted build waits for review and is ranked once approved', async () => {
+  const file = tempFile();
+  const tiers = store(file);
+  const strong = tiers.submit(archer('Balls', 252), '10');
+  assert.equal(strong.status, 'pending');
+  assert.throws(() => tiers.submit(archer('Balls', 252), '10'), /already on the tier list or waiting/);
+  assert.throws(() => tiers.submit(calculateCharacter({ classId: 'ninja', level: 70 }), '10'), /Reach level 75[\s\S]*Fill every gear slot/);
+  // Pending builds aren't ranked.
+  assert.deepEqual(rankClass(tiers.entries(), 'ninja', 'overall'), []);
+  assert.match((await reviewMessage(strong)).content, /Waiting for review/);
+
+  assert.throws(() => reviewAction(`tier:approve:${strong.id}`, '99', tiers, reviewers), /Only tier list reviewers/);
+  reviewAction(`tier:approve:${strong.id}`, '1', tiers, reviewers);
+  assert.throws(() => reviewAction(`tier:approve:${strong.id}`, '1', tiers, reviewers), /already approved/);
+  const weak = tiers.submit(archer('Weak', 0), '20');
+  reviewAction(`tier:approve:${weak.id}`, '1', tiers, reviewers);
+
+  const ranked = rankClass(tiers.entries(), 'ninja', 'overall');
+  assert.deepEqual(ranked.map(item => [item.entry.name, item.place, item.tier]), [['Balls', 1, 'SSS'], ['Weak', 2, undefined]]);
+  assert.equal(rankOf(tiers.entries(), archer('Balls', 252)), 'SSS · #1 Overall');
+  // The weak build is far below the best: it keeps its place but gets no tier.
+  assert.equal(rankOf(tiers.entries(), archer('Weak', 0)), '#2 Overall');
+  assert.equal(rankOf(tiers.entries(), archer('Other', 100)), undefined);
+  assert.match(sheetText({ ...archer('Balls', 252), rank: 'SSS · #1 Overall' }), /Rank: SSS · #1 Overall/);
+  assert.match(decisionNotice(strong, 'approve', tiers), /level 85 Archer build \(Balls\) is verified and on the tier list: SSS · #1 Overall/);
+
+  const reply = tierListReply({ class: 'ninja', list: 'dps' }, tiers);
+  assert.match(reply.content, /Tier list · DPS[\s\S]*\*\*SSS\*\* #1 Balls · Lv 85 · [\d,]+ DPS · <@10>/);
+  assert.deepEqual(reply.allowedMentions, { parse: [] });
+  assert.match(tierListReply({ list: 'find' }, tiers).content, /__Archer__\n\*\*\w+\*\* #1 \w+ · Lv 85 · \+[\d.]+% Item Find/);
+  assert.match(tierListReply({ class: 'sigil' }, store()).content, /No verified builds yet/);
+
+  // A new approved build replaces the submitter's earlier one in that class; entries survive a restart.
+  const better = tiers.submit(archer('Balls', 200), '10');
+  reviewAction(`tier:approve:${better.id}`, '1', tiers, reviewers);
+  assert.equal(tiers.entries('approved').filter(entry => entry.userId === '10').length, 1);
+  const { entry } = reviewAction(`tier:remove:${weak.id}`, '1', tiers, reviewers);
+  assert.deepEqual(reviewedMessage(entry, '1').components, []);
+  assert.match(reviewedMessage(entry, '1').content, /Removed by <@1>/);
+  assert.deepEqual(store(file).entries(), JSON.parse(JSON.stringify(tiers.entries())));
+  assert.ok(JSON.parse(readFileSync(file, 'utf8')).entries.length);
+});
+
+test('a rejected build stays off the list and can be submitted again', () => {
+  const tiers = store();
+  const entry = tiers.submit(archer('Balls', 252), '10');
+  reviewAction(`tier:reject:${entry.id}`, '1', tiers, reviewers);
+  assert.deepEqual(rankClass(tiers.entries(), 'ninja', 'overall'), []);
+  assert.equal(tiers.submit(archer('Balls', 252), '10').status, 'pending');
+});

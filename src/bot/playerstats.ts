@@ -10,6 +10,7 @@ import type { LoadoutPiece, LoadoutSlot } from '../loadout.ts';
 import { encodeBuild } from '../share-code.ts';
 import { renderSheet } from '../sheet.ts';
 import { collageReply } from './handlers.ts';
+import { sheetRank } from './tierlist.ts';
 
 const { character } = catalog;
 
@@ -49,13 +50,14 @@ const sheetButtons = {
   type: ComponentType.ActionRow,
   components: [
     button('sheet:code', 'Share code'), button('sheet:gear', 'View gear'), button('sheet:edit', 'Edit build'),
-    button('sheet:text', 'Stats as text'), button('sheet:tierlist', 'Submit to tier list (soon)', true),
+    button('sheet:text', 'Stats as text'), button('sheet:tierlist', 'Submit to tier list'),
   ],
 };
 
 /** The public sheet: a PNG character sheet, its character code, and the buttons. */
 export async function sheetReply(input: CharacterInput) {
-  const result = calculateCharacter(input);
+  const calculated = calculateCharacter(input);
+  const result = { ...calculated, rank: sheetRank(calculated) };
   return {
     content: `Character code: \`${characterCodeFor(result)}\``,
     files: [{ attachment: await renderSheet(result), name: 'character-sheet.png', description: sheetText(result).replace(/[*_]/g, '').slice(0, 1024) }],
@@ -67,7 +69,8 @@ export async function sheetReply(input: CharacterInput) {
 export async function playerStatsReply(input: PlayerStatsInput & { format?: string | null }) {
   const character = toCharacter(input);
   if (input.format !== 'text') return sheetReply(character);
-  const result = calculateCharacter(character);
+  const calculated = calculateCharacter(character);
+  const result = { ...calculated, rank: sheetRank(calculated) };
   return { content: `${sheetText(result)}\nCharacter code: \`${characterCodeFor(result)}\`` };
 }
 
@@ -84,7 +87,10 @@ export async function sheetButtonReply(customId: string, messageContent: string)
   // The code alone, without formatting, so long-press → Copy Text copies exactly the code.
   if (customId === 'sheet:code') return { content: code };
   const input = decodeCharacter(code);
-  if (customId === 'sheet:text') return { content: sheetText(calculateCharacter(input)) };
+  if (customId === 'sheet:text') {
+    const result = calculateCharacter(input);
+    return { content: sheetText({ ...result, rank: sheetRank(result) }) };
+  }
   if (customId === 'sheet:gear') {
     const pieces: LoadoutPiece[] = (input.gear ?? []).flatMap(build => {
       const slot = getItem(build.id).slot as LoadoutSlot;

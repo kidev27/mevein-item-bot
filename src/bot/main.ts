@@ -1,9 +1,12 @@
 import { Client, Events, GatewayIntentBits, MessageFlags } from 'discord.js';
-import type { Interaction } from 'discord.js';
+import type { ButtonInteraction, Interaction } from 'discord.js';
 import { discordEnv } from './env.ts';
 import { autocompleteItems, buildItemReply, cardButtonReply, collageReply, helpReply, importModal } from './handlers.ts';
 import { parseLoadout } from '../loadout.ts';
-import { characterFromEdit, editModal, editModalId, playerStatsReply, sheetButtonReply, sheetReply } from './playerstats.ts';
+import { characterFromEdit, codeFromSheet, editModal, editModalId, playerStatsReply, sheetButtonReply, sheetReply } from './playerstats.ts';
+import { decisionNotice, reviewAction, reviewedMessage, reviewMessage, tierConfig, tierListReply, tierStore } from './tierlist.ts';
+import { calculateCharacter } from '../character.ts';
+import { decodeCharacter } from '../character-code.ts';
 import { sheetPerks } from '../character.ts';
 import { catalog } from '../catalog.ts';
 
@@ -32,6 +35,29 @@ async function handle(interaction: Interaction) {
     } catch (error) {
       await interaction.reply({ content: error instanceof Error ? error.message : 'Something went wrong.', flags: MessageFlags.Ephemeral });
     }
+    return;
+  }
+  if (interaction.isButton() && interaction.customId === 'sheet:tierlist') {
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    try {
+      await interaction.editReply(await submitToTierList(interaction));
+    } catch (error) {
+      await interaction.editReply({ content: error instanceof Error ? error.message : 'Something went wrong.' });
+    }
+    return;
+  }
+  if (interaction.isButton() && interaction.customId.startsWith('tier:')) {
+    let reviewed;
+    try {
+      reviewed = reviewAction(interaction.customId, interaction.user.id);
+    } catch (error) {
+      await interaction.reply({ content: error instanceof Error ? error.message : 'Something went wrong.', flags: MessageFlags.Ephemeral });
+      return;
+    }
+    const { entry, action } = reviewed;
+    await interaction.update(reviewedMessage(entry, action === 'remove' ? interaction.user.id : undefined));
+    // Closed DMs only mean the submitter isn't told; the review still stands.
+    await client.users.send(entry.userId, decisionNotice(entry, action)).catch(() => undefined);
     return;
   }
   if (interaction.isButton() && interaction.customId.startsWith('sheet:')) {
@@ -90,6 +116,10 @@ async function handle(interaction: Interaction) {
       await interaction.showModal(importModal);
       return;
     }
+    if (interaction.commandName === 'tierlist') {
+      await interaction.reply(tierListReply({ class: interaction.options.getString('class'), list: interaction.options.getString('list') }));
+      return;
+    }
     if (interaction.commandName === 'help') {
       await interaction.reply({ ...helpReply(), flags: MessageFlags.Ephemeral });
       return;
@@ -124,6 +154,27 @@ async function handle(interaction: Interaction) {
     if (interaction.replied || interaction.deferred) await interaction.followUp(response);
     else await interaction.reply(response);
   }
+}
+
+/** Submit to tier list: checks the build, keeps it as pending and posts it to the review channel. */
+async function submitToTierList(interaction: ButtonInteraction) {
+  if (!tierConfig.reviewChannelId) return { content: "The tier list isn't open yet." };
+  // Only whoever posted the sheet can submit it, so nobody enters someone else's build.
+  const author = interaction.message.interactionMetadata?.user.id;
+  if (author && author !== interaction.user.id) return { content: 'Only the person who posted this sheet can submit it.' };
+  const result = calculateCharacter(decodeCharacter(codeFromSheet(interaction.message.content)));
+  const entry = tierStore.submit(result, interaction.user.id, interaction.guildId ?? undefined);
+  try {
+    const channel = await client.channels.fetch(tierConfig.reviewChannelId);
+    if (!channel?.isSendable()) throw new Error('not sendable');
+    await channel.send(await reviewMessage(entry));
+  } catch (error) {
+    tierStore.remove(entry.id);
+    console.error('Tier list review channel failed:', error);
+    throw new Error("The tier list can't take submissions right now. Try again later.");
+  }
+  return { content: 'Submitted. Your build is pending verification: a reviewer checks it before it shows on `/tierlist`. '
+    + "You'll get a DM with the result if your DMs are open." };
 }
 
 client.on(Events.InteractionCreate, interaction => {

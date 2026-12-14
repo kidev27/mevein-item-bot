@@ -18,6 +18,9 @@ COPY assets assets
 COPY data data
 COPY src src
 COPY --from=icons /app/assets/items assets/items
+# Tier list entries are kept here; mount a volume on it so they survive a rebuild.
+RUN mkdir storage && chown node:node storage
+VOLUME /app/storage
 USER node
 # Pass DISCORD_TOKEN and DISCORD_APPLICATION_ID as environment variables at run time.
 CMD ["node", "src/bot/main.ts"]

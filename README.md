@@ -68,12 +68,15 @@ Commands registered to a test server appear immediately. If you leave `DISCORD_G
 | --- | --- |
 | `/builditem` | Posts an item card and its share code. Give `item` (autocompletes) to start from scratch, or `code` to load a share code; the other options change it: `quality` (default 100), `upgrade` (default +0), `corruption` (default 0), `bonuses` (e.g. `STA +19 73%, WIS 55%`) and `jewels` (e.g. `Topaz +4 (+27 DEX), Ruby +2`). With `format:Text` it posts the stats as text instead of an image. |
 | `/playerstats` | Posts a character sheet and its character code. Paste what [Mevein Toolkit](https://github.com/kidev27/mevein-toolkit) **Copy** gives in `code`: with the Character window opened first, it holds the class, level, attribute points, glory, guild Lucky rank, name and gear. Or give `class` and `level`, then any of: attribute points (`str`, `sta`, `dex`, `int`, `wis`, `luck`), `glory` headgear, guild perk ranks (`vitality`, `fury`, `bulwark`, `lucky`), `gear` (a Toolkit copy or item share codes separated by spaces) and `name`. A sheet's **Share code** also loads in `code`. The other options change what `code` gives. With `format:Text` it posts the stats as text. |
+| `/tierlist` | Shows the verified builds of each class, ranked F to SSS, by `list`: Overall (default; damage and survival), DPS or Item Find. Give a `class` to see all of it. |
 | `/viewgear` | Opens a box to paste gear copied with the **Copy** button of [Mevein Toolkit](https://github.com/kidev27/mevein-toolkit), then posts a collage of the equipped gear with each item's share code. See the [loadout format](docs/loadout-format.md). |
 | `/help` | Lists the commands, with a menu that shows each one's options. Only you see it. It is built from the command definitions, so it stays current. |
 
 Every card has three buttons: **Share code**, **Command** (a `/builditem` command that posts the same card) and **Stats as text**. Each replies only to the person who clicks it, as plain text they can copy. To post the stats as text for everyone, use `/builditem format:Text`.
 
-Every character sheet has **Share code**, **View gear** (the collage of its gear), **Edit build** and **Stats as text** buttons, each answering only the person who clicks it. **Edit build** opens a box filled in with the sheet's class, level, name, points, buffs and gear, and posts a new sheet. **Submit to tier list** is shown but not available yet.
+Every character sheet has **Share code**, **View gear** (the collage of its gear), **Edit build** and **Stats as text** buttons, each answering only the person who clicks it. **Edit build** opens a box filled in with the sheet's class, level, name, points, buffs and gear, and posts a new sheet. **Submit to tier list** sends the build to the review channel; only the person who posted the sheet can submit it. A build enters at level 75 or higher with all nine gear slots filled. Once a reviewer approves it, it shows on `/tierlist`, and new sheets of that exact build show its tier and place as Rank.
+
+Builds are scored from three numbers. Burst is the average hit with crits counted in, DPS is burst over the time between attacks, and effective HP is Max HP with the game's Defense formula (a hit is cut to 60 / (60 + Defense)). Overall counts DPS 30%, burst 20% and effective HP 50%; DPS counts DPS and burst equally; Item Find ranks by Item Find. Each score uses logarithms, so doubling a stat adds the same amount at any level. Tiers are per class: one step is the class's score range divided by 48, SSS holds the best build, each tier below is one step lower, and builds more than 17 steps below the best keep their place without a tier. Weights, entry rules and tiers are in [data/build-score.json](data/build-score.json).
 
 Errors, such as an unknown item or an out-of-range upgrade, are only shown to the person who ran the command.
 
@@ -95,8 +98,10 @@ npm run register
 
 ```sh
 docker build -t mevein-item-bot .
-docker run -d --name mevein-item-bot --restart unless-stopped --env-file .env mevein-item-bot
+docker run -d --name mevein-item-bot --restart unless-stopped --env-file .env -v mevein-item-bot-data:/app/storage mevein-item-bot
 ```
+
+The `mevein-item-bot-data` volume keeps the tier list when the container is replaced. To take tier list submissions, set `TIERLIST_REVIEW_CHANNEL_ID` and `TIERLIST_REVIEWER_IDS` in `.env` (see `.env.example`). The bot needs **Send Messages** and **Attach Files** in the review channel.
 
 To update, pull the latest code, rebuild, then run `docker rm -f mevein-item-bot` and the `docker run` command again. To change the logo, edit `scripts/make-logo.mjs` and run `node scripts/make-logo.mjs`.
 

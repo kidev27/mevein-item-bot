@@ -9,3 +9,5 @@ output/
 # Official item icons are exported locally with `npm run icons`, not committed.
 assets/items/*.png
 assets/items/manifest.json
+# Tier list entries the bot writes.
+storage/

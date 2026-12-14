@@ -104,13 +104,13 @@ test('format:Text posts the stats as public text instead of a card', async () =>
   assert.ok('files' in await buildItemReply({ item: 'bow_17', upgrade: 4 }));
 });
 
-test('the commands are /builditem, /playerstats, /viewgear and /help, and help is built from them', () => {
-  assert.deepEqual(commands.map(command => command.name), ['builditem', 'playerstats', 'viewgear', 'help']);
+test('the commands are /builditem, /playerstats, /tierlist, /viewgear and /help, and help is built from them', () => {
+  assert.deepEqual(commands.map(command => command.name), ['builditem', 'playerstats', 'tierlist', 'viewgear', 'help']);
   const overview = helpReply();
   assert.match(overview.content, /\*\*\/builditem\*\* · Post an item card/);
   const menu = overview.components[0].components[0];
   assert.equal(menu.custom_id, 'help:topic');
-  assert.deepEqual(menu.options.map(option => option.value), ['builditem', 'playerstats', 'viewgear', 'help']);
+  assert.deepEqual(menu.options.map(option => option.value), ['builditem', 'playerstats', 'tierlist', 'viewgear', 'help']);
   assert.match(helpReply('playerstats').content, /`vitality` \(optional\): Guild Vitality perk rank \(\+2% Max HP a rank\)/);
   const builditem = helpReply('builditem');
   assert.match(builditem.content, /`code` \(optional\): Share code to load/);
@@ -134,7 +134,7 @@ test('/playerstats posts a sheet with a character code that loads and changes', 
   const code = sheet.content.match(/`(mvc1:[^`]+)`/)![1];
   assert.match(code, /^mvc1:sigil:l99:int100:perk-hp5 mv1:sword_15:/);
   assert.deepEqual(sheet.components[0].components.map(button => [button.custom_id, button.disabled]),
-    [['sheet:code', false], ['sheet:gear', false], ['sheet:edit', false], ['sheet:text', false], ['sheet:tierlist', true]]);
+    [['sheet:code', false], ['sheet:gear', false], ['sheet:edit', false], ['sheet:text', false], ['sheet:tierlist', false]]);
   // A code keeps everything; options given on top change only what they name.
   const changed = toCharacter({ code, level: 90, points: { sta: 10 }, perks: { hp: 0 } });
   assert.deepEqual([changed.classId, changed.level, changed.points, changed.buffs?.perks, changed.gear?.length],
