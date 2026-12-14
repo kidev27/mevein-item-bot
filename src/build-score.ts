@@ -5,7 +5,7 @@ import { loadoutSlots } from './loadout.ts';
 
 // The tier list's rules live in data/build-score.json so weights, entry rules and tiers change without code.
 interface ScoreRules {
-  entry: { minLevel: number; allSlots: boolean; maxItemFind: number };
+  entry: { minLevel: number; allSlots: boolean; maxItemFind?: number };
   scale: number;
   scores: Record<string, Partial<Record<keyof CombatStats, number>>>;
   tiers: string[];
@@ -42,7 +42,8 @@ export function entryProblems(result: CharacterResult, rules = scoreRules) {
     const missing = loadoutSlots.filter(slot => !worn.has(slot));
     if (missing.length) problems.push(`Fill every gear slot (missing: ${missing.join(', ')}).`);
   }
-  if (result.stats.itemFind >= maxItemFind) problems.push(`Item Find must be under ${Math.round(maxItemFind * 100)}%.`);
+  // Optional: no Item Find cap unless the rules file sets one.
+  if (maxItemFind !== undefined && result.stats.itemFind >= maxItemFind) problems.push(`Item Find must be under ${Math.round(maxItemFind * 100)}%.`);
   return problems;
 }
 

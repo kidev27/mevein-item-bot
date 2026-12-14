@@ -30,7 +30,7 @@ test('combat stats count crits, attack speed and Defense', () => {
   assert.equal(buildScores(result, { ...scoreRules, scores: { hp: { ehp: 1 } } }).hp, 100 * Math.log(combat.ehp));
 });
 
-test('only level 75+ characters with every slot filled and under 200% Item Find enter', () => {
+test('only level 75+ characters with every slot filled enter; Item Find has no cap unless the rules set one', () => {
   assert.deepEqual(entryProblems(archer()), []);
   assert.deepEqual(entryProblems(archer(74, [])).slice(0, 1), ['Reach level 75.']);
   const gear = archerGear().filter(build => build.id !== 'pet_cat');

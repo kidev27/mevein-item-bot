@@ -2,8 +2,7 @@
   "_note": "Tier list scoring. Each score is scale * sum(weight * ln(value)). Change weights, entry rules or tiers here; no code change needed.",
   "entry": {
     "minLevel": 75,
-    "allSlots": true,
-    "maxItemFind": 2
+    "allSlots": true
   },
   "scale": 100,
   "scores": {
