@@ -15,6 +15,7 @@ export const rankPlaceholder = '–';
 
 const label = (stat: string) => rules.statLabels[stat] ?? stat.toUpperCase();
 const whole = (value: number) => Math.round(value).toLocaleString('en-US');
+// Rounded as the game's Character window shows each value: attributes rounded down, regeneration to one decimal.
 const decimal = (value: number, digits = 2) => value.toLocaleString('en-US', { maximumFractionDigits: digits });
 const percent = (value: number) => `${(value * 100).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 
@@ -47,7 +48,7 @@ export function attributeRows(result: CharacterResult): SheetRow[] {
   return character.attributes.map(stat => {
     // The class's own attribute also adds damage (its bloodline), so it is marked.
     const bloodline = stat === result.class.mainStat;
-    return { label: bloodline ? `${label(stat)} · Bloodline` : label(stat), value: decimal(result.stats.attributes[stat], 1),
+    return { label: bloodline ? `${label(stat)} · Bloodline` : label(stat), value: whole(Math.floor(result.stats.attributes[stat])),
       gear: Math.round(result.gearTotals[stat]) || undefined, highlight: bloodline };
   });
 }
@@ -60,9 +61,9 @@ export function statColumns(result: CharacterResult): SheetSection[] {
       title: 'Health and defense',
       rows: [
         { label: label('hp'), value: whole(stats.maxHp), highlight: true },
-        { label: label('hpreg'), value: decimal(stats.hpRegen) },
+        { label: label('hpreg'), value: decimal(stats.hpRegen, 1) },
         { label: label('mp'), value: whole(stats.maxMp) },
-        { label: label('mpreg'), value: decimal(stats.mpRegen) },
+        { label: label('mpreg'), value: decimal(stats.mpRegen, 1) },
         { label: label('defense'), value: whole(stats.defense), highlight: true },
       ],
     },

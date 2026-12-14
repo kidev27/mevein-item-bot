@@ -6,6 +6,7 @@ import { calculateItem, formatStat, rarityAt } from '../src/stats.ts';
 import { rarityColors, tooltipText } from '../src/present.ts';
 import { parseBonuses, parseJewels } from '../src/input.ts';
 import type { BonusInput } from '../src/stats.ts';
+import { shareCodeFor } from '../src/share-code.ts';
 
 const slotCounts = {
   weapon: 80, helmet: 15, armor: 17, boots: 9, ring: 12,
@@ -82,6 +83,11 @@ test('bonus lines match in-game rolls, and entered values are kept', () => {
   assert.throws(() => calculateItem('pickaxe', { bonuses: parseBonuses('STA 50%') }), /has no bonus lines/);
   assert.throws(() => calculateItem('mount_pony', { bonuses: parseBonuses('STA 1%, DEX 1%, WIS 1%, INT 1%, LUCK 1%') }), /4 bonus slots/);
   assert.ok(calculateItem('bow_17', { upgrade: 4, bonuses: parseBonuses('STA 100%') }).bonuses[0].value > 0);
+  // An entered value that is the tooltip's rounding of the roll's value gives way to the exact value; its share code keeps it.
+  const crit = calculateItem('mount_clam', { upgrade: 6, bonuses: [{ stat: 'crit', roll: 50, value: 0.02 }] });
+  assert.notEqual(crit.bonuses[0].value, 0.02);
+  assert.equal(formatStat(crit.bonuses[0]), '2%');
+  assert.equal(shareCodeFor(crit), 'mv1:mount_clam:u6:bcrit@50=0.02');
 });
 
 test('jewels and merchant prices match the in-game Wyrmstring and Bloodmoon bows', () => {

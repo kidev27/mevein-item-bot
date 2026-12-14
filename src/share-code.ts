@@ -29,7 +29,7 @@ export function encodeBuild(build: Build) {
 export function shareCodeFor(result: ReturnType<typeof calculateItem>) {
   return encodeBuild({
     id: result.item.id, quality: result.quality, upgrade: result.upgrade, corruption: result.corruption,
-    bonuses: result.bonuses.map(bonus => ({ stat: bonus.id, roll: bonus.roll, value: bonus.entered ? bonus.value : undefined })),
+    bonuses: result.bonuses.map(bonus => ({ stat: bonus.id, roll: bonus.roll, value: bonus.enteredValue })),
     jewels: result.jewels.map(jewel => ({ id: jewel.id, plus: jewel.plus, value: jewel.entered ? jewel.value : undefined })),
   });
 }

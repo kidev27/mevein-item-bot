@@ -96,7 +96,11 @@ function bonusLines(item: Item, bonuses: BonusInput[], baseStats: Stat[], slots:
     seen.add(stat);
     if (!Number.isFinite(roll) || roll < 0 || roll > rules.maxQuality) throw new Error(`Bonus rolls must be from 0 to ${rules.maxQuality}%.`);
     if (value !== undefined && !Number.isFinite(value)) throw new Error(`Bonus value for ${labelOf(stat)} must be a number.`);
-    return { ...line(stat, labelOf(stat), value ?? bonusValue(item, stat, roll, upgrade), unitOf(stat)), roll, entered: value !== undefined };
+    const calculated = line(stat, labelOf(stat), bonusValue(item, stat, roll, upgrade), unitOf(stat));
+    // The game shows a bonus rounded (+1.4%) but adds up the exact value its roll gives. When the entered value is that
+    // rounding, the exact one is used, so totals match the game; any other entered value is kept as is.
+    const exact = value === undefined || formatStat({ ...calculated, value }) === formatStat(calculated);
+    return { ...calculated, value: exact ? calculated.value : value!, roll, entered: value !== undefined, enteredValue: value };
   });
 }
 

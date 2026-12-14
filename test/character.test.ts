@@ -74,9 +74,9 @@ test('an Archer copied with Mevein Toolkit matches the in-game character window'
   assert.equal(stats.mpRegen.toFixed(1), '6.1');
   // The window's 5,196 Max HP includes the guild hall altar's +5%.
   assert.equal(Math.round(stats.maxHp * 1.05), 5196);
-  // The copy keeps bonus values as the tooltips round them (0.1%), so Critical chance and Item Find can be a few tenths off.
-  assert.ok(Math.abs(stats.crit * 100 - 84.8) < 0.3, String(stats.crit));
-  assert.ok(Math.abs(stats.itemFind * 100 - 93.3) < 0.3, String(stats.itemFind));
+  // The copy holds bonus values as the tooltips round them (+2.0%); the exact value from each roll adds up as in game.
+  assert.equal((stats.crit * 100).toFixed(1), '84.8');
+  assert.equal((stats.itemFind * 100).toFixed(1), '93.3');
 });
 
 test('the sheet refuses builds the game would not allow', () => {

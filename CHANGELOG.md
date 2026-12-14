@@ -21,6 +21,8 @@
 - README section on hosting the bot for other servers.
 
 ### Fixed
+- Character sheets now match the in-game Critical chance and Item Find to the decimal. A bonus copied as its tooltip shows it (+2.0%) is counted at the exact value its roll gives (1.95%), as the game counts it. Share codes keep the tooltip's value.
+- Character sheets round attributes down and regeneration to one decimal, as the Character window does.
 - Character sheets left out the MP everyone gets back a second (0.8 at level 1, rising to 5 at level 75), so MP Regen read lower than the in-game Character window.
 - An Archer's character code pasted into Discord failed: Discord turns its `:ninja:` into an emoji. The bot turns it back.
 - The ✦ mark on bonus lines showed as an empty box; it is now drawn as a star.
