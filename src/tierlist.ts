@@ -26,6 +26,13 @@ export interface TierEntry {
 }
 
 /** The tier lists a build is ranked in: the score names in data/build-score.json, such as overall, dps and find. */
+/**
+ * Whether two entries are the same character: same class and name (names are unique in game). One Discord user can
+ * submit several characters, such as alts or a friend's; unnamed builds count as the submitter's one character.
+ */
+const sameCharacter = (a: Pick<TierEntry, 'classId' | 'name' | 'userId'>, b: Pick<TierEntry, 'classId' | 'name' | 'userId'>) =>
+  a.classId === b.classId && (a.name || b.name ? a.name?.toLowerCase() === b.name?.toLowerCase() : a.userId === b.userId);
+
 export const tierLists = () => Object.keys(scoreRules.scores);
 export const listName = (list: string) => ({ overall: 'Overall', dps: 'DPS', find: 'Item Find' })[list] ?? list;
 
@@ -55,12 +62,12 @@ export class TierStore {
     const problems = entryProblems(result);
     if (problems.length) throw new Error(`This build can't enter the tier list yet:\n- ${problems.join('\n- ')}`);
     const code = characterCodeFor(result);
-    const mine = (entry: TierEntry) => entry.userId === userId && entry.classId === result.class.id;
-    if (this.#entries.some(entry => mine(entry) && entry.code === code && entry.status !== 'rejected')) {
+    const character = { classId: result.class.id, name: result.name, userId };
+    if (this.#entries.some(entry => entry.code === code && entry.status !== 'rejected')) {
       throw new Error('This build is already on the tier list or waiting for review.');
     }
-    // A newer submission for the same class replaces one still waiting for review.
-    this.#entries = this.#entries.filter(entry => !(mine(entry) && entry.status === 'pending'));
+    // A newer submission of the same character replaces one still waiting for review.
+    this.#entries = this.#entries.filter(entry => !(sameCharacter(entry, character) && entry.status === 'pending'));
     const entry: TierEntry = {
       id: randomUUID().slice(0, 8), code, classId: result.class.id, name: result.name, userId, guildId,
       status: 'pending', submittedAt: new Date().toISOString(),
@@ -70,14 +77,13 @@ export class TierStore {
     return entry;
   }
 
-  /** Approves or rejects a pending entry. An approved build replaces the submitter's earlier one for that class. */
+  /** Approves or rejects a pending entry. An approved build replaces the same character's earlier one. */
   review(id: string, approve: boolean, reviewerId: string) {
     const entry = this.get(id);
     if (!entry) throw new Error('That submission no longer exists.');
     if (entry.status !== 'pending') throw new Error(`That submission was already ${entry.status}.`);
     if (approve) {
-      this.#entries = this.#entries.filter(other => !(other.status === 'approved'
-        && other.userId === entry.userId && other.classId === entry.classId));
+      this.#entries = this.#entries.filter(other => !(other.status === 'approved' && sameCharacter(other, entry)));
     }
     Object.assign(entry, { status: approve ? 'approved' : 'rejected', reviewedAt: new Date().toISOString(), reviewerId });
     this.#save();

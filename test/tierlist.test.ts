@@ -59,10 +59,14 @@ test('a submitted build waits for review and is ranked once approved', async () 
   assert.match(tierListReply({ list: 'find' }, tiers).content, /__Archer__\n\*\*\w+\*\* #1 \w+ · Lv 85 · \+[\d.]+% Item Find/);
   assert.match(tierListReply({ class: 'sigil' }, store()).content, /No verified builds yet/);
 
-  // A new approved build replaces the submitter's earlier one in that class; entries survive a restart.
+  // One user can submit several characters of a class; each keeps its place.
+  const friend = tiers.submit(archer('Daniel', 240), '10');
+  reviewAction(`tier:approve:${friend.id}`, '1', tiers, reviewers);
+  assert.deepEqual(rankClass(tiers.entries(), 'ninja', 'overall').map(item => item.entry.name), ['Balls', 'Daniel', 'Weak']);
+  // A new approved build replaces the same character's earlier one; entries survive a restart.
   const better = tiers.submit(archer('Balls', 200), '10');
   reviewAction(`tier:approve:${better.id}`, '1', tiers, reviewers);
-  assert.equal(tiers.entries('approved').filter(entry => entry.userId === '10').length, 1);
+  assert.deepEqual(tiers.entries('approved').filter(entry => entry.userId === '10').map(entry => entry.name), ['Daniel', 'Balls']);
   const { entry } = reviewAction(`tier:remove:${weak.id}`, '1', tiers, reviewers);
   assert.deepEqual(reviewedMessage(entry, '1').components, []);
   assert.match(reviewedMessage(entry, '1').content, /Removed by <@1>/);
