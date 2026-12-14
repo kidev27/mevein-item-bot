@@ -156,21 +156,30 @@ async function handle(interaction: Interaction) {
   }
 }
 
-/** Submit to tier list: checks the build, keeps it as pending and posts it to the review channel. */
+/**
+ * Submit to tier list: checks the build, keeps it as pending and sends it for review: to the review channel when one
+ * is set, otherwise to each reviewer by DM.
+ */
 async function submitToTierList(interaction: ButtonInteraction) {
-  if (!tierConfig.reviewChannelId) return { content: "The tier list isn't open yet." };
+  const { reviewChannelId, reviewerIds } = tierConfig;
+  if (!reviewChannelId && !reviewerIds.length) return { content: "The tier list isn't open yet." };
   // Only whoever posted the sheet can submit it, so nobody enters someone else's build.
   const author = interaction.message.interactionMetadata?.user.id;
   if (author && author !== interaction.user.id) return { content: 'Only the person who posted this sheet can submit it.' };
   const result = calculateCharacter(decodeCharacter(codeFromSheet(interaction.message.content)));
   const entry = tierStore.submit(result, interaction.user.id, interaction.guildId ?? undefined);
-  try {
-    const channel = await client.channels.fetch(tierConfig.reviewChannelId);
-    if (!channel?.isSendable()) throw new Error('not sendable');
-    await channel.send(await reviewMessage(entry));
-  } catch (error) {
+  const message = await reviewMessage(entry);
+  const sends = reviewChannelId
+    ? [client.channels.fetch(reviewChannelId).then(async channel => {
+      if (!channel?.isSendable()) throw new Error(`Review channel ${reviewChannelId} can't be posted to.`);
+      await channel.send(message);
+    })]
+    : reviewerIds.map(id => client.users.send(id, message));
+  const sent = await Promise.allSettled(sends);
+  for (const failed of sent.filter(outcome => outcome.status === 'rejected')) console.error('Tier list review failed to send:', failed.reason);
+  // Kept only if at least one reviewer can see it.
+  if (!sent.some(outcome => outcome.status === 'fulfilled')) {
     tierStore.remove(entry.id);
-    console.error('Tier list review channel failed:', error);
     throw new Error("The tier list can't take submissions right now. Try again later.");
   }
   return { content: 'Submitted. Your build is pending verification: a reviewer checks it before it shows on `/tierlist`. '

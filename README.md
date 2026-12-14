@@ -74,7 +74,7 @@ Commands registered to a test server appear immediately. If you leave `DISCORD_G
 
 Every card has three buttons: **Share code**, **Command** (a `/builditem` command that posts the same card) and **Stats as text**. Each replies only to the person who clicks it, as plain text they can copy. To post the stats as text for everyone, use `/builditem format:Text`.
 
-Every character sheet has **Share code**, **View gear** (the collage of its gear), **Edit build** and **Stats as text** buttons, each answering only the person who clicks it. **Edit build** opens a box filled in with the sheet's class, level, name, points, buffs and gear, and posts a new sheet. **Submit to tier list** sends the build to the review channel; only the person who posted the sheet can submit it. A build enters at level 75 or higher with all nine gear slots filled. Once a reviewer approves it, it shows on `/tierlist`, and new sheets of that exact build show its tier and place as Rank.
+Every character sheet has **Share code**, **View gear** (the collage of its gear), **Edit build** and **Stats as text** buttons, each answering only the person who clicks it. **Edit build** opens a box filled in with the sheet's class, level, name, points, buffs and gear, and posts a new sheet. **Submit to tier list** sends the build to the reviewers by DM (or to a review channel); only the person who posted the sheet can submit it. A build enters at level 75 or higher with all nine gear slots filled. Once a reviewer approves it, it shows on `/tierlist`, and new sheets of that exact build show its tier and place as Rank.
 
 Builds are scored from three numbers. Burst is the average hit with crits counted in, DPS is burst over the time between attacks, and effective HP is Max HP with the game's Defense formula (a hit is cut to 60 / (60 + Defense)). Overall counts DPS 30%, burst 20% and effective HP 50%; DPS counts DPS and burst equally; Item Find ranks by Item Find. Each score uses logarithms, so doubling a stat adds the same amount at any level. Tiers are per class: one step is the class's score range divided by 48, SSS holds the best build, each tier below is one step lower, and builds more than 17 steps below the best keep their place without a tier. Weights, entry rules and tiers are in [data/build-score.json](data/build-score.json).
 
@@ -101,7 +101,7 @@ docker build -t mevein-item-bot .
 docker run -d --name mevein-item-bot --restart unless-stopped --env-file .env -v mevein-item-bot-data:/app/storage mevein-item-bot
 ```
 
-The `mevein-item-bot-data` volume keeps the tier list when the container is replaced. To take tier list submissions, set `TIERLIST_REVIEW_CHANNEL_ID` and `TIERLIST_REVIEWER_IDS` in `.env` (see `.env.example`). The bot needs **Send Messages** and **Attach Files** in the review channel.
+The `mevein-item-bot-data` volume keeps the tier list when the container is replaced. To take tier list submissions, set `TIERLIST_REVIEWER_IDS` in `.env` to your Discord user ID (see `.env.example`): the bot DMs you each submission with **Approve** and **Reject** buttons. A reviewer needs to share a server with the bot. To review in a channel instead, also set `TIERLIST_REVIEW_CHANNEL_ID`; the bot needs **Send Messages** and **Attach Files** there.
 
 To update, pull the latest code, rebuild, then run `docker rm -f mevein-item-bot` and the `docker run` command again. To change the logo, edit `scripts/make-logo.mjs` and run `node scripts/make-logo.mjs`.
 
