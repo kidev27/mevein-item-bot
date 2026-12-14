@@ -7,6 +7,7 @@
 - Removed `/item raw` (use `/builditem format:Text` or the **Stats as text** button), `/item view` (use `/builditem code:`) and `/item search` (the `item` option autocompletes).
 
 ### Added
+- `/tierlist` now has private page navigation, character sheets and gear collages for approved entries.
 - `/finditems` searches equipped items from approved tier list builds with filters, private pages, item cards and share codes.
 - `/tierlist` ranks verified builds within each class, F to SSS, by Overall, DPS or Item Find. **Submit to tier list** under a sheet sends the build to each reviewer by DM (or to a review channel), and the submitter sees that it's pending verification. Reviewers approve, reject or later remove it with the buttons on that message, and the submitter gets a DM with the result. Approved builds show their tier and place as Rank on new sheets, the tier as a badge in its color (SSS magenta through A blue, B green, C yellow, D orange, E and F red, after One X's tier list; colors are in `data/build-score.json`). Set `TIERLIST_REVIEWER_IDS` to open submissions, and keep `/app/storage` on a volume.
 - Tier list scoring, not yet shown in Discord: burst (average hit with crits), DPS (burst over the attack interval) and effective HP (Max HP with the game's Defense formula) combine into an overall score and a DPS score, and Item Find has a score of its own. Builds enter at level 75 with all nine slots filled. Tiers run F to SSS within each class. Weights, entry rules and tiers are in `data/build-score.json`.

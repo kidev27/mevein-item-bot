@@ -5,7 +5,7 @@ import { discordEnv } from './env.ts';
 import { autocompleteItems, buildItemReply, cardButtonReply, collageReply, helpReply, importModal } from './handlers.ts';
 import { parseLoadout } from '../loadout.ts';
 import { characterFromEdit, codeFromSheet, editModal, editModalId, playerStatsReply, sheetButtonReply, sheetReply } from './playerstats.ts';
-import { decisionNotice, reviewAction, reviewedMessage, reviewMessage, tierConfig, tierListReply, tierStore } from './tierlist.ts';
+import { browseReply, decisionNotice, reviewAction, reviewedMessage, reviewMessage, tierConfig, tierListReply, tierStore } from './tierlist.ts';
 import { calculateCharacter } from '../character.ts';
 import { decodeCharacter } from '../character-code.ts';
 import { sheetPerks } from '../character.ts';
@@ -16,6 +16,20 @@ const { token } = discordEnv(['DISCORD_TOKEN']);
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
 async function handle(interaction: Interaction) {
+  if ((interaction.isStringSelectMenu() || interaction.isButton()) && interaction.customId.startsWith('browse:')) {
+    // Keep the public overview intact. Subsequent page changes and image swaps reuse the private reply.
+    const privateView = interaction.message.flags.has(MessageFlags.Ephemeral);
+    if (privateView) await interaction.deferUpdate();
+    else await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    try {
+      const selection = interaction.isStringSelectMenu() ? interaction.values[0] : undefined;
+      const reply = await browseReply(interaction.customId, selection);
+      await interaction.editReply({ ...reply, attachments: [] });
+    } catch {
+      await interaction.editReply({ content: 'Could not open this build. Run /tierlist again.', components: [], attachments: [] });
+    }
+    return;
+  }
   if (interaction.isStringSelectMenu() && interaction.customId === 'find:card') {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     try {

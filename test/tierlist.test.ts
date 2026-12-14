@@ -8,7 +8,7 @@ import { parseGear } from '../src/character-code.ts';
 import { findItems, findItemCard, findPage } from '../src/bot/finditems.ts';
 import { profileRows, sheetText } from '../src/character-present.ts';
 import { rankClass, rankOf, TierStore } from '../src/tierlist.ts';
-import { decisionNotice, reviewAction, reviewedMessage, reviewMessage, tierListReply } from '../src/bot/tierlist.ts';
+import { browseReply, decisionNotice, reviewAction, reviewedMessage, reviewMessage, tierListReply } from '../src/bot/tierlist.ts';
 
 const archerGear = 'mv1:bow_17:q100:u6:bdefense@95=128:bfind@56=0.414:bdex@93=60:bcrit@95=0.071:jtopaz+4=27:jtopaz+4=27 '
   + 'mv1:helmet_15:q99:u6:bstr@86=19:bdex@77=18:bsta@87=20:bmaxdmg@55=9:jtopaz+4=27:jonyx+3=12.5 '
@@ -131,4 +131,42 @@ test('private item pages retain filters and refresh when entries are removed', (
   assert.match(findPage(tiers, 'all', 1).content, /Page 2\/2/);
   tiers.remove(entry.id);
   assert.deepEqual(findPage(tiers, 'all', 0).components, []);
+});
+
+test('tier list pages reach every rank and inspection follows the approved entry ID', async () => {
+  const tiers = store();
+  const entries = Array.from({ length: 27 }, (_, i) => {
+    const entry = tiers.submit(archer('LongCharacterNameHere' + i, 252 - i), '987654321');
+    return tiers.review(entry.id, true, '1');
+  });
+  const first = tierListReply({ class: 'ninja', list: 'dps' }, tiers);
+  assert.match(first.content, /Page 1\/3/);
+  const next = first.components[1].components[2].custom_id!;
+  const second = await browseReply(next, undefined, tiers);
+  assert.match(second.content, /DPS.*Page 2\/3[\s\S]*#11 /);
+  const last = await browseReply(second.components[1].components[2].custom_id!, undefined, tiers);
+  assert.match(last.content, /Page 3\/3[\s\S]*#27 /);
+  assert.equal(last.components[1].components[2].disabled, true);
+  for (const reply of [first, second, last]) {
+    assert.ok(reply.content.length <= 2000);
+    assert.doesNotMatch(reply.content, /987654321/);
+  }
+  const menu = last.components[0].components[0];
+  assert.ok('options' in menu);
+  const id = String(menu.options[0].value);
+  const selected = await browseReply(menu.custom_id!, id, tiers);
+  const [sheet, gear, back] = selected.components[0].components;
+  const sheetReply = await browseReply(sheet.custom_id!, undefined, tiers);
+  assert.ok('files' in sheetReply && sheetReply.files?.[0].name === 'character-sheet.png');
+  assert.match(sheetReply.content, /DPS.*#21 /);
+  const gearReply = await browseReply(gear.custom_id!, undefined, tiers);
+  assert.ok('files' in gearReply && gearReply.files?.[0].name === 'equipped-gear.png');
+  assert.equal((await browseReply(back.custom_id!, undefined, tiers)).content, last.content);
+  const old = entries.find(entry => entry.id === id)!;
+  const update = tiers.submit(archer(old.name!, 5), '987654321');
+  assert.match((await browseReply(menu.custom_id!, update.id, tiers)).content, /Refresh/);
+  tiers.review(update.id, true, '1');
+  assert.match((await browseReply(sheet.custom_id!, undefined, tiers)).content, /Refresh/);
+  tiers.remove(entries[0].id);
+  assert.match((await browseReply(menu.custom_id!, entries[0].id, tiers)).content, /Refresh/);
 });
