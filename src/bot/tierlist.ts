@@ -35,7 +35,7 @@ const shown: Record<string, (item: Ranked) => string> = {
   find: item => `+${(item.result.stats.itemFind * 100).toFixed(1)}% Item Find`,
 };
 const line = (list: string, item: Ranked) => `**${item.tier ?? '–'}** #${item.place} ${sheetTitle(item.result)} · Lv ${item.result.level} · `
-  + `${shown[list]?.(item) ?? `score ${whole(item.score)}`} · <@${item.entry.userId}>`;
+  + `${shown[list]?.(item) ?? `score ${whole(item.score)}`}`;
 
 const maxMessage = 2000;
 /** The public /tierlist reply. Mentions are shown but never ping. */

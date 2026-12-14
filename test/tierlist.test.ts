@@ -54,7 +54,8 @@ test('a submitted build waits for review and is ranked once approved', async () 
   assert.match(decisionNotice(strong, 'approve', tiers), /level 85 Archer build \(Balls\) is verified and on the tier list: SSS · #1 Overall/);
 
   const reply = tierListReply({ class: 'ninja', list: 'dps' }, tiers);
-  assert.match(reply.content, /Tier list · DPS[\s\S]*\*\*SSS\*\* #1 Balls · Lv 85 · [\d,]+ DPS · <@10>/);
+  assert.doesNotMatch(reply.content, /<@/);
+  assert.match(reply.content, /Tier list · DPS[\s\S]*\*\*SSS\*\* #1 Balls · Lv 85 · [\d,]+ DPS$/m);
   assert.deepEqual(reply.allowedMentions, { parse: [] });
   assert.match(tierListReply({ list: 'find' }, tiers).content, /__Archer__\n\*\*\w+\*\* #1 \w+ · Lv 85 · \+[\d.]+% Item Find/);
   assert.match(tierListReply({ class: 'sigil' }, store()).content, /No verified builds yet/);
