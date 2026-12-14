@@ -1,3 +1,4 @@
+import { findItemCard, findPage } from './finditems.ts';
 import { Client, Events, GatewayIntentBits, MessageFlags } from 'discord.js';
 import type { ButtonInteraction, Interaction } from 'discord.js';
 import { discordEnv } from './env.ts';
@@ -15,6 +16,25 @@ const { token } = discordEnv(['DISCORD_TOKEN']);
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
 async function handle(interaction: Interaction) {
+  if (interaction.isStringSelectMenu() && interaction.customId === 'find:card') {
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    try {
+      await interaction.editReply(await findItemCard(tierStore, interaction.values[0]));
+    } catch (error) {
+      await interaction.editReply(error instanceof Error ? error.message : 'Could not load this card.');
+    }
+    return;
+  }
+  if (interaction.isButton() && interaction.customId.startsWith('find:')) {
+    const [, id, page] = interaction.customId.split(':');
+    await interaction.deferUpdate();
+    try {
+      await interaction.editReply(findPage(tierStore, id, Number(page)));
+    } catch (error) {
+      await interaction.editReply({ content: error instanceof Error ? error.message : 'Search failed.', components: [] });
+    }
+    return;
+  }
   if (interaction.isAutocomplete() && interaction.commandName === 'builditem') {
     await interaction.respond(autocompleteItems(interaction.options.getFocused()));
     return;
@@ -112,6 +132,15 @@ async function handle(interaction: Interaction) {
   }
   if (!interaction.isChatInputCommand()) return;
   try {
+    if (interaction.commandName === 'finditems') {
+      const options = interaction.options;
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      await interaction.editReply(findPage(tierStore, interaction.id, 0, {
+        item: options.getString('item'), slot: options.getString('slot'), quality: options.getNumber('quality'),
+        upgrade: options.getInteger('upgrade'), bonuses: options.getString('bonuses'),
+      }));
+      return;
+    }
     if (interaction.commandName === 'viewgear') {
       await interaction.showModal(importModal);
       return;
@@ -151,7 +180,8 @@ async function handle(interaction: Interaction) {
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Something went wrong.';
     const response = { content: message, flags: MessageFlags.Ephemeral } as const;
-    if (interaction.replied || interaction.deferred) await interaction.followUp(response);
+    if (interaction.deferred && interaction.commandName === 'finditems') await interaction.editReply({ content: message });
+    else if (interaction.replied || interaction.deferred) await interaction.followUp(response);
     else await interaction.reply(response);
   }
 }

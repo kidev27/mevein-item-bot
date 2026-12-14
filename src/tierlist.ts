@@ -111,20 +111,25 @@ export class TierStore {
 export interface Ranked { entry: TierEntry; result: CharacterResult; score: number; tier?: string; place: number }
 
 /**
- * Approved builds of a class in one list, best first, with their tiers. Entries that no longer meet the entry rules,
+ * Eligible builds shared by rankings and item search. Entries that no longer meet the entry rules,
  * or no longer load (an item removed from the game), are left out rather than failing the whole list.
  */
-export function rankClass(entries: TierEntry[], classId: string, list: string): Ranked[] {
-  const scored = entries
-    .filter(entry => entry.status === 'approved' && entry.classId === classId)
+export function approvedBuilds(entries: TierEntry[], classId?: string) {
+  return entries
+    .filter(entry => entry.status === 'approved' && (!classId || entry.classId === classId))
     .flatMap(entry => {
       try {
         const result = calculateCharacter(decodeCharacter(entry.code));
-        return entryProblems(result).length ? [] : [{ entry, result, score: buildScores(result)[list] }];
+        return entryProblems(result).length ? [] : [{ entry, result }];
       } catch {
         return [];
       }
-    })
+    });
+}
+
+export function rankClass(entries: TierEntry[], classId: string, list: string): Ranked[] {
+  const scored = approvedBuilds(entries, classId)
+    .map(({ entry, result }) => ({ entry, result, score: buildScores(result)[list] }))
     .sort((a, b) => b.score - a.score);
   const scores = scored.map(item => item.score);
   return scored.map((item, index) => ({ ...item, tier: tierOf(item.score, scores), place: index + 1 }));

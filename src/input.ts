@@ -7,7 +7,7 @@ const names = new Map(Object.keys(catalog.rules.bonusRanges).flatMap(stat =>
 // A bonus as the game prints it: "STA +19 73%", "Critical Chance +1.4% 53%", or just "WIS 55%".
 const pattern = /^([a-z][a-z ]*?)\s+(?:\+?(\d+(?:\.\d+)?)%?\s+)?(\d+(?:\.\d+)?)%?$/i;
 
-function statFor(name: string) {
+export function statFor(name: string) {
   const key = name.toLowerCase().trim();
   const stat = names.get(key) ?? [...names].filter(([label]) => label.startsWith(key)).map(([, id]) => id)
     .find((id, _, all) => all.every(other => other === id));

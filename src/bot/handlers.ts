@@ -129,6 +129,9 @@ const helpNotes: Record<string, string> = {
   tierlist: 'To enter, post your sheet with `/playerstats` and press **Submit to tier list**: level 75 or higher with all nine gear slots filled. '
     + 'A reviewer verifies each build before it shows. Builds are ranked within their class, from F to SSS, '
     + 'by Overall (damage and survival), DPS or Item Find.',
+  finditems: 'Try `/finditems item:bow bonuses:DEX 30, Critical Chance 5%`. All bonus lines must match. '
+    + 'Use a stat name alone for any value. Only displayed bonus values count, excluding base stats, rolls and jewels. '
+    + 'Pick a result to open its card and copy its share code.',
   viewgear: 'In Mevein, open your inventory and click **Copy** in the square beside the tool slot '
     + '([Mevein Toolkit](https://github.com/kidev27/mevein-toolkit)). Then run `/viewgear` and paste it.',
 };

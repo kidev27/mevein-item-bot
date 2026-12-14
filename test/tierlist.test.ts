@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { calculateCharacter } from '../src/character.ts';
 import { parseGear } from '../src/character-code.ts';
+import { findItems, findItemCard, findPage } from '../src/bot/finditems.ts';
 import { profileRows, sheetText } from '../src/character-present.ts';
 import { rankClass, rankOf, TierStore } from '../src/tierlist.ts';
 import { decisionNotice, reviewAction, reviewedMessage, reviewMessage, tierListReply } from '../src/bot/tierlist.ts';
@@ -81,4 +82,53 @@ test('a rejected build stays off the list and can be submitted again', () => {
   reviewAction(`tier:reject:${entry.id}`, '1', tiers, reviewers);
   assert.deepEqual(rankClass(tiers.entries(), 'ninja', 'overall'), []);
   assert.equal(tiers.submit(archer('Balls', 252), '10').status, 'pending');
+});
+
+test('item search follows current approvals and preserves matching cards across restarts', async () => {
+  const file = tempFile();
+  const tiers = store(file);
+  const first = tiers.submit(archer('First', 250), '10');
+  const filters = { item: 'bow', slot: 'weapon', quality: 100, upgrade: 6, bonuses: 'DEX 60, Critical Chance 7.1%' };
+  assert.equal(findItems(tiers, {}).size, 0);
+  tiers.review(first.id, true, '1');
+  assert.equal(findItems(store(file), filters).size, 1);
+  assert.equal(findItems(tiers, { ...filters, bonuses: 'DEX 61' }).size, 0); // Excludes Topaz.
+  assert.equal(findItems(tiers, { ...filters, upgrade: 7 }).size, 0);
+  assert.equal(findItems(tiers, { ...filters, slot: 'boots' }).size, 0);
+  assert.equal(findItems(tiers, { slot: 'helmet', quality: 100 }).size, 0);
+  assert.throws(() => findItems(tiers, { bonuses: 'DEX 50%' }), /flat value/);
+  const key = [...findItems(tiers, filters).keys()][0];
+  const card = await findItemCard(tiers, key);
+  assert.ok(card.content.includes(archerGear.split(' ')[0]));
+  assert.equal(card.files[0].name, 'bow_17.png');
+  const other = tiers.submit(archer('Other', 250), '20');
+  tiers.review(other.id, true, '1');
+  assert.equal(findItems(tiers, {}).size, 9);
+  const updated = calculateCharacter({ classId: 'ninja', name: 'First', level: 85,
+    gear: parseGear(archerGear.replace('bow_17:q100:u6', 'bow_17:q100:u7')) });
+  const upgrade = { item: 'bow', upgrade: 7 };
+  const pending = tiers.submit(updated, '10');
+  assert.equal(findItems(tiers, upgrade).size, 0);
+  tiers.review(pending.id, false, '1');
+  assert.equal(findItems(tiers, upgrade).size, 0);
+  tiers.review(tiers.submit(updated, '10').id, true, '1');
+  assert.equal(findItems(tiers, upgrade).size, 1);
+  assert.equal(findItems(tiers, {}).size, 10);
+  tiers.remove(other.id);
+  await assert.rejects(findItemCard(tiers, key), /no longer/);
+  assert.equal(findItems(tiers, {}).size, 9);
+});
+
+test('private item pages retain filters and refresh when entries are removed', () => {
+  const tiers = store();
+  const entry = tiers.submit(archer('First', 250), '123456789');
+  tiers.review(entry.id, true, '1');
+  const first = findPage(tiers, 'test', 0, { bonuses: 'DEX' });
+  assert.equal(first.components.length, 1);
+  const all = findPage(tiers, 'all', 0, {});
+  assert.match(all.content, /Page 1\/2/);
+  assert.doesNotMatch(all.content, /123456789|First/);
+  assert.match(findPage(tiers, 'all', 1).content, /Page 2\/2/);
+  tiers.remove(entry.id);
+  assert.deepEqual(findPage(tiers, 'all', 0).components, []);
 });

@@ -1,4 +1,5 @@
 import { ApplicationIntegrationType, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { loadoutSlots, loadoutSlotName } from '../loadout.ts';
 import { catalog } from '../catalog.ts';
 import { maxNameLength, pointsAt, sheetPerks } from '../character.ts';
 import { listName, tierLists } from '../tierlist.ts';
@@ -87,4 +88,14 @@ export const tierListCommand = serverCommand()
     .setName('list').setDescription('Rank by Overall (default), DPS or Item Find')
     .addChoices(...tierLists().map(list => ({ name: listName(list), value: list }))));
 
-export const commands = [buildItemCommand, playerStatsCommand, tierListCommand, viewGearCommand, helpCommand].map(command => command.toJSON());
+export const findItemsCommand = serverCommand()
+  .setName('finditems')
+  .setDescription('Search gear from approved tier list builds')
+  .addStringOption(o => o.setName('item').setDescription('Part of an item name, ID or weapon type, e.g. bow').setMaxLength(80))
+  .addStringOption(o => o.setName('slot').setDescription('Equipment slot')
+    .addChoices(...loadoutSlots.map(slot => ({ name: loadoutSlotName(slot), value: slot }))))
+  .addNumberOption(o => o.setName('quality').setDescription('Minimum quality (%)').setMinValue(0).setMaxValue(maxQuality))
+  .addIntegerOption(o => o.setName('upgrade').setDescription('Minimum upgrade level').setMinValue(0).setMaxValue(maxUpgrade))
+  .addStringOption(o => o.setName('bonuses').setDescription('Required bonus lines and minimum displayed values, e.g. DEX 30, Critical Chance 5%').setMaxLength(200));
+
+export const commands = [buildItemCommand, playerStatsCommand, tierListCommand, viewGearCommand, findItemsCommand, helpCommand].map(command => command.toJSON());
