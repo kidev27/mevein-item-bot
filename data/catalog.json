@@ -741,6 +741,12 @@
         "max": 5,
         "fmt": "+%d% LUCK"
       }
+    },
+    "mpRegen": {
+      "low": 0.5,
+      "high": 5,
+      "at": 75,
+      "town": 0.06
     }
   },
   "items": [

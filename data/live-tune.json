@@ -59,6 +59,7 @@
     "jewel.value.ruby": 108,
     "jewel.value.sapphire": 9,
     "jewel.value.topaz": 9,
+    "rule.mp.low": 0.8,
     "rule.sell.rate": 3.5
   }
 }

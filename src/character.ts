@@ -53,6 +53,13 @@ export const pointsAt = (level: number) =>
   Math.max(0, Math.floor(character.attributePoints.perLevel)) * (Math.min(character.maxLevel, level) - 1);
 
 /** Levels past the class growth cap (75), up to the max level; each adds a share of attack, HP and Item Find. */
+/** MP everyone gets back a second outside towns, as the game's f4: it grows evenly from level 1 to `mpRegen.at`. */
+export function baseMpRegen(level: number) {
+  const { low, high, at } = character.mpRegen;
+  const top = Math.max(2, at);
+  return low + (high - low) * (Math.max(1, Math.min(top, level)) - 1) / (top - 1);
+}
+
 const levelsPast = (level: number) => Math.max(0, Math.min(character.maxLevel, level) - character.pastLevelFrom);
 
 /** Glory headgear tier for a fame total, as in the client. */
@@ -164,6 +171,8 @@ export function calculateCharacter(input: CharacterInput) {
   const perkAmount = (id: string) => (perks[id] ?? 0) * (character.guildPerks[id]?.per ?? 0);
   const stats = clientStats(cls, input.level, totals, points, 1 + perkAmount('luck') / 100, glory);
   for (const id of Object.keys(perks)) perkEffects[id](stats, perkAmount(id));
+  // The client's estimate counts only gear and WIS; the Character window adds what everyone gets back, and so does the sheet.
+  stats.mpRegen += baseMpRegen(input.level);
   return {
     class: cls, level: input.level, name, points, pointsUsed, pointsAvailable, glory, perks, gear,
     gearTotals: totals, gearScore: gearScore(gear), stats,

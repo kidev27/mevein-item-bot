@@ -13,7 +13,10 @@ export interface TuneTarget {
     jewels: Record<string, { stat: string; value: number }>;
     sellRate: number;
   };
-  character: { classes: Record<string, Record<string, unknown> & { perPoint: Record<string, number> }> };
+  character: {
+    classes: Record<string, Record<string, unknown> & { perPoint: Record<string, number> }>;
+    mpRegen: { low: number; high: number; at: number; town: number };
+  };
 }
 
 type Apply = (target: TuneTarget, value: number, ...parts: string[]) => void;
@@ -53,6 +56,10 @@ const rules: [RegExp, Apply][] = [
   }],
   // The share of an item's price a merchant pays, in percent.
   [/^rule\.sell\.rate$/, (target, value) => { target.rules.sellRate = value / 100; }],
+  // MP everyone gets back a second; the town share is a percent.
+  [/^rule\.mp\.(low|high|at|town)$/, (target, value, key) => {
+    target.character.mpRegen[key as 'low'] = key === 'town' ? value / 100 : value;
+  }],
   // What a point of each attribute gives a class, such as its bloodline damage.
   [/^class\.(\w+)\.stat\.(\w+)$/, (target, value, id, key) => {
     const perPoint = need(target.character.classes[id], `class "${id}"`).perPoint;

@@ -21,6 +21,7 @@
 - README section on hosting the bot for other servers.
 
 ### Fixed
+- Character sheets left out the MP everyone gets back a second (0.8 at level 1, rising to 5 at level 75), so MP Regen read lower than the in-game Character window.
 - An Archer's character code pasted into Discord failed: Discord turns its `:ninja:` into an emoji. The bot turns it back.
 - The ✦ mark on bonus lines showed as an empty box; it is now drawn as a star.
 - HP, MP and critical chance gains per upgrade level now match the live server.

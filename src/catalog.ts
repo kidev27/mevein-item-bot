@@ -73,6 +73,7 @@ interface Catalog {
     glory: { name: string; fame: number }[];
     gloryFind: number;
     guildPerks: Record<string, { name: string; per: number; max: number; fmt: string }>;
+    mpRegen: { low: number; high: number; at: number; town: number };
   };
   rules: {
     profiles: Partial<Record<Slot, Partial<Record<Stat, Line>>>>;

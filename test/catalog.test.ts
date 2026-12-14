@@ -155,4 +155,8 @@ test('live tune keys map onto the catalog in the right units', () => {
   applyLiveTune(target, { 'class.ninja.stat.luckFind': 0.5, 'class.ninja.critChance': 30 });
   assert.deepEqual([target.character.classes.ninja.perPoint.luckFind, target.character.classes.ninja.critChance], [0.005, 0.3]);
   assert.throws(() => applyLiveTune(target, { 'class.paladin.hpPerLevel': 1 }), /unknown class "paladin"/);
+  // The live server raises the MP everyone gets back at level 1; the town share is a percent.
+  assert.equal(catalog.character.mpRegen.low, 0.8);
+  applyLiveTune(target, { 'rule.mp.town': 8 });
+  assert.equal(target.character.mpRegen.town, 0.08);
 });

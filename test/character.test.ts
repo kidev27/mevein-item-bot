@@ -54,6 +54,31 @@ test('a sheet from the version 2 export matches the in-game character window', (
   assert.equal(Math.round(stats.maxHp * 1.05), 5367);
 });
 
+test('an Archer copied with Mevein Toolkit matches the in-game character window', () => {
+  // Balls, level 85 Archer, 252 points in DEX, guild Bulwark 5, Lucky 3 and Fury 5, with a mount and pet.
+  const gear = parseGear('mv1:bow_17:q100:u6:bdefense@95=128:bfind@56=0.414:bdex@93=60:bcrit@95=0.071:jtopaz+4=27:jtopaz+4=27 '
+    + 'mv1:helmet_15:q99:u6:bstr@86=19:bdex@77=18:bsta@87=20:bmaxdmg@55=9:jtopaz+4=27:jonyx+3=12.5 '
+    + 'mv1:armor_15:q99:u5:c3:bdex@91=36:bsta@95=37:bcrit@87=0.039:bmindmg@69=11 '
+    + 'mv1:boots_15:q99:u4:c3:bsta@55=13:bmaxdmg@76=9:bdex@67=15:bcrit@78=0.019:jtopaz+3=22.5:jonyx+4=15 '
+    + 'mv1:ring_15:q99:u8:bmaxdmg@66=10:bcrit@68=0.024:bdex@76=20:bdefense@65=46:jonyx+3=12.5:jtopaz+4=27 '
+    + 'mv1:necklace_15:q100:u7:bdefense@98=51:bdex@93=22:bsta@93=22:bluck@81=21:jonyx+3=12.5:jtopaz+4=27 '
+    + 'mv1:cape_15:q99:u5:c3:bdex@57=16:bmaxdmg@80=10:bsta@81=19:bfind@74=0.15:jtopaz+3=22.5 '
+    + 'mv1:mount_clam:u6:bcrit@50=0.02:bhpreg@69=3.22:bfind@73=0.175:bwis@53=17 mv1:pet_cat:bmaxdmg@44=1:bluck@41=2:bmindmg@62=1:bwis@73=2');
+  const { stats } = calculateCharacter({ classId: 'ninja', level: 85, gear, points: { dex: 252 },
+    buffs: { perks: { damage: 5, defense: 5, luck: 3 } } });
+  assert.deepEqual([stats.attributes.str, stats.attributes.sta, stats.attributes.dex, stats.minDmg, stats.maxDmg, stats.defense, stats.maxMp, stats.speed],
+    [19, 111, 619, 1132, 1366, 954, 887, 250]);
+  assert.equal(Math.round(stats.atkSpeed * 1000) / 10, 12.8);
+  assert.equal(stats.hpRegen.toFixed(1), '3.3');
+  // MP regeneration includes the 5 MP a second everyone gets back from level 75.
+  assert.equal(stats.mpRegen.toFixed(1), '6.1');
+  // The window's 5,196 Max HP includes the guild hall altar's +5%.
+  assert.equal(Math.round(stats.maxHp * 1.05), 5196);
+  // The copy keeps bonus values as the tooltips round them (0.1%), so Critical chance and Item Find can be a few tenths off.
+  assert.ok(Math.abs(stats.crit * 100 - 84.8) < 0.3, String(stats.crit));
+  assert.ok(Math.abs(stats.itemFind * 100 - 93.3) < 0.3, String(stats.itemFind));
+});
+
 test('the sheet refuses builds the game would not allow', () => {
   assert.throws(() => calculateCharacter({ classId: 'paladin', level: 1 }), /Unknown class/);
   assert.throws(() => calculateCharacter({ classId: 'warrior', level: 100 }), /Level must be/);
