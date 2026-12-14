@@ -10,6 +10,8 @@ interface ScoreRules {
   scores: Record<string, Partial<Record<keyof CombatStats, number>>>;
   tiers: string[];
   steps: number;
+  /** Each tier's badge color, after One X's tier list. */
+  tierColors: Record<string, string>;
 }
 export const scoreRules = JSON.parse(readFileSync(new URL('../data/build-score.json', import.meta.url), 'utf8')) as ScoreRules;
 

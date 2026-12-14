@@ -67,6 +67,22 @@ function drawRows(ctx: SKRSContext2D, rows: SheetRow[], x: number, top: number, 
     ctx.fillStyle = row.highlight || row.accent ? colors.gold : colors.text;
     ctx.fillText(row.value, x + w, y);
     let used = ctx.measureText(row.value).width;
+    if (row.badge) {
+      // White tier letters on a rounded pill in the tier's color, left of the value.
+      ctx.font = fonts.value;
+      const textWidth = ctx.measureText(row.badge.text).width;
+      const pillWidth = textWidth + 20;
+      const right = x + w - used - (used ? 12 : 0);
+      ctx.fillStyle = row.badge.color;
+      ctx.beginPath();
+      ctx.roundRect(right - pillWidth, y - rowHeight / 2 + 5, pillWidth, rowHeight - 10, 6);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.fillText(row.badge.text, right - pillWidth / 2, y);
+      ctx.textAlign = 'right';
+      used += pillWidth + (used ? 12 : 0);
+    }
     if (row.gear) {
       const note = `(+${row.gear.toLocaleString('en-US')})`;
       ctx.font = fonts.label;

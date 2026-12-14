@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { calculateCharacter } from '../src/character.ts';
 import { parseGear } from '../src/character-code.ts';
-import { sheetText } from '../src/character-present.ts';
+import { profileRows, sheetText } from '../src/character-present.ts';
 import { rankClass, rankOf, TierStore } from '../src/tierlist.ts';
 import { decisionNotice, reviewAction, reviewedMessage, reviewMessage, tierListReply } from '../src/bot/tierlist.ts';
 
@@ -46,7 +46,11 @@ test('a submitted build waits for review and is ranked once approved', async () 
   // The weak build is far below the best: it keeps its place but gets no tier.
   assert.equal(rankOf(tiers.entries(), archer('Weak', 0)), '#2 Overall');
   assert.equal(rankOf(tiers.entries(), archer('Other', 100)), undefined);
-  assert.match(sheetText({ ...archer('Balls', 252), rank: 'SSS · #1 Overall' }), /Rank: SSS · #1 Overall/);
+  assert.match(sheetText({ ...archer('Balls', 252), rank: 'SSS · #1 Overall' }), /Rank: \*\*SSS\*\* · #1 Overall/);
+  // On the image the tier is a badge in its One X color; a build with no tier shows only its place.
+  assert.deepEqual(profileRows({ ...archer('Balls', 252), rank: 'SSS · #1 Overall' }).at(-1),
+    { label: 'Rank', value: '#1 Overall', badge: { text: 'SSS', color: '#ae0a87' } });
+  assert.deepEqual(profileRows({ ...archer('Weak', 0), rank: '#2 Overall' }).at(-1), { label: 'Rank', value: '#2 Overall', accent: true });
   assert.match(decisionNotice(strong, 'approve', tiers), /level 85 Archer build \(Balls\) is verified and on the tier list: SSS · #1 Overall/);
 
   const reply = tierListReply({ class: 'ninja', list: 'dps' }, tiers);

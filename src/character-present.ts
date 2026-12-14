@@ -1,3 +1,4 @@
+import { scoreRules } from './build-score.ts';
 import { catalog } from './catalog.ts';
 import type { CharacterResult } from './character.ts';
 import { itemTitle, titleColor } from './present.ts';
@@ -7,7 +8,11 @@ const { character, rules } = catalog;
  * A sheet line. `highlight` marks the stats players compare first, and the class's bloodline attribute;
  * `accent` colors a value without the band; `gear` is how much of an attribute comes from gear.
  */
-export interface SheetRow { label: string; value: string; gear?: number; highlight?: boolean; accent?: boolean }
+export interface SheetRow {
+  label: string; value: string; gear?: number; highlight?: boolean; accent?: boolean;
+  /** A colored badge before the value, such as the tier on Rank. */
+  badge?: { text: string; color: string };
+}
 export interface SheetSection { title: string; rows: SheetRow[] }
 
 /** Shown for Rank when the build isn't on the tier list. */
@@ -32,7 +37,13 @@ export function sheetSubtitle(result: CharacterResult) {
 
 const pointsRow = (result: CharacterResult): SheetRow =>
   ({ label: 'Points spent', value: `${whole(result.pointsUsed)} / ${whole(result.pointsAvailable)}` });
-const rankRow = (result: SheetInput): SheetRow => ({ label: 'Rank', value: result.rank ?? rankPlaceholder, accent: !!result.rank });
+function rankRow(result: SheetInput): SheetRow {
+  if (!result.rank) return { label: 'Rank', value: rankPlaceholder };
+  // The rank reads "A+ · #3 Overall"; on the image the tier becomes a badge in its color.
+  const [tier, ...rest] = result.rank.split(' · ');
+  const color = scoreRules.tierColors[tier];
+  return color ? { label: 'Rank', value: rest.join(' · '), badge: { text: tier, color } } : { label: 'Rank', value: result.rank, accent: true };
+}
 
 /** Who the character is: the image's first panel. */
 export function profileRows(result: SheetInput): SheetRow[] {
@@ -112,7 +123,7 @@ export function sheetText(result: SheetInput) {
   return [
     `**${sheetTitle(result)}** · ${sheetSubtitle(result)}`,
     ...sheetSections(result).flatMap(section => [`__${section.title}__`,
-      ...section.rows.map(row => `${row.label}: ${row.highlight ? `**${row.value}**` : row.value}${row.gear ? ` (+${whole(row.gear)} gear)` : ''}`)]),
+      ...section.rows.map(row => `${row.label}: ${row.badge ? `**${row.badge.text}** · ` : ''}${row.highlight ? `**${row.value}**` : row.value}${row.gear ? ` (+${whole(row.gear)} gear)` : ''}`)]),
     `__Gear__`, ...(result.gear.length ? gearLines(result).map(line => line.text) : ['None']),
     `Buffs: ${buffsText(result)}`,
   ].join('\n');
