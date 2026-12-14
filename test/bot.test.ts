@@ -155,6 +155,9 @@ test('/playerstats takes whatever Toolkit Copy gave, in code or gear', () => {
   assert.deepEqual(full.points, { int: 100 });
   assert.equal(full.gear!.length, 7);
   assert.deepEqual(toCharacter({ gear: copied }), full);
+  // Discord turns the Archer's `:ninja:` into an emoji as the text is sent.
+  const archer = toCharacter({ code: `mvc1\u{1F977}l85:dex252:perk-luck3:name-Balls ${codes.replace('sword_15', 'bow_17')}` });
+  assert.deepEqual([archer.classId, archer.level, archer.points, archer.name], ['ninja', 85, { dex: 252 }, 'Balls']);
   // A copy made with the Character window closed holds gear only.
   assert.throws(() => toCharacter({ code: codes }), /Give a `class` and `level`. Or open your Character window/);
   assert.equal(toCharacter({ code: codes, class: 'sigil', level: 99 }).gear!.length, 7);

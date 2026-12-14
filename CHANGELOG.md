@@ -21,6 +21,7 @@
 - README section on hosting the bot for other servers.
 
 ### Fixed
+- An Archer's character code pasted into Discord failed: Discord turns its `:ninja:` into an emoji. The bot turns it back.
 - The ✦ mark on bonus lines showed as an empty box; it is now drawn as a star.
 - HP, MP and critical chance gains per upgrade level now match the live server.
 - Item data now uses the live server's tune values: Abyssal armor, helmet, boots, ring, necklace, wings and cape power; HP, MP, HP Regen and MP Regen bonus ranges; jewel values; and quality thresholds (green 40%, red 99%). Max MP and MP Regen bonuses no longer need entered values. `scripts/import-live-tune.mjs` refreshes the data from the game's first socket message.

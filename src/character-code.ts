@@ -2,7 +2,7 @@ import { catalog } from './catalog.ts';
 import { calculateCharacter, sheetPerks } from './character.ts';
 import type { CharacterInput, CharacterResult } from './character.ts';
 import { decodeBuild, shareCodeFor } from './share-code.ts';
-import { parseLoadout } from './loadout.ts';
+import { parseLoadout, undoDiscordEmoji } from './loadout.ts';
 import type { Build } from './share-code.ts';
 
 const { character } = catalog;
@@ -25,7 +25,7 @@ const invalid = () => new Error('That is not a valid character code.');
 
 /** Parses and validates a character code. Throws a user-facing error for anything invalid. */
 export function decodeCharacter(code: string): CharacterInput {
-  const [head, ...items] = code.trim().split(/\s+/);
+  const [head, ...items] = undoDiscordEmoji(code).trim().split(/\s+/);
   const [version, classId, ...rest] = head.split(':');
   if (version?.toLowerCase() !== prefix || !classId) throw invalid();
   const input: CharacterInput = { classId: classId.toLowerCase(), level: 0, points: {}, buffs: { perks: {} }, gear: items.map(decodeBuild) };
@@ -83,7 +83,7 @@ export function parseGear(text: string): Build[] {
 
 /** Reads a paste: a character code (Mevein Toolkit copies one when it could read the Character window), or gear alone. */
 export function readPaste(text: string): Partial<CharacterInput> {
-  return /^\s*mvc1:/i.test(text) ? decodeCharacter(text) : { gear: parseGear(text) };
+  return /^\s*mvc1:/i.test(undoDiscordEmoji(text)) ? decodeCharacter(text) : { gear: parseGear(text) };
 }
 
 /** Reads a class by ID or in-game name, such as "ninja" or "Archer". */

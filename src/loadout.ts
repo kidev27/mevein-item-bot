@@ -16,6 +16,12 @@ const slotNames: Record<LoadoutSlot, string> = {
   mount: 'Mount', pet: 'Pet',
 };
 
+/**
+ * Undoes Discord's emoji shortcodes in a pasted code. Discord turns the Archer's class ID, `:ninja:`, into 🥷 as the
+ * text is sent, so `mvc1:ninja:l85` arrives as `mvc1🥷l85`.
+ */
+export const undoDiscordEmoji = (text: string) => text.replace(/\u{1F977}\uFE0F?/gu, ':ninja:');
+
 const notAnExport = () =>
   new Error('That isn\'t a gear export. In Mevein, open your inventory, click Copy, and paste the result here.');
 
@@ -26,7 +32,7 @@ const notAnExport = () =>
  */
 export function parseLoadout(text: string): LoadoutPiece[] {
   if (text.length > maxLoadoutLength) throw new Error(`That export is too long: it can be at most ${maxLoadoutLength.toLocaleString('en-US')} characters.`);
-  const trimmed = text.trim();
+  const trimmed = undoDiscordEmoji(text).trim();
   if (trimmed.startsWith('{')) return parseJsonLoadout(trimmed);
   const codes = trimmed.split(/\s+/);
   // A character code starts with its class, level and points; only the item codes after it are gear.
