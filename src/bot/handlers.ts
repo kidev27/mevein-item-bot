@@ -128,7 +128,7 @@ const helpNotes: Record<string, string> = {
     + '**Submit to tier list** sends your build for review; see `/tierlist`.',
   tierlist: 'To enter, post your sheet with `/playerstats` and press **Submit to tier list**: level 75 or higher with all nine gear slots filled. '
     + 'A reviewer verifies each build before it shows. Builds are ranked within their class, from F to SSS, '
-    + 'by Overall (damage and survival), DPS or Item Find.',
+    + 'by Overall (damage and survival), DPS or Item Find. Choose a character to see their sheet or gear privately.',
   finditems: 'Try `/finditems item:bow bonuses:DEX 30, Critical Chance 5%`. All bonus lines must match. '
     + 'Use a stat name alone for any value. Only displayed bonus values count, excluding base stats, rolls and jewels. '
     + 'Pick a result to open its card and copy its share code.',
