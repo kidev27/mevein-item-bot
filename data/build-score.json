@@ -7,7 +7,8 @@
   "scale": 100,
   "scores": {
     "overall": { "dps": 0.3, "burst": 0.2, "ehp": 0.5 },
-    "damage": { "dps": 0.5, "burst": 0.5 }
+    "dps": { "dps": 0.5, "burst": 0.5 },
+    "find": { "find": 1 }
   },
   "tiers": ["F", "E", "D-", "D", "D+", "C-", "C", "C+", "B-", "B", "B+", "A-", "A", "A+", "S", "SS", "SSS"],
   "steps": 48

@@ -24,7 +24,10 @@ test('combat stats count crits, attack speed and Defense', () => {
   assert.equal(combat.burst, burst);
   assert.equal(combat.dps, burst / stats.attackInterval);
   assert.equal(combat.ehp, stats.maxHp * (60 + stats.defense) / 60);
+  assert.equal(combat.find, 1 + stats.itemFind);
   const scores = buildScores(result);
+  assert.deepEqual(Object.keys(scores), ['overall', 'dps', 'find']);
+  assert.equal(scores.find, 100 * Math.log(1 + stats.itemFind));
   assert.ok(Math.abs(scores.overall - 100 * (0.3 * Math.log(combat.dps) + 0.2 * Math.log(burst) + 0.5 * Math.log(combat.ehp))) < 1e-9);
   // Weights come from the rules, so a changed rules file changes the score.
   assert.equal(buildScores(result, { ...scoreRules, scores: { hp: { ehp: 1 } } }).hp, 100 * Math.log(combat.ehp));

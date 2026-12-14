@@ -13,16 +13,18 @@ interface ScoreRules {
 }
 export const scoreRules = JSON.parse(readFileSync(new URL('../data/build-score.json', import.meta.url), 'utf8')) as ScoreRules;
 
-export interface CombatStats { burst: number; dps: number; ehp: number }
+export interface CombatStats { burst: number; dps: number; ehp: number; find: number }
 
 /**
  * Burst: an average hit with crits counted in. DPS: burst over the time between attacks.
  * eHP: the damage it takes to kill the character, as Defense cuts a hit to scale / (scale + Defense).
+ * Find: the loot multiplier, 1 + Item Find, so a build without Item Find scores 0 instead of failing the log.
  */
 export function combatStats({ stats }: CharacterResult): CombatStats {
   const burst = (stats.minDmg + stats.maxDmg) / 2 * (1 + Math.min(1, stats.crit) * (stats.critMult - 1));
   const scale = catalog.character.defenseScale;
-  return { burst, dps: burst / stats.attackInterval, ehp: stats.maxHp * (scale + stats.defense) / scale };
+  return { burst, dps: burst / stats.attackInterval, ehp: stats.maxHp * (scale + stats.defense) / scale,
+    find: 1 + stats.itemFind };
 }
 
 /** Each score in scoreRules.scores: a weighted sum of logs, so doubling a stat adds the same amount at any level. */
