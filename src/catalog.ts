@@ -74,6 +74,7 @@ interface Catalog {
     gloryFind: number;
     guildPerks: Record<string, { name: string; per: number; max: number; fmt: string }>;
     mpRegen: { low: number; high: number; at: number; town: number };
+    defenseScale: number;
   };
   rules: {
     profiles: Partial<Record<Slot, Partial<Record<Stat, Line>>>>;

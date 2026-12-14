@@ -16,6 +16,7 @@ export interface TuneTarget {
   character: {
     classes: Record<string, Record<string, unknown> & { perPoint: Record<string, number> }>;
     mpRegen: { low: number; high: number; at: number; town: number };
+    defenseScale: number;
   };
 }
 
@@ -60,6 +61,8 @@ const rules: [RegExp, Apply][] = [
   [/^rule\.mp\.(low|high|at|town)$/, (target, value, key) => {
     target.character.mpRegen[key as 'low'] = key === 'town' ? value / 100 : value;
   }],
+  // How much Defense cuts a hit on a player.
+  [/^rule\.stat\.defenseScale$/, (target, value) => { target.character.defenseScale = value; }],
   // What a point of each attribute gives a class, such as its bloodline damage.
   [/^class\.(\w+)\.stat\.(\w+)$/, (target, value, id, key) => {
     const perPoint = need(target.character.classes[id], `class "${id}"`).perPoint;

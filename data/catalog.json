@@ -747,7 +747,8 @@
       "high": 5,
       "at": 75,
       "town": 0.06
-    }
+    },
+    "defenseScale": 60
   },
   "items": [
     {

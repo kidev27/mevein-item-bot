@@ -133,6 +133,8 @@ const character = {
   // when that is more. The Character window adds it to the MP Regen from gear and WIS.
   mpRegen: dataBetween('G0=', ';function f4(', Object.fromEntries([['D_e', ',O_e='], ['O_e', ',V_e='], ['V_e', ',N_e='], ['N_e', ',G0=']]
     .map(([name, end]) => [name, dataBetween(`,${name}=`, end)]))),
+  // A hit on a player is cut to damage * defenseScale / (defenseScale + Defense).
+  defenseScale: dataBetween(',C_e=', ',PI='),
 };
 const output = { source, rules, character, items };
 writeFileSync(new URL('../data/catalog.json', import.meta.url), `${JSON.stringify(output, null, 2)}\n`);

@@ -1,0 +1,15 @@
+{
+  "_note": "Tier list scoring. Each score is scale * sum(weight * ln(value)). Change weights, entry rules or tiers here; no code change needed.",
+  "entry": {
+    "minLevel": 75,
+    "allSlots": true,
+    "maxItemFind": 2
+  },
+  "scale": 100,
+  "scores": {
+    "overall": { "dps": 0.2, "burst": 0.15, "ehp": 0.65 },
+    "damage": { "dps": 0.5, "burst": 0.5 }
+  },
+  "tiers": ["F", "E", "D-", "D", "D+", "C-", "C", "C+", "B-", "B", "B+", "A-", "A", "A+", "S", "SS", "SSS"],
+  "steps": 48
+}
