@@ -3,7 +3,7 @@ import type { APIModalInteractionResponseCallbackData } from 'discord.js';
 import { catalog, getItem } from '../catalog.ts';
 import { calculateCharacter, maxNameLength, sheetPerks } from '../character.ts';
 import type { CharacterInput } from '../character.ts';
-import { characterCodeFor, classIdFor, decodeCharacter, parseBuffs, parseGear, parsePoints } from '../character-code.ts';
+import { characterCodeFor, classIdFor, decodeCharacter, parseBuffs, parseGear, parsePoints, readPaste } from '../character-code.ts';
 import { sheetText } from '../character-present.ts';
 import { loadoutSlots } from '../loadout.ts';
 import type { LoadoutPiece, LoadoutSlot } from '../loadout.ts';
@@ -24,16 +24,21 @@ const defined = <T>(record: Partial<Record<string, T | null>> = {}) =>
 
 /** Turns /playerstats options into a character: from scratch, or a character code with the options given changing it. */
 export function toCharacter(input: PlayerStatsInput): CharacterInput {
-  const base = input.code ? decodeCharacter(input.code) : undefined;
-  const classId = input.class ? classIdFor(input.class) : base?.classId;
-  const level = input.level ?? base?.level;
-  if (!classId || !level) throw new Error('Give a `class` and `level`, or a character code in `code`.');
+  // Either box takes whatever Copy gave; gear pasted in `gear` replaces the code's gear.
+  const fromCode = input.code ? readPaste(input.code) : {};
+  const fromGear = input.gear ? readPaste(input.gear) : {};
+  const base = { ...fromGear, ...fromCode, gear: fromGear.gear ?? fromCode.gear };
+  const classId = input.class ? classIdFor(input.class) : base.classId;
+  const level = input.level ?? base.level;
+  if (!classId || !level) {
+    throw new Error('Give a `class` and `level`. Or open your Character window in Mevein before you click Copy, so the copy includes them.');
+  }
   return {
     classId, level,
-    name: input.name ?? base?.name,
-    points: { ...base?.points, ...defined(input.points) },
-    buffs: { glory: input.glory ?? base?.buffs?.glory, perks: { ...base?.buffs?.perks, ...defined(input.perks) } },
-    gear: input.gear ? parseGear(input.gear) : base?.gear,
+    name: input.name ?? base.name,
+    points: { ...base.points, ...defined(input.points) },
+    buffs: { glory: input.glory ?? base.buffs?.glory, perks: { ...base.buffs?.perks, ...defined(input.perks) } },
+    gear: base.gear,
   };
 }
 

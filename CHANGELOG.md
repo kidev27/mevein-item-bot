@@ -7,6 +7,7 @@
 - Removed `/item raw` (use `/builditem format:Text` or the **Stats as text** button), `/item view` (use `/builditem code:`) and `/item search` (the `item` option autocompletes).
 
 ### Added
+- `/playerstats code:` and `/viewgear` read the copy of Mevein Toolkit 0.6.0: a character code with the class, level, attribute points, glory, guild Lucky rank and name, followed by the gear's share codes; or the gear's share codes alone. `/playerstats` only needs `class` and `level` when the copy has gear only. The JSON export of Toolkit 0.4 and 0.5 still works.
 - The gear collage shows each item as a same-size tile: name and icon, rarity, tier and slot, gear score, required level and corruption, then stats, bonus lines and jewels.
 - Character sheets are laid out across: name, level, class, gear score, points and rank (a dash until the tier list) beside the attributes, then the worn gear's icons, then the combat stats in three columns. Damage shows as Min Damage and Max Damage, and Bloodline damage is listed.
 - `/viewgear` and `/playerstats` read version 2 of the gear export, which adds the mount and pet (Mevein Toolkit 0.5.0). Version 1 still works.

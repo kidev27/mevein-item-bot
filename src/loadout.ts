@@ -16,21 +16,46 @@ const slotNames: Record<LoadoutSlot, string> = {
   mount: 'Mount', pet: 'Pet',
 };
 
+const notAnExport = () =>
+  new Error('That isn\'t a gear export. In Mevein, open your inventory, click Copy, and paste the result here.');
+
 /**
- * Reads a mevein-loadout export, as copied by Mevein Toolkit's gear export, and validates every item.
- * Returns the pieces in slot order. Throws a user-facing error for anything invalid.
+ * Reads gear as Mevein Toolkit copies it: item share codes separated by spaces, after a character code's first part
+ * when the copy includes the character. Also reads the older JSON export. Returns the pieces in slot order.
+ * Throws a user-facing error for anything invalid.
  */
 export function parseLoadout(text: string): LoadoutPiece[] {
   if (text.length > maxLoadoutLength) throw new Error(`That export is too long: it can be at most ${maxLoadoutLength.toLocaleString('en-US')} characters.`);
+  const trimmed = text.trim();
+  if (trimmed.startsWith('{')) return parseJsonLoadout(trimmed);
+  const codes = trimmed.split(/\s+/);
+  // A character code starts with its class, level and points; only the item codes after it are gear.
+  if (/^mvc1:/i.test(codes[0])) codes.shift();
+  if (!codes.length || !codes[0]) throw new Error('That export holds no gear.');
+  if (!codes.every(code => /^mv1:/i.test(code))) throw notAnExport();
+  const pieces = new Map<LoadoutSlot, LoadoutPiece>();
+  for (const code of codes) {
+    const build = decodeBuild(code);
+    const item = getItem(build.id);
+    const slot = item.slot as LoadoutSlot;
+    if (!loadoutSlots.includes(slot)) throw new Error(`${item.name} isn't worn in an equipment slot.`);
+    if (pieces.has(slot)) throw new Error(`Two items are in the ${slotNames[slot]} slot.`);
+    pieces.set(slot, { slot, code, build });
+  }
+  return loadoutSlots.flatMap(slot => pieces.get(slot) ?? []);
+}
+
+/** Reads the JSON export of Mevein Toolkit 0.4 and 0.5, kept so older copies still work. */
+function parseJsonLoadout(text: string): LoadoutPiece[] {
   let value: unknown;
   try {
     value = JSON.parse(text);
   } catch {
-    throw new Error('That isn\'t a gear export. In Mevein, open your inventory, click Copy, and paste the result here.');
+    throw notAnExport();
   }
   const loadout = value as { format?: unknown; version?: unknown; equipment?: unknown };
   if (!loadout || typeof loadout !== 'object' || loadout.format !== 'mevein-loadout') {
-    throw new Error('That isn\'t a gear export. In Mevein, open your inventory, click Copy, and paste the result here.');
+    throw notAnExport();
   }
   const slots = slotsByVersion[loadout.version as number];
   if (!slots) {
@@ -59,5 +84,6 @@ export function parseLoadout(text: string): LoadoutPiece[] {
   }
   return loadoutSlots.flatMap(slot => pieces.get(slot) ?? []);
 }
+
 
 export const loadoutSlotName = (slot: LoadoutSlot) => slotNames[slot];

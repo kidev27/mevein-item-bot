@@ -146,6 +146,20 @@ test('/playerstats posts a sheet with a character code that loads and changes', 
   assert.match(text.content, /Character code: `mvc1:ninja:l3`$/);
 });
 
+test('/playerstats takes whatever Toolkit Copy gave, in code or gear', () => {
+  const codes = gearExport.match(/mv1:[^"]+/g)!.join(' ');
+  const copied = `mvc1:sigil:l99:int100:glory2:perk-luck3:name-Kinu ${codes}`;
+  const full = toCharacter({ code: copied });
+  assert.equal(full.classId, 'sigil');
+  assert.equal(full.name, 'Kinu');
+  assert.deepEqual(full.points, { int: 100 });
+  assert.equal(full.gear!.length, 7);
+  assert.deepEqual(toCharacter({ gear: copied }), full);
+  // A copy made with the Character window closed holds gear only.
+  assert.throws(() => toCharacter({ code: codes }), /Give a `class` and `level`. Or open your Character window/);
+  assert.equal(toCharacter({ code: codes, class: 'sigil', level: 99 }).gear!.length, 7);
+});
+
 test('sheet buttons answer privately, and Edit build round-trips through its box', async () => {
   const sheet = await playerStatsReply({ class: 'sigil', level: 99, gear: gearExport, glory: 2, perks: { luck: 3 }, name: 'Kinu' });
   const code = sheet.content.match(/`(mvc1:[^`]+)`/)![1];

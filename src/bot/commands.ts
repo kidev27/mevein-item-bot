@@ -47,14 +47,14 @@ export const playerStatsCommand = serverCommand()
   .setName('playerstats')
   .setDescription('Post a character sheet from class, level, attribute points, buffs and gear')
   .addStringOption(option => option
-    .setName('class').setDescription('Character class. Leave out when you give a code')
+    .setName('class').setDescription('Character class. Not needed when the pasted copy or code includes it')
     .addChoices(...Object.entries(character.classes).map(([id, cls]) => ({ name: cls.name, value: id }))))
   .addIntegerOption(option => option
     .setName('level').setDescription('Character level').setMinValue(1).setMaxValue(character.maxLevel))
   .addStringOption(option => option
-    .setName('gear').setDescription('Gear: a Mevein Toolkit export, or item share codes separated by spaces'))
+    .setName('gear').setDescription('Gear only: a Mevein Toolkit copy or item share codes. Replaces the gear in code'))
   .addStringOption(option => option
-    .setName('code').setDescription('Character code to load, from a sheet\'s Share code button. Other options change it'));
+    .setName('code').setDescription('Paste from Mevein Toolkit Copy, or a sheet\'s Share code. Other options change it'));
 for (const stat of character.attributes) {
   playerStatsCommand.addIntegerOption(option => option
     .setName(stat).setDescription(`Attribute points spent on ${stat.toUpperCase()}`).setMinValue(0).setMaxValue(pointsAt(character.maxLevel)));

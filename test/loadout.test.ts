@@ -45,6 +45,14 @@ test('reads a version 2 export with the mount and pet', () => {
   assert.deepEqual(pieces.slice(0, 7), parseLoadout(example));
 });
 
+test('reads the code list Copy makes, with or without the character code first', () => {
+  const expected = parseLoadout(exampleV2);
+  const codes = expected.map(piece => piece.code);
+  // The slot comes from each item, so the order doesn't matter.
+  assert.deepEqual(parseLoadout(codes.toReversed().join(' ')), expected);
+  assert.deepEqual(parseLoadout(`mvc1:sigil:l83:int246:name-legend27 ${codes.join('  ')}\n`), expected);
+});
+
 test('mount and pet bonuses calculated from their rolls match the game\'s tooltips', () => {
   // The bonus value shown in game, e.g. "+14" from "✸ STA +14  53%", for each bonus line.
   const shown = (lines: string[]) => lines.filter(line => /^[\u2726\u2738]/.test(line))
@@ -60,7 +68,10 @@ test('mount and pet bonuses calculated from their rolls match the game\'s toolti
 
 test('rejects anything that isn\'t a complete, valid export', () => {
   const rejects = (text: string, message: RegExp) => assert.throws(() => parseLoadout(text), message, text.slice(0, 60));
-  rejects('mv1:bow_17:q100:u4', /isn't a gear export/);
+  rejects('my gear', /isn't a gear export/);
+  rejects('mv1:bow_17:q100:u4 hello', /isn't a gear export/);
+  rejects('mvc1:sigil:l83:int246', /holds no gear/);
+  rejects('mv1:helmet_15:q97:u5 mv1:helmet_15:q99:u5', /Two items are in the Helmet slot/);
   rejects('{"format":"other","version":1,"equipment":[]}', /isn't a gear export/);
   rejects(JSON.stringify({ ...JSON.parse(example), version: 3 }), /version 3, and the bot reads versions 1 and 2/);
   rejects(withEquipment([]), /holds no gear/);

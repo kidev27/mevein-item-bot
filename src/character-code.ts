@@ -76,12 +76,14 @@ export function parseBuffs(text: string) {
   return buffs;
 }
 
-/** Reads gear as a Mevein Toolkit export, or as item share codes separated by spaces (blank for none). */
+/** Reads gear as Mevein Toolkit copies it, or as item share codes separated by spaces (blank for none). */
 export function parseGear(text: string): Build[] {
-  const trimmed = text.trim();
-  if (!trimmed) return [];
-  if (trimmed.startsWith('{')) return parseLoadout(trimmed).map(piece => piece.build);
-  return trimmed.split(/\s+/).map(decodeBuild);
+  return text.trim() ? parseLoadout(text).map(piece => piece.build) : [];
+}
+
+/** Reads a paste: a character code (Mevein Toolkit copies one when it could read the Character window), or gear alone. */
+export function readPaste(text: string): Partial<CharacterInput> {
+  return /^\s*mvc1:/i.test(text) ? decodeCharacter(text) : { gear: parseGear(text) };
 }
 
 /** Reads a class by ID or in-game name, such as "ninja" or "Archer". */
