@@ -142,7 +142,8 @@ export async function buildItemReply(input: BuildInput & { format?: string | nul
 // Details the command definitions can't hold, shown when a command is picked in /help.
 const helpNotes: Record<string, string> = {
   builditem: 'Start from `item`, or load a card with `code` and change it with the other options. '
-    + 'To simulate a dropped item, paste its Toolkit code in `code` and set `upgrade`, and `abyssal:True` for its Abyssal version '
+    + 'To simulate a dropped item, right-click it in Mevein and choose **Copy code** ([Mevein Toolkit](https://github.com/kidev27/mevein-toolkit)), '
+    + 'paste it in `code` and set `upgrade`, and `abyssal:True` for its Abyssal version '
     + '(or `item` to pick another item): quality, corruption, bonus rolls and jewels carry over, '
     + 'and bonus values are worked out again from the rolls. Changing `upgrade` recalculates them too. '
     + 'Every card has **Share code**, **Command** and **Stats as text** buttons; each answers only you.',
