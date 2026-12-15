@@ -101,14 +101,11 @@ test('/viewgear opens a paste box and posts one collage with every share code', 
   assert.deepEqual(file.attachment.subarray(0, 8), pngSignature);
 });
 
-test('Toolkit commands work as complete pastes and as plain option values', () => {
+test('Toolkit copies a playerstats command and plain codes for the viewgear dialog', () => {
   const command = commands.find(c => c.name === 'viewgear')!;
-  assert.equal(command.options![0].name, 'code');
-  assert.ok(!command.options![0].required);
+  assert.equal(command.options?.length ?? 0, 0);
   const gear = 'mv1:sword_15:q93:u3 mv1:helmet_15:q92:u4';
   const sheet = 'mvc1:sigil:l83:name-River ' + gear;
-  assert.deepEqual(parseLoadout('/viewgear code:' + gear), parseLoadout(gear));
-  assert.deepEqual(parseLoadout('/playerstats code:' + sheet), parseLoadout(gear));
+  assert.deepEqual(parseLoadout(gear).map(piece => piece.code), gear.split(' '));
   assert.deepEqual(readPaste('/playerstats code:' + sheet), readPaste(sheet));
-  assert.throws(() => parseLoadout('/viewgear code:'));
 });

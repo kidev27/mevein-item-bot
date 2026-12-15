@@ -4,7 +4,7 @@
 
 ## The copy
 
-Copy Character writes `/playerstats code:` followed by the character and gear. Copy Gear Only writes `/viewgear code:` followed by gear. Both parsers accept the option value alone. Running `/viewgear` without an option still opens the paste box.
+Copy Character writes `/playerstats code:` followed by the character and gear. Copy Gear Only writes just the item codes for the `/viewgear` paste box.
 
 ```text
 mvc1:sigil:l83:int246:glory2:perk-luck3:name-legend27 mv1:sword_15:q100:u7:c5:bfind@74=0.231:jsapphire+4=27 mv1:helmet_15:q97:u5:bcrit@61=0.017 mv1:mount_firewolf:u5:bsta@53=14 mv1:pet_werewolf:bint@96=10

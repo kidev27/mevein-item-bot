@@ -32,7 +32,7 @@ const notAnExport = () =>
  */
 export function parseLoadout(text: string): LoadoutPiece[] {
   if (text.length > maxLoadoutLength) throw new Error(`That export is too long: it can be at most ${maxLoadoutLength.toLocaleString('en-US')} characters.`);
-  const trimmed = undoDiscordEmoji(text).trim().replace(/^\/(?:viewgear|playerstats)\s+code:\s*/i, '');
+  const trimmed = undoDiscordEmoji(text).trim();
   if (trimmed.startsWith('{')) return parseJsonLoadout(trimmed);
   const codes = trimmed.split(/\s+/);
   // A character code starts with its class, level and points; only the item codes after it are gear.

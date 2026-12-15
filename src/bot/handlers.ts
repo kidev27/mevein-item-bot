@@ -133,7 +133,7 @@ const helpNotes: Record<string, string> = {
     + 'Use a stat name alone for any value. Only displayed bonus values count, excluding base stats, rolls and jewels. '
     + 'Pick a result to open its card and copy its share code.',
   viewgear: 'In Mevein, open your inventory and choose **Copy → Copy Gear Only** in the square beside the tool slot '
-    + '([Mevein Toolkit](https://github.com/kidev27/mevein-toolkit)). Use `/viewgear code:` or run `/viewgear` and paste into the box.',
+    + '([Mevein Toolkit](https://github.com/kidev27/mevein-toolkit)). Run `/viewgear` and paste the gear codes into the box.',
 };
 
 /** The private /help reply: every command, and a menu that shows one command's options. Built from the definitions. */
