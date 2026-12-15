@@ -15,7 +15,7 @@ export const buildItemCommand = serverCommand()
   .setName('builditem')
   .setDescription('Post an item card, from an item name or a share code')
   .addStringOption(option => option
-    .setName('item').setDescription('Item name (autocompletes). Leave out when you give a code').setAutocomplete(true))
+    .setName('item').setDescription('Item name (autocompletes). With a code: show that item as this one, e.g. its Abyssal version').setAutocomplete(true))
   .addStringOption(option => option
     .setName('code').setDescription('Share code to load, e.g. mv1:bow_17:q100:u4. Other options change it'))
   .addNumberOption(option => option

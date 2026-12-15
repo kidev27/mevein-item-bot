@@ -92,9 +92,15 @@ test('omitted options use defaults and every category renders', async () => {
 
 test('a share code loads a build, and the other options change it', async () => {
   const code = 'mv1:rod_15:q100:u0:bwis@55:bmp@53=84';
-  assert.equal((await buildReply({ code, upgrade: 5 })).content, 'Share code: `mv1:rod_15:q100:u5:bwis@55:bmp@53=84`');
+  // A copied value belongs to the upgrade it was read at; another upgrade works it out from the roll.
+  assert.equal((await buildReply({ code, upgrade: 5 })).content, 'Share code: `mv1:rod_15:q100:u5:bwis@55:bmp@53`');
+  assert.equal((await buildReply({ code, quality: 90 })).content, 'Share code: `mv1:rod_15:q90:u0:bwis@55:bmp@53=84`');
   assert.equal((await buildReply({ code, bonuses: 'STA 60%' })).content, 'Share code: `mv1:rod_15:q100:u0:bsta@60`');
-  assert.throws(() => toBuild({ item: 'bow_17', code }), /not both/);
+  // An item with a code shows the copied item as another one: quality, corruption, rolls and jewels carry over.
+  const dropped = 'mv1:sword_15:q99:u9:c1:bint@64=16:bluck@66=6:bfind@62=0.041:bcrit@90=0.028:jjade+4:jsapphire+4';
+  const abyssal = toBuild({ code: dropped, item: 'Abyssal Soulreaver', upgrade: 5 });
+  assert.equal(encodeBuild(abyssal), 'mv1:sigilsword_17:q99:u5:c1:bint@64:bluck@66:bfind@62:bcrit@90:jjade+4:jsapphire+4');
+  assert.match(rawReply(abyssal), /Min Damage \+237[\s\S]*INT \+46 64%[\s\S]*LUCK \+46 66%[\s\S]*Item Find \+39\.5% 62%[\s\S]*Critical Chance \+6\.5% 90%/);
   assert.throws(() => toBuild({}), /Give an item name/);
 });
 

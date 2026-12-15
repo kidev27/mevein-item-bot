@@ -96,17 +96,26 @@ export interface BuildInput {
   corruption?: number | null; bonuses?: string | null; jewels?: string | null;
 }
 
-/** Turns /builditem options into a build: an item from scratch, or a share code with the options given changing it. */
+/**
+ * Turns /builditem options into a build: an item from scratch, or a share code with the options given changing it.
+ * `item` with a code turns the copied item into another one, such as a dropped sword into its Abyssal version.
+ */
 export function toBuild(input: BuildInput): Build {
-  if (input.item && input.code) throw new Error('Give an item or a share code, not both.');
   if (!input.item && !input.code) throw new Error('Give an item name, or a share code in `code`.');
   const base: Build = input.code ? decodeBuild(input.code) : { id: resolveItem(input.item!).id, upgrade: 0 };
+  const id = input.item ? resolveItem(input.item).id : base.id;
+  const upgrade = input.upgrade ?? base.upgrade;
+  // A bonus value copied from a tooltip belongs to that item at that upgrade; for another item or upgrade, its roll decides it.
+  const sameItem = id === base.id && upgrade === base.upgrade;
+  const bonuses = input.bonuses ? parseBonuses(input.bonuses)
+    : sameItem ? base.bonuses : base.bonuses?.map(({ stat, roll }) => ({ stat, roll }));
   return {
     ...base,
+    id,
     quality: input.quality ?? base.quality,
-    upgrade: input.upgrade ?? base.upgrade,
+    upgrade,
     corruption: input.corruption ?? base.corruption,
-    bonuses: input.bonuses ? parseBonuses(input.bonuses) : base.bonuses,
+    bonuses,
     jewels: input.jewels ? parseJewels(input.jewels) : base.jewels,
   };
 }
@@ -120,6 +129,8 @@ export async function buildItemReply(input: BuildInput & { format?: string | nul
 // Details the command definitions can't hold, shown when a command is picked in /help.
 const helpNotes: Record<string, string> = {
   builditem: 'Start from `item`, or load a card with `code` and change it with the other options. '
+    + 'Give `item` with `code` to see the copied item as another one, such as its Abyssal version: quality, corruption, bonus rolls and jewels carry over, '
+    + 'and bonus values are worked out again from the rolls. Changing `upgrade` recalculates them too. '
     + 'Every card has **Share code**, **Command** and **Stats as text** buttons; each answers only you.',
   playerstats: 'In Mevein, open your Character window and inventory, choose **Copy → Copy Character** ([Mevein Toolkit](https://github.com/kidev27/mevein-toolkit)) '
     + 'and paste it in `code`: it holds your class, level, points, glory and gear. Add guild perks with their options. '
