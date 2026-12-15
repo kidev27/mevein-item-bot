@@ -137,4 +137,14 @@ export function searchItems(query = '', slot?: Slot) {
     && words.every(word => itemLabels.get(item.id)?.includes(word)));
 }
 
+/**
+ * The Abyssal items a piece can become: the ones naming it as a conversion parent, or for a Red piece, the Abyssal
+ * pieces of its slot and weapon type that convert from Red. Helmets and armor have one per class.
+ */
+export function abyssalVersions(item: Item) {
+  return catalog.items.filter(other => other.tier === 'Abyssal' && other.usesAbyssalScaling && (other.conversionParents
+    ? other.conversionParents.includes(item.id)
+    : item.tier === 'Red' && other.slot === item.slot && other.weapon === item.weapon));
+}
+
 export type { Stat, Line };

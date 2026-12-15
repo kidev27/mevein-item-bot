@@ -31,6 +31,8 @@ export const buildItemCommand = serverCommand()
     .setName('bonuses').setDescription('Bonus lines as shown in game, e.g. STA +19 73%, Max MP +84 55%'))
   .addStringOption(option => option
     .setName('jewels').setDescription('Jewels as shown in game, e.g. Topaz +4 (+27 DEX), Ruby +2'))
+  .addBooleanOption(option => option
+    .setName('abyssal').setDescription('Show the item in code as its Abyssal version, keeping its quality and bonus rolls'))
   .addStringOption(option => option
     .setName('format').setDescription('Post an image card (default) or the stats as text')
     .addChoices({ name: 'Image card', value: 'card' }, { name: 'Text', value: 'text' }));

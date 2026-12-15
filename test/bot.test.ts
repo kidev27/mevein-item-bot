@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  autocompleteItems, buildItemReply, cardButtonReply, cardReply, helpReply, rawReply, resolveItem, toBuild,
+  abyssalOf, autocompleteItems, buildItemReply, cardButtonReply, cardReply, helpReply, rawReply, resolveItem, toBuild,
 } from '../src/bot/handlers.ts';
 import type { BuildInput } from '../src/bot/handlers.ts';
 import { commands } from '../src/bot/commands.ts';
@@ -102,6 +102,18 @@ test('a share code loads a build, and the other options change it', async () => 
   assert.equal(encodeBuild(abyssal), 'mv1:sigilsword_17:q99:u5:c1:bint@64:bluck@66:bfind@62:bcrit@90:jjade+4:jsapphire+4');
   assert.match(rawReply(abyssal), /Min Damage \+237[\s\S]*INT \+46 64%[\s\S]*LUCK \+46 66%[\s\S]*Item Find \+39\.5% 62%[\s\S]*Critical Chance \+6\.5% 90%/);
   assert.throws(() => toBuild({}), /Give an item name/);
+  // abyssal:True picks the item: the in-game copy of a dropped Red sword, simulated as an Abyssal +5.
+  const copied = 'mv1:sword_15:q99:u0:c1:bint@64=16:bluck@66=16:bfind@62=0.041:bcrit@90=0.028';
+  assert.match(rawReply(toBuild({ code: copied })), /Crimson Dragon Blade[\s\S]*Min Damage \+108[\s\S]*INT \+16 64%/);
+  assert.equal(encodeBuild(toBuild({ code: copied, abyssal: true, upgrade: 5 })),
+    'mv1:sigilsword_17:q99:u5:c1:bint@64:bluck@66:bfind@62:bcrit@90');
+  assert.match(rawReply(toBuild({ code: copied, upgrade: 5 })), /Crimson Dragon Blade \+5/);
+  assert.equal(abyssalOf('bow_15'), 'bow_17');
+  assert.equal(abyssalOf('angel_wings_17'), 'abyss_wings_17');
+  assert.equal(abyssalOf('bow_17'), 'bow_17');
+  assert.throws(() => abyssalOf('armor_15'), /different Abyssal piece for each class[\s\S]*Abyssal Hexplate \(Dark Sigil\)/);
+  assert.throws(() => abyssalOf('sword_16'), /Jade Wyrm Blade has no Abyssal version/);
+  assert.throws(() => toBuild({ code: copied, abyssal: true, item: 'bow_17' }), /not both/);
 });
 
 test('format:Text posts the stats as public text instead of a card', async () => {

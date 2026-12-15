@@ -7,7 +7,7 @@
 - Removed `/item raw` (use `/builditem format:Text` or the **Stats as text** button), `/item view` (use `/builditem code:`) and `/item search` (the `item` option autocompletes).
 
 ### Added
-- `/builditem code:` with `item` shows the copied item as another one, for example a dropped sword as its Abyssal version at `upgrade:5`. Quality, corruption, bonus rolls and jewels carry over. Bonus values copied from a tooltip are recalculated from their rolls when the item or upgrade changes, instead of keeping the old item's numbers.
+- Simulate a dropped item: `/builditem code:<Toolkit copy> upgrade:5 abyssal:True` shows it upgraded and as its Abyssal version. `item` with a code picks another item instead, such as a class's Abyssal helmet or armor. Quality, corruption, bonus rolls and jewels carry over. Bonus values copied from a tooltip are recalculated from their rolls when the item or upgrade changes, instead of keeping the old item's numbers.
 - The character code field also accepts the full `/playerstats code:` command copied from Toolkit.
 - Tier list updates now show reviewers the previous build and stat changes. Review decisions synchronize across reviewer messages and failed deliveries retry automatically. Rejections and removals include a reason. New submissions require a character name, while ordinary sheets can stay unnamed.
 - `/tierlist` now has private page navigation, character sheets and gear collages for approved entries.

@@ -180,6 +180,7 @@ async function handle(interaction: Interaction) {
       corruption: interaction.options.getInteger('corruption'),
       bonuses: interaction.options.getString('bonuses'),
       jewels: interaction.options.getString('jewels'),
+      abyssal: interaction.options.getBoolean('abyssal'),
       format: interaction.options.getString('format'),
     }));
   } catch (error) {

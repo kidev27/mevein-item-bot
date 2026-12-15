@@ -1,6 +1,6 @@
 import { ButtonStyle, ComponentType, TextInputStyle } from 'discord.js';
 import type { APIModalInteractionResponseCallbackData } from 'discord.js';
-import { getItem, searchItems } from '../catalog.ts';
+import { abyssalVersions, catalog, getItem, searchItems } from '../catalog.ts';
 import type { Item, Slot } from '../catalog.ts';
 import { renderCard } from '../card.ts';
 import { renderCollage } from '../collage.ts';
@@ -93,7 +93,19 @@ export function rawReply(build: Build) {
 
 export interface BuildInput {
   item?: string | null; code?: string | null; quality?: number | null; upgrade?: number | null;
-  corruption?: number | null; bonuses?: string | null; jewels?: string | null;
+  corruption?: number | null; bonuses?: string | null; jewels?: string | null; abyssal?: boolean | null;
+}
+
+/** The Abyssal item a piece turns into. Throws a user-facing error when it has none, or one per class. */
+export function abyssalOf(id: string) {
+  const item = getItem(id);
+  const versions = abyssalVersions(item);
+  if (versions.length === 1) return versions[0].id;
+  // Abyssal-tier wings such as Seraphic Wings still convert into Wings of the Abyss; other Abyssal pieces stay as they are.
+  if (!versions.length && item.tier === 'Abyssal') return item.id;
+  if (!versions.length) throw new Error(`${item.name} has no Abyssal version. Only Red-tier gear, and some wings and cloaks, become Abyssal.`);
+  const names = versions.map(version => `${version.name} (${catalog.character.classes[version.characterClass ?? '']?.name ?? 'any class'})`);
+  throw new Error(`${item.name} becomes a different Abyssal piece for each class. Give \`item\` with yours instead: ${names.join(', ')}.`);
 }
 
 /**
@@ -103,7 +115,8 @@ export interface BuildInput {
 export function toBuild(input: BuildInput): Build {
   if (!input.item && !input.code) throw new Error('Give an item name, or a share code in `code`.');
   const base: Build = input.code ? decodeBuild(input.code) : { id: resolveItem(input.item!).id, upgrade: 0 };
-  const id = input.item ? resolveItem(input.item).id : base.id;
+  if (input.item && input.abyssal) throw new Error('Give `item` or `abyssal`, not both: `abyssal` picks the item for you.');
+  const id = input.item ? resolveItem(input.item).id : input.abyssal ? abyssalOf(base.id) : base.id;
   const upgrade = input.upgrade ?? base.upgrade;
   // A bonus value copied from a tooltip belongs to that item at that upgrade; for another item or upgrade, its roll decides it.
   const sameItem = id === base.id && upgrade === base.upgrade;
@@ -129,7 +142,8 @@ export async function buildItemReply(input: BuildInput & { format?: string | nul
 // Details the command definitions can't hold, shown when a command is picked in /help.
 const helpNotes: Record<string, string> = {
   builditem: 'Start from `item`, or load a card with `code` and change it with the other options. '
-    + 'Give `item` with `code` to see the copied item as another one, such as its Abyssal version: quality, corruption, bonus rolls and jewels carry over, '
+    + 'To simulate a dropped item, paste its Toolkit code in `code` and set `upgrade`, and `abyssal:True` for its Abyssal version '
+    + '(or `item` to pick another item): quality, corruption, bonus rolls and jewels carry over, '
     + 'and bonus values are worked out again from the rolls. Changing `upgrade` recalculates them too. '
     + 'Every card has **Share code**, **Command** and **Stats as text** buttons; each answers only you.',
   playerstats: 'In Mevein, open your Character window and inventory, choose **Copy → Copy Character** ([Mevein Toolkit](https://github.com/kidev27/mevein-toolkit)) '
