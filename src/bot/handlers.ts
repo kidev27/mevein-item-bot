@@ -121,7 +121,7 @@ export async function buildItemReply(input: BuildInput & { format?: string | nul
 const helpNotes: Record<string, string> = {
   builditem: 'Start from `item`, or load a card with `code` and change it with the other options. '
     + 'Every card has **Share code**, **Command** and **Stats as text** buttons; each answers only you.',
-  playerstats: 'In Mevein, open your Character window and inventory, click **Copy** ([Mevein Toolkit](https://github.com/kidev27/mevein-toolkit)) '
+  playerstats: 'In Mevein, open your Character window and inventory, choose **Copy → Copy Character** ([Mevein Toolkit](https://github.com/kidev27/mevein-toolkit)) '
     + 'and paste it in `code`: it holds your class, level, points, glory and gear. Add guild perks with their options. '
     + 'Or pick a `class` and `level` and add points, buffs and `gear` yourself. A sheet\'s **Share code** loads in `code` too; the other options change it. Every sheet has **Share code**, **View gear**, '
     + '**Edit build** and **Stats as text** buttons; each answers only you, and Edit build posts a new sheet. '
@@ -132,8 +132,8 @@ const helpNotes: Record<string, string> = {
   finditems: 'Try `/finditems item:bow bonuses:DEX 30, Critical Chance 5%`. All bonus lines must match. '
     + 'Use a stat name alone for any value. Only displayed bonus values count, excluding base stats, rolls and jewels. '
     + 'Pick a result to open its card and copy its share code.',
-  viewgear: 'In Mevein, open your inventory and click **Copy** in the square beside the tool slot '
-    + '([Mevein Toolkit](https://github.com/kidev27/mevein-toolkit)). Then run `/viewgear` and paste it.',
+  viewgear: 'In Mevein, open your inventory and choose **Copy → Copy Gear Only** in the square beside the tool slot '
+    + '([Mevein Toolkit](https://github.com/kidev27/mevein-toolkit)). Use `/viewgear code:` or run `/viewgear` and paste into the box.',
 };
 
 /** The private /help reply: every command, and a menu that shows one command's options. Built from the definitions. */

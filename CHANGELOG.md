@@ -7,6 +7,7 @@
 - Removed `/item raw` (use `/builditem format:Text` or the **Stats as text** button), `/item view` (use `/builditem code:`) and `/item search` (the `item` option autocompletes).
 
 ### Added
+- Use `/viewgear code:` with Toolkit gear or omit the option for the paste box. Both gear and character inputs accept complete copied commands.
 - Tier list updates now show reviewers the previous build and stat changes. Review decisions synchronize across reviewer messages and failed deliveries retry automatically. Rejections and removals include a reason. New submissions require a character name, while ordinary sheets can stay unnamed.
 - `/tierlist` now has private page navigation, character sheets and gear collages for approved entries.
 - `/finditems` searches equipped items from approved tier list builds with filters, private pages, item cards and share codes.

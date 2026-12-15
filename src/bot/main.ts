@@ -113,10 +113,17 @@ async function handle(interaction: Interaction) {
     }
     return;
   }
-  if (interaction.isModalSubmit() && interaction.customId === importModal.custom_id) {
+  const pasteGear = interaction.isModalSubmit() && interaction.customId === importModal.custom_id;
+  const viewGear = interaction.isChatInputCommand() && interaction.commandName === 'viewgear';
+  if (pasteGear || viewGear) {
+    const text = interaction.isModalSubmit() ? interaction.fields.getTextInputValue('loadout') : interaction.options.getString('code');
+    if (text === null) {
+      if (viewGear) await interaction.showModal(importModal);
+      return;
+    }
     let pieces;
     try {
-      pieces = parseLoadout(interaction.fields.getTextInputValue('loadout'));
+      pieces = parseLoadout(text);
     } catch (error) {
       // Problems with the paste are shown only to the person who pasted it.
       await interaction.reply({ content: error instanceof Error ? error.message : 'Something went wrong.', flags: MessageFlags.Ephemeral });
@@ -144,10 +151,6 @@ async function handle(interaction: Interaction) {
         item: options.getString('item'), slot: options.getString('slot'), quality: options.getNumber('quality'),
         upgrade: options.getInteger('upgrade'), bonuses: options.getString('bonuses'),
       }));
-      return;
-    }
-    if (interaction.commandName === 'viewgear') {
-      await interaction.showModal(importModal);
       return;
     }
     if (interaction.commandName === 'tierlist') {

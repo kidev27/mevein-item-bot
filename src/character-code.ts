@@ -83,6 +83,7 @@ export function parseGear(text: string): Build[] {
 
 /** Reads a paste: a character code (Mevein Toolkit copies one when it could read the Character window), or gear alone. */
 export function readPaste(text: string): Partial<CharacterInput> {
+  text = text.trim().replace(/^\/playerstats\s+code:\s*/i, '');
   return /^\s*mvc1:/i.test(undoDiscordEmoji(text)) ? decodeCharacter(text) : { gear: parseGear(text) };
 }
 

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { collageReply, importModal } from '../src/bot/handlers.ts';
 import { commands } from '../src/bot/commands.ts';
+import { readPaste } from '../src/character-code.ts';
 import { parseLoadout } from '../src/loadout.ts';
 import { tooltipText } from '../src/present.ts';
 import { calculateItem } from '../src/stats.ts';
@@ -98,4 +99,16 @@ test('/viewgear opens a paste box and posts one collage with every share code', 
   const [file] = reply.files;
   assert.equal(file.name, 'equipped-gear.png');
   assert.deepEqual(file.attachment.subarray(0, 8), pngSignature);
+});
+
+test('Toolkit commands work as complete pastes and as plain option values', () => {
+  const command = commands.find(c => c.name === 'viewgear')!;
+  assert.equal(command.options![0].name, 'code');
+  assert.ok(!command.options![0].required);
+  const gear = 'mv1:sword_15:q93:u3 mv1:helmet_15:q92:u4';
+  const sheet = 'mvc1:sigil:l83:name-River ' + gear;
+  assert.deepEqual(parseLoadout('/viewgear code:' + gear), parseLoadout(gear));
+  assert.deepEqual(parseLoadout('/playerstats code:' + sheet), parseLoadout(gear));
+  assert.deepEqual(readPaste('/playerstats code:' + sheet), readPaste(sheet));
+  assert.throws(() => parseLoadout('/viewgear code:'));
 });

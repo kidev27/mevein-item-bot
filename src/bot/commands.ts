@@ -37,7 +37,9 @@ export const buildItemCommand = serverCommand()
 
 export const viewGearCommand = serverCommand()
   .setName('viewgear')
-  .setDescription('Post a collage of equipped gear copied with Mevein Toolkit');
+  .setDescription('Post a collage of equipped gear copied with Mevein Toolkit')
+  .addStringOption(option => option.setName('code')
+    .setDescription('Equipped gear from Toolkit. Leave blank to open the paste box.').setMaxLength(4000));
 
 export const helpCommand = serverCommand()
   .setName('help')
