@@ -137,6 +137,29 @@ export class TierStore {
   }
 }
 
+/**
+ * Whether a build belongs in the public history: approved, then either still ranked or replaced by a later approval.
+ * Pending, rejected and removed builds, and pending builds a newer submission replaced, are left out.
+ */
+const wasApproved = (entry: TierEntry) => !!entry.reviewedAt && (entry.status === 'approved' || entry.status === 'superseded');
+
+/**
+ * The approved build that an approved build replaced. `previousId` names the build that was ranked when the update
+ * was submitted; one removed since then is skipped in favour of the build before it. `missing` is true when a record
+ * names a build that is no longer stored, so callers can say so instead of treating it as a first approval.
+ */
+export function previousApproved(entries: TierEntry[], entry: TierEntry): { entry?: TierEntry; missing: boolean } {
+  const seen = new Set([entry.id]);
+  for (let id = entry.previousId; id && !seen.has(id);) {
+    seen.add(id);
+    const found = entries.find(other => other.id === id);
+    if (!found) return { missing: true };
+    if (wasApproved(found)) return { entry: found, missing: false };
+    id = found.previousId;
+  }
+  return { missing: false };
+}
+
 /** A ranked build. `tier` is missing for builds more than the tier list's span below the class's best. */
 export interface Ranked { entry: TierEntry; result: CharacterResult; score: number; tier?: string; place: number }
 

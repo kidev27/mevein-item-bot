@@ -8,8 +8,8 @@ import { calculateCharacter } from '../src/character.ts';
 import { parseGear } from '../src/character-code.ts';
 import { findItems, findItemCard, findPage } from '../src/bot/finditems.ts';
 import { profileRows, sheetText } from '../src/character-present.ts';
-import { rankClass, rankOf, TierStore } from '../src/tierlist.ts';
-import { browseReply, decisionNotice, reviewAction, reviewedMessage, reviewMessage, tierListReply } from '../src/bot/tierlist.ts';
+import { previousApproved, rankClass, rankOf, TierStore } from '../src/tierlist.ts';
+import { approvalLines, browseReply, decisionNotice, reviewAction, reviewedMessage, reviewMessage, tierListReply } from '../src/bot/tierlist.ts';
 
 const archerGear = 'mv1:bow_17:q100:u6:bdefense@95=128:bfind@56=0.414:bdex@93=60:bcrit@95=0.071:jtopaz+4=27:jtopaz+4=27 '
   + 'mv1:helmet_15:q99:u6:bstr@86=19:bdex@77=18:bsta@87=20:bmaxdmg@55=9:jtopaz+4=27:jonyx+3=12.5 '
@@ -236,4 +236,68 @@ test('review delivery retries missing copies after restart and synchronizes the 
   await syncReviews(store(file), destinations, delivery);
   assert.deepEqual(calls.slice(3), ['message-dm:1-approved', 'message-dm:2-approved', 'message-dm:1-approved']);
   assert.equal(store(file).get(entry.id)?.reviewerId, '2');
+});
+
+test('a ranked build shows its approval date and its score change from the approved build it replaced', async () => {
+  const file = tempFile();
+  const tiers = store(file);
+  const rankedIn = (id: string, list: string) => rankClass(tiers.entries(), 'ninja', list).find(item => item.entry.id === id)!;
+  const scoreOf = (id: string, list: string) => Math.round(rankedIn(id, list).score);
+
+  // First approval: the date and the current score, nothing to compare with.
+  const first = tiers.review(tiers.submit(archer('Nova', 200), '10').id, true, '1');
+  const firstLines = approvalLines(rankedIn(first.id, 'overall'), 'overall', tiers);
+  const seconds = Math.floor(Date.parse(first.reviewedAt!) / 1000);
+  assert.deepEqual(firstLines, [`Approved <t:${seconds}:D> (<t:${seconds}:R>)`,
+    `Overall score ${scoreOf(first.id, 'overall').toLocaleString('en-US')} · first approval`]);
+
+  // Approved update: previous and current score with the signed change, for the list being browsed.
+  const update = tiers.review(tiers.submit(archer('Nova', 252), '10').id, true, '1');
+  for (const list of ['overall', 'dps', 'find']) {
+    const before = Math.round(rankClass([{ ...first, status: 'approved' }], 'ninja', list)[0].score);
+    const after = scoreOf(update.id, list);
+    const change = after - before;
+    const sign = change > 0 ? '+' : change < 0 ? '-' : '±';
+    assert.equal(approvalLines(rankedIn(update.id, list), list, tiers)[1],
+      `${list === 'overall' ? 'Overall' : list === 'dps' ? 'DPS' : 'Item Find'} score ${before.toLocaleString('en-US')} → `
+      + `${after.toLocaleString('en-US')} (${sign}${Math.abs(change).toLocaleString('en-US')})`);
+  }
+  assert.ok(scoreOf(update.id, 'dps') > Math.round(rankClass([{ ...first, status: 'approved' }], 'ninja', 'dps')[0].score));
+
+  // A rejected update stays out of the history: the ranked build still compares with the one before it,
+  // and the next approval compares with the ranked build, not the rejected one.
+  const rejected = tiers.submit(archer('Nova', 100), '10');
+  tiers.review(rejected.id, false, '1', '', 'Wrong bow');
+  assert.equal(previousApproved(tiers.entries(), update).entry?.id, first.id);
+  const later = tiers.review(tiers.submit(archer('Nova', 240), '10').id, true, '1');
+  assert.equal(previousApproved(tiers.entries(), later).entry?.id, update.id);
+  const browsed = await browseReply(`browse:select:ninja:overall:0`, later.id, tiers);
+  assert.match(browsed.content, /Approved <t:\d+:D> \(<t:\d+:R>\)\nOverall score [\d,]+ → [\d,]+ \(-[\d,]+\)/);
+  assert.doesNotMatch(browsed.content, /Wrong bow/);
+
+  // A build removed while its update waited for review is skipped; with nothing before it, that is a first approval.
+  const solo = tiers.review(tiers.submit(archer('Kite', 200), '20').id, true, '1');
+  const soloUpdate = tiers.submit(archer('Kite', 230), '20');
+  tiers.remove(solo.id, '1', 'Retired');
+  tiers.review(soloUpdate.id, true, '1');
+  assert.match(approvalLines(rankedIn(soloUpdate.id, 'overall'), 'overall', tiers)[1], /· first approval$/);
+});
+
+test('older records without an approval date or previous build show what is known', () => {
+  const file = tempFile();
+  const tiers = store(file);
+  const entry = tiers.review(tiers.submit(archer('Old', 210), '10').id, true, '1');
+  // Simulate a record from before approval dates were stored, whose previous build was lost.
+  const legacy = { ...entry, reviewedAt: undefined, previousId: 'gone' };
+  const ranked = { ...rankClass(tiers.entries(), 'ninja', 'overall')[0], entry: legacy };
+  assert.deepEqual(previousApproved(tiers.entries(), legacy), { missing: true });
+  const lines = approvalLines(ranked, 'overall', tiers);
+  assert.equal(lines[0], 'Approval date not recorded');
+  assert.match(lines[1], /^Overall score [\d,]+ · previous build not recorded$/);
+  // A previous build that no longer loads isn't scored as zero.
+  const broken = tiers.review(tiers.submit(archer('Old', 230), '10').id, true, '1');
+  const old = tiers.get(entry.id)!;
+  old.code = 'mvc1:ninja:l85 mv1:no_such_item';
+  assert.match(approvalLines(rankClass(tiers.entries(), 'ninja', 'overall').find(item => item.entry.id === broken.id)!, 'overall', tiers)[1],
+    /previous build can't be scored$/);
 });

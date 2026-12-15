@@ -3,12 +3,12 @@ import { parseLoadout } from '../loadout.ts';
 import { collageReply } from './handlers.ts';
 import { ButtonStyle, ComponentType, escapeMarkdown } from 'discord.js';
 import { catalog } from '../catalog.ts';
-import { combatStats } from '../build-score.ts';
+import { buildScores, combatStats } from '../build-score.ts';
 import { calculateCharacter } from '../character.ts';
 import { decodeCharacter } from '../character-code.ts';
 import { sheetTitle } from '../character-present.ts';
 import { renderSheet } from '../sheet.ts';
-import { listName, rankClass, rankOf, TierStore } from '../tierlist.ts';
+import { listName, previousApproved, rankClass, rankOf, TierStore } from '../tierlist.ts';
 import type { Ranked, TierEntry } from '../tierlist.ts';
 
 /**
@@ -81,6 +81,34 @@ export function tierListReply(input: BrowseInput, store = tierStore) {
   return { content: lines.join('\n'), components, allowedMentions: noMentions };
 }
 
+/**
+ * When a ranked build was approved, and how its score in the chosen list moved from the approved build it replaced.
+ * Both scores use today's weights, so the change reflects the gear and points, not a later change to the formula.
+ * Records with no approval date or a missing previous build say so rather than guessing.
+ */
+export function approvalLines(ranked: Ranked, list: string, store = tierStore) {
+  const approvedAt = Date.parse(ranked.entry.reviewedAt ?? '');
+  const seconds = Math.floor(approvedAt / 1000);
+  const lines = [Number.isFinite(approvedAt) ? `Approved <t:${seconds}:D> (<t:${seconds}:R>)` : 'Approval date not recorded'];
+  const label = `${listName(list)} score`;
+  const current = Math.round(ranked.score);
+  const previous = previousApproved(store.entries(), ranked.entry);
+  if (!previous.entry) {
+    lines.push(previous.missing ? `${label} ${whole(current)} · previous build not recorded` : `${label} ${whole(current)} · first approval`);
+    return lines;
+  }
+  let before: number;
+  try {
+    before = Math.round(buildScores(resultFor(previous.entry))[list]);
+  } catch {
+    lines.push(`${label} ${whole(current)} · previous build can't be scored`);
+    return lines;
+  }
+  const change = current - before;
+  lines.push(`${label} ${whole(before)} → ${whole(current)} (${change > 0 ? '+' : change < 0 ? '-' : '±'}${whole(Math.abs(change))})`);
+  return lines;
+}
+
 /** Recheck the stored ID on every click. A place may now belong to someone else. */
 export async function browseReply(customId: string, selection?: string, store = tierStore) {
   const [, action, cls, list, page, id] = customId.split(':');
@@ -99,7 +127,7 @@ export async function browseReply(customId: string, selection?: string, store = 
     nav(`browse:sheet:${suffix}`, 'View character sheet'), nav(`browse:gear:${suffix}`, 'View gear'),
     nav(`browse:page:${cls}:${list}:${page}`, 'Back to rankings'),
   ] }];
-  const content = `${result.class.name} · ${listName(list)} · ${line(list, ranked)}`;
+  const content = [`${result.class.name} · ${listName(list)} · ${line(list, ranked)}`, ...approvalLines(ranked, list, store)].join('\n');
   if (action === 'gear') {
     const collage = await collageReply(parseLoadout(ranked.entry.code));
     return { content, components, files: collage.files, allowedMentions: noMentions };
