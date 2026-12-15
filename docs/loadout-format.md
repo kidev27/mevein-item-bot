@@ -4,7 +4,7 @@
 
 ## The copy
 
-Copy writes one line: a character code when it could read the Character window, otherwise the gear alone.
+Copy Character writes `/playerstats code:` followed by the character and gear. Copy Gear Only writes just the item codes for the `/viewgear` paste box.
 
 ```text
 mvc1:sigil:l83:int246:glory2:perk-luck3:name-legend27 mv1:sword_15:q100:u7:c5:bfind@74=0.231:jsapphire+4=27 mv1:helmet_15:q97:u5:bcrit@61=0.017 mv1:mount_firewolf:u5:bsta@53=14 mv1:pet_werewolf:bint@96=10
@@ -12,7 +12,7 @@ mvc1:sigil:l83:int246:glory2:perk-luck3:name-legend27 mv1:sword_15:q100:u7:c5:bf
 
 - The first part, `mvc1:…`, is the character: class ID, `l` and the level, then the points put into each attribute (`str`, `sta`, `dex`, `int`, `wis`, `luck`), `glory` and the headgear tier, `perk-luck` and the guild Lucky rank, and `name-` with the URL-encoded name. Parts with nothing in them are left out. It is the same code a sheet's **Share code** button gives.
 - Then one `mv1` share code per worn item, separated by spaces, in any order. It is the same code `/builditem code:` takes. Each item's slot comes from the item, so a slot can appear once. Mounts and pets have no quality and only bonus lines: `mv1:mount_firewolf:u5:bsta@53=14`, `mv1:pet_werewolf:bint@96=10`.
-- The game fills the Character window only once it has been opened, so a copy made before that has no `mvc1` part. `/viewgear` reads either. `/playerstats` then needs `class` and `level`.
+- Copy Gear Only works with the Character window closed and has no `mvc1` part. `/viewgear` reads either. `/playerstats` then needs `class` and `level`.
 - Copy reads the Character window's English text. Guild perks other than Lucky aren't shown there, so they are set with `/playerstats` options.
 
 ## Older JSON export
