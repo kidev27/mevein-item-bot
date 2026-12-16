@@ -1,4 +1,4 @@
-# Stage 1: export the official item icons with the Playwright browser image.
+# Stage 1: export the official item icons and monster portraits with the Playwright browser image.
 # The tag matches the playwright version in package-lock.json.
 FROM mcr.microsoft.com/playwright:v1.63.0-noble AS icons
 WORKDIR /app
@@ -18,6 +18,7 @@ COPY assets assets
 COPY data data
 COPY src src
 COPY --from=icons /app/assets/items assets/items
+COPY --from=icons /app/assets/mobs assets/mobs
 # Tier list entries are kept here; mount a volume on it so they survive a rebuild.
 RUN mkdir storage && chown node:node storage
 VOLUME /app/storage

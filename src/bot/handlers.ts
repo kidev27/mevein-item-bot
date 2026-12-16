@@ -158,6 +158,8 @@ const helpNotes: Record<string, string> = {
   finditems: 'Try `/finditems item:bow bonuses:DEX 30, Critical Chance 5%`. All bonus lines must match. '
     + 'Use a stat name alone for any value. Only displayed bonus values count, excluding base stats, rolls and jewels. '
     + 'Pick a result to open its card and copy its share code.',
+  bosses: 'Alive bosses come first, then the rest by spawn time. Countdowns tick in Discord and show your own time zone. '
+    + 'Timers come from the game website\'s public status (mevein.com/status.json) when you run the command.',
   viewgear: 'In Mevein, open your inventory and choose **Copy → Copy Gear Only** in the square beside the tool slot '
     + '([Mevein Toolkit](https://github.com/kidev27/mevein-toolkit)). Run `/viewgear` and paste the gear codes into the box.',
 };

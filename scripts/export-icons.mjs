@@ -1,4 +1,5 @@
-// Exports official item icons by running the public Mevein wiki's own icon renderer in headless Chromium.
+// Exports official item icons, and monster portraits for /bosses, by running the public Mevein wiki's own renderer
+// in headless Chromium.
 // Usage: npm run icons [-- --size 128]
 // Requires a Chromium for Playwright (`npx playwright install chromium`) and network access to mevein.com.
 import { createHash } from 'node:crypto';
@@ -13,7 +14,9 @@ if (!Number.isInteger(size) || size < 16 || size > 512) throw new Error('--size 
 const catalog = JSON.parse(readFileSync(new URL('../data/catalog.json', import.meta.url), 'utf8'));
 const ids = catalog.items.map(item => item.id);
 const outDir = new URL('../assets/items/', import.meta.url);
+const mobDir = new URL('../assets/mobs/', import.meta.url);
 mkdirSync(outDir, { recursive: true });
+mkdirSync(mobDir, { recursive: true });
 
 const pageUrl = 'https://mevein.com/wiki/items';
 
@@ -30,8 +33,14 @@ if (!scriptPath) throw new Error('The wiki page no longer loads /wiki.js. Review
 const rendererUrl = new URL(scriptPath, pageUrl).href;
 const renderer = await download(rendererUrl);
 const rendererSha256 = createHash('sha256').update(renderer).digest('hex');
-const canvases = ids.map(id =>
-  `<canvas data-item="${id}" width="${size}" height="${size}" style="width:${size}px;height:${size}px"></canvas>`).join('');
+// Monster ids and names, read from the renderer's monster table: the first id with a name is the one drawn for it.
+const mobs = {};
+for (const [, id, name] of renderer.toString('utf8').matchAll(/([a-z0-9_]+):\{kind:"[^"]*",name:"([^"]*)"/g)) {
+  if (!Object.values(mobs).includes(name)) mobs[id] = name;
+}
+if (!Object.keys(mobs).length) console.log('No monster table found in the renderer; /bosses will show no portraits.');
+const canvas = (kind, id) => `<canvas data-${kind}="${id}" width="${size}" height="${size}" style="width:${size}px;height:${size}px"></canvas>`;
+const canvases = ids.map(id => canvas('item', id)).join('') + Object.keys(mobs).map(id => canvas('mob', id)).join('');
 const pageHtml = html.replace('</body>', `<div id="icon-export">${canvases}</div></body>`);
 
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
@@ -46,16 +55,16 @@ try {
   await page.goto(pageUrl, { waitUntil: 'load' });
   await page.waitForTimeout(500);
   const icons = await page.evaluate(() => Object.fromEntries(
-    [...document.querySelectorAll('#icon-export canvas[data-item]')].map(canvas => {
+    [...document.querySelectorAll('#icon-export canvas')].map(canvas => {
       const ctx = canvas.getContext('2d');
       const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
       const drawn = pixels.some((value, index) => index % 4 === 3 && value > 0);
-      return [canvas.dataset.item, drawn ? canvas.toDataURL('image/png') : null];
+      return [canvas.dataset.item ? 'item:' + canvas.dataset.item : 'mob:' + canvas.dataset.mob, drawn ? canvas.toDataURL('image/png') : null];
     })));
   const missing = [];
   for (const id of ids) {
-    if (!icons[id]) { missing.push(id); continue; }
-    writeFileSync(new URL(`${id}.png`, outDir), Buffer.from(icons[id].split(',')[1], 'base64'));
+    if (!icons['item:' + id]) { missing.push(id); continue; }
+    writeFileSync(new URL(`${id}.png`, outDir), Buffer.from(icons['item:' + id].split(',')[1], 'base64'));
   }
   writeFileSync(new URL('manifest.json', outDir), `${JSON.stringify({
     source: pageUrl, renderer: rendererUrl, rendererSha256, size,
@@ -63,6 +72,14 @@ try {
   }, null, 2)}\n`);
   console.log(`Exported ${ids.length - missing.length} of ${ids.length} icons at ${size}px from ${rendererUrl}.`);
   if (missing.length) console.log(`No icon drawn for: ${missing.join(', ')}`);
+  const drawnMobs = Object.fromEntries(Object.entries(mobs).filter(([id]) => icons['mob:' + id]));
+  for (const id of Object.keys(drawnMobs)) {
+    writeFileSync(new URL(`${id}.png`, mobDir), Buffer.from(icons['mob:' + id].split(',')[1], 'base64'));
+  }
+  writeFileSync(new URL('manifest.json', mobDir), `${JSON.stringify({
+    source: pageUrl, renderer: rendererUrl, rendererSha256, size, mobs: drawnMobs,
+  }, null, 2)}\n`);
+  console.log(`Exported ${Object.keys(drawnMobs).length} of ${Object.keys(mobs).length} monster portraits.`);
 } finally {
   await browser.close();
 }

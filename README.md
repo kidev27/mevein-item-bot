@@ -16,7 +16,7 @@ Use Node.js 24 or newer.
 ```sh
 npm ci
 npx playwright install chromium   # one-time, for the icon export
-npm run icons                     # exports official icons to assets/items/
+npm run icons                     # exports official icons to assets/items/ and boss portraits to assets/mobs/
 npm test
 ```
 
@@ -71,6 +71,7 @@ Commands registered to a test server appear immediately. If you leave `DISCORD_G
 | `/tierlist` | Shows the verified builds of each class, ranked F to SSS, by `list`: Overall (default; damage and survival), DPS or Item Find. Pick a `class` to filter the rankings. Browse pages or choose a character to see when its build was approved and how its score in that list changed from its previous approved build, and to open **View character sheet** and **View gear** privately. **Back to rankings** restores your page and filters. |
 | `/finditems` | Privately browse gear from current approved tier list builds. Try `/finditems item:bow bonuses:DEX 30, Critical Chance 5%`. Filter by name, ID, weapon type, slot, minimum quality or upgrade. Each comma-separated bonus must meet its minimum displayed value (omit the number for any value). Base stats, roll percentages and jewels are excluded. Pick a result for its card and share code. |
 | `/viewgear` | Opens a box to paste gear copied with **Copy → Copy Gear Only** of [Mevein Toolkit](https://github.com/kidev27/mevein-toolkit), then posts a collage of the equipped gear with each item's share code. See the [loadout format](docs/loadout-format.md). |
+| `/bosses` | Posts the world boss timers from the game website's public status ([mevein.com/status.json](https://mevein.com/status.json)), one entry per boss with its portrait. Alive bosses come first, then the rest by spawn time. Countdowns tick live in Discord, in each reader's time zone. Portraits are drawn by the wiki's renderer with the item icons (`npm run icons`); without them the timers still show. |
 | `/help` | Lists the commands, with a menu that shows each one's options. Only you see it. It is built from the command definitions, so it stays current. |
 
 Every card has three buttons: **Share code**, **Command** (a `/builditem` command that posts the same card) and **Stats as text**. Each replies only to the person who clicks it, as plain text they can copy. To post the stats as text for everyone, use `/builditem format:Text`.

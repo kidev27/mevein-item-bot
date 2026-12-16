@@ -3,6 +3,7 @@ import { findItemCard, findPage } from './finditems.ts';
 import { Client, Events, GatewayIntentBits, MessageFlags } from 'discord.js';
 import type { ButtonInteraction, Interaction } from 'discord.js';
 import { discordEnv } from './env.ts';
+import { bossesReply, fetchBosses } from '../bosses.ts';
 import { autocompleteItems, buildItemReply, cardButtonReply, collageReply, helpReply, importModal } from './handlers.ts';
 import { parseLoadout } from '../loadout.ts';
 import { characterFromEdit, codeFromSheet, editModal, editModalId, playerStatsReply, sheetButtonReply, sheetReply } from './playerstats.ts';
@@ -152,6 +153,16 @@ async function handle(interaction: Interaction) {
     }
     if (interaction.commandName === 'tierlist') {
       await interaction.reply(tierListReply({ class: interaction.options.getString('class'), list: interaction.options.getString('list') }));
+      return;
+    }
+    if (interaction.commandName === 'bosses') {
+      await interaction.deferReply();
+      try {
+        await interaction.editReply(bossesReply(await fetchBosses()));
+      } catch (error) {
+        await interaction.deleteReply().catch(() => undefined);
+        await interaction.followUp({ content: error instanceof Error ? error.message : 'Something went wrong.', flags: MessageFlags.Ephemeral });
+      }
       return;
     }
     if (interaction.commandName === 'help') {

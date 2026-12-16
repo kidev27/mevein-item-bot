@@ -100,4 +100,8 @@ export const findItemsCommand = serverCommand()
   .addIntegerOption(o => o.setName('upgrade').setDescription('Minimum upgrade level').setMinValue(0).setMaxValue(maxUpgrade))
   .addStringOption(o => o.setName('bonuses').setDescription('Required bonus lines and minimum displayed values, e.g. DEX 30, Critical Chance 5%').setMaxLength(200));
 
-export const commands = [buildItemCommand, playerStatsCommand, tierListCommand, viewGearCommand, findItemsCommand, helpCommand].map(command => command.toJSON());
+export const bossesCommand = serverCommand()
+  .setName('bosses')
+  .setDescription('Show world boss timers from mevein.com, with each boss\'s portrait');
+
+export const commands = [buildItemCommand, playerStatsCommand, tierListCommand, viewGearCommand, findItemsCommand, bossesCommand, helpCommand].map(command => command.toJSON());
