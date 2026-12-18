@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Mevein smith tracker (staging)
-// @version      1.3
+// @version      1.4
 // @description  Logs every blacksmith upgrade you make and shows the observed success rates. Only watches; sends nothing.
 // @match        https://staging.mevein.com/*
 // @run-at       document-start
@@ -8,6 +8,7 @@
 // ==/UserScript==
 
 // Versions: 1.0 first tracker · 1.1 readable buttons · 1.2 right + when clicking fast (queue + inventory updates) · 1.3 button colours set on the buttons themselves
+// · 1.4 skip clicks the server never answers (on a +9 item, or still unanswered after 3 s)
 
 // How it works: the game sends {t:"upgrade", ref, charm, wisdom} when you press Upgrade and the server
 // answers {t:"smith", ok}, in order. The server's {t:"inv"} updates hold the item's +.
@@ -18,7 +19,7 @@
 // Tries are kept in this browser (localStorage). Export saves them as JSONL for `npm run smith -- rates`.
 (() => {
   // Keep in step with @version above; the panel shows it.
-  const VERSION = '1.3';
+  const VERSION = '1.4';
   const KEY = 'smithTracker';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) ?? '[]'); } catch { return []; } };
   const save = list => localStorage.setItem(KEY, JSON.stringify(list));
@@ -26,6 +27,20 @@
   const queue = [];        // tries sent, waiting for their result, oldest first
   const known = new Map(); // ref -> { id, plus } as the server will have it after the tries in flight
   let inv = null;          // the last inventory update: { bag, eq }
+  let skipped = 0;         // clicks not counted: the server never answered them
+  const MAX_PLUS = 9, NO_ANSWER_MS = 3000;
+
+  // Forget what is in flight and read the + from the server again.
+  function resync(dropped) {
+    skipped += dropped;
+    queue.length = 0;
+    known.clear();
+  }
+  // A click with no answer for 3 s never will get one (the server ignored it).
+  setInterval(() => {
+    const stale = queue.filter(q => performance.now() - q.sentAt > NO_ANSWER_MS).length;
+    if (stale && stale === queue.length) { resync(stale); draw(); }
+  }, 1000);
 
   const invItem = ref => (typeof ref === 'number' ? inv?.bag?.[ref] : inv?.eq?.[ref]) ?? null;
   // Fallback when no inventory update was seen yet: the anvil shows "Name +7", with no suffix at +0.
@@ -48,7 +63,9 @@
       const item = invItem(msg.ref);
       known.set(msg.ref, { id: item?.id, plus: item ? item.plus ?? 0 : anvilPlus() });
     }
-    queue.push({ ref: msg.ref, charm: !!msg.charm, wisdom: !!msg.wisdom, smith: readSmith() });
+    // At +9 the server ignores the click (the button greys out only once the anvil redraws).
+    if (known.get(msg.ref).plus >= MAX_PLUS) { skipped++; draw(); return; }
+    queue.push({ ref: msg.ref, charm: !!msg.charm, wisdom: !!msg.wisdom, smith: readSmith(), sentAt: performance.now() });
     draw();
   }
 
@@ -67,10 +84,14 @@
         if (queue.length === 0) known.clear(); // settled: read the + from the server again next time
       }
       if (m?.t !== 'smith') continue;
-      const tried = queue.shift();
+      // Clicks that reached an item already at +9 got no answer: this result is for the next one.
+      let tried;
+      while ((tried = queue.shift()) && (known.get(tried.ref)?.plus ?? 0) >= MAX_PLUS) skipped++;
       if (!tried) continue; // a result for a try sent before the script started
       const state = known.get(tried.ref) ?? { plus: anvilPlus() };
       const plus = state.plus, { dropFrom, breakFrom } = rules();
+      // Out of step (a click got no answer): drop what is in flight rather than log a wrong +.
+      if (plus < 0 || plus >= MAX_PLUS) { resync(queue.length + 1); draw(); continue; }
       if (m.ok) { state.plus = plus + 1; log(tried, plus, 'ok'); continue; }
       if (plus >= dropFrom) state.plus = plus - 1;
       if (plus < breakFrom || tried.wisdom) { log(tried, plus, 'fail'); continue; }
@@ -120,7 +141,7 @@
     const last = all.at(-1);
     body.innerHTML = all.length
       ? `<table><tr><th>Step</th><th>Bless</th><th>OK</th><th>Rate</th><th>95% range</th><th>Broke</th></tr>${rows}</table>
-         <div>${all.length} tries · last: +${last.plus} ${last.outcome}${queue.length ? ` · ${queue.length} waiting` : ''}</div>`
+         <div>${all.length} tries · last: +${last.plus} ${last.outcome}${queue.length ? ` · ${queue.length} waiting` : ''}${skipped ? ` · ${skipped} unanswered skipped` : ''}</div>`
       : '<div>Upgrade at a blacksmith: every try is logged here.</div>';
   }
 
