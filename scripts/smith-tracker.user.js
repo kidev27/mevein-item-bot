@@ -6,22 +6,29 @@
 // @grant        none
 // ==/UserScript==
 
-// How it works: the game sends {t:"upgrade", charm, wisdom} when you press Upgrade and the server
-// answers {t:"smith", ok}. The anvil panel shows the item (with its +) and which smith you are at.
-// A failed try counts as "broke" when the item is gone from the anvil afterwards.
+// How it works: the game sends {t:"upgrade", ref, charm, wisdom} when you press Upgrade and the server
+// answers {t:"smith", ok}, in order. The server's {t:"inv"} updates hold the item's +.
+// Clicks can outrun the replies, so the script keeps the tries in flight in a queue and works out each
+// item's + itself: from the last inventory update while nothing is in flight, then step by step from
+// each result (+1 on success; -1 on a failure from the drop threshold up).
+// A failed try counts as "broke" when the item is gone from its slot afterwards.
 // Tries are kept in this browser (localStorage). Export saves them as JSONL for `npm run smith -- rates`.
 (() => {
   const KEY = 'smithTracker';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) ?? '[]'); } catch { return []; } };
   const save = list => localStorage.setItem(KEY, JSON.stringify(list));
   const text = id => document.getElementById(id)?.textContent ?? '';
-  let pending = null;
+  const queue = [];        // tries sent, waiting for their result, oldest first
+  const known = new Map(); // ref -> { id, plus } as the server will have it after the tries in flight
+  let inv = null;          // the last inventory update: { bag, eq }
 
-  // The item name as the anvil shows it: "Name +7", with no suffix at +0.
-  const readAnvil = () => {
-    const name = text('smith-name').trim();
-    const match = name.match(/^(.*?) \+(\d+)$/);
-    return match ? { base: match[1], plus: Number(match[2]) } : { base: name, plus: 0 };
+  const invItem = ref => (typeof ref === 'number' ? inv?.bag?.[ref] : inv?.eq?.[ref]) ?? null;
+  // Fallback when no inventory update was seen yet: the anvil shows "Name +7", with no suffix at +0.
+  const anvilPlus = () => Number(text('smith-name').trim().match(/ \+(\d+)$/)?.[1] ?? 0);
+  // The anvil note gives this server's thresholds: "Failing at +3+ drops it a level; from +5 it can break."
+  const rules = () => {
+    const note = text('smith-note');
+    return { dropFrom: Number(note.match(/at \+(\d+)\+/)?.[1] ?? 3), breakFrom: Number(note.match(/from \+(\d+)/)?.[1] ?? 7) };
   };
   // Only the Spire and Guild smiths add a note; town smiths and Hadrin have none.
   const readSmith = () => {
@@ -32,24 +39,42 @@
   function sent(raw) {
     let msg; try { msg = JSON.parse(raw); } catch { return; }
     if (msg?.t !== 'upgrade') return;
-    const anvil = readAnvil();
-    pending = { plus: anvil.plus, base: anvil.base, charm: !!msg.charm, wisdom: !!msg.wisdom, smith: readSmith() };
+    if (!known.has(msg.ref)) {
+      const item = invItem(msg.ref);
+      known.set(msg.ref, { id: item?.id, plus: item ? item.plus ?? 0 : anvilPlus() });
+    }
+    queue.push({ ref: msg.ref, charm: !!msg.charm, wisdom: !!msg.wisdom, smith: readSmith() });
+    draw();
+  }
+
+  function log(tried, plus, outcome) {
+    const all = load();
+    all.push({ plus, outcome, charm: tried.charm, wisdom: tried.wisdom, smith: tried.smith, at: new Date().toISOString() });
+    save(all); draw();
   }
 
   function received(raw) {
     let msg; try { msg = JSON.parse(raw); } catch { return; }
     const list = msg?.t === 'b' && Array.isArray(msg.m) ? msg.m : [msg];
-    const result = list.find(m => m?.t === 'smith');
-    if (!result || !pending) return;
-    const tried = pending; pending = null;
-    const log = outcome => {
-      const all = load();
-      all.push({ plus: tried.plus, outcome, charm: tried.charm, wisdom: tried.wisdom, smith: tried.smith, at: new Date().toISOString() });
-      save(all); draw();
-    };
-    if (result.ok) return log('ok');
-    // Wait for the anvil to redraw: a broken item is no longer on it.
-    setTimeout(() => log(readAnvil().base === tried.base ? 'fail' : 'broke'), 800);
+    for (const m of list) {
+      if (m?.t === 'inv') {
+        inv = { bag: m.bag, eq: m.eq };
+        if (queue.length === 0) known.clear(); // settled: read the + from the server again next time
+      }
+      if (m?.t !== 'smith') continue;
+      const tried = queue.shift();
+      if (!tried) continue; // a result for a try sent before the script started
+      const state = known.get(tried.ref) ?? { plus: anvilPlus() };
+      const plus = state.plus, { dropFrom, breakFrom } = rules();
+      if (m.ok) { state.plus = plus + 1; log(tried, plus, 'ok'); continue; }
+      if (plus >= dropFrom) state.plus = plus - 1;
+      if (plus < breakFrom || tried.wisdom) { log(tried, plus, 'fail'); continue; }
+      // It may have broken: look at its slot once the inventory update is in (logged a moment later).
+      setTimeout(() => {
+        const now = invItem(tried.ref);
+        log(tried, plus, now && (!state.id || now.id === state.id) ? 'fail' : 'broke');
+      }, 800);
+    }
   }
 
   // Watch the game's socket without changing what it sends or gets.
@@ -90,7 +115,7 @@
     const last = all.at(-1);
     body.innerHTML = all.length
       ? `<table><tr><th>Step</th><th>Bless</th><th>OK</th><th>Rate</th><th>95% range</th><th>Broke</th></tr>${rows}</table>
-         <div>${all.length} tries · last: +${last.plus} ${last.outcome}${pending ? ' · waiting…' : ''}</div>`
+         <div>${all.length} tries · last: +${last.plus} ${last.outcome}${queue.length ? ` · ${queue.length} waiting` : ''}</div>`
       : '<div>Upgrade at a blacksmith: every try is logged here.</div>';
   }
 
