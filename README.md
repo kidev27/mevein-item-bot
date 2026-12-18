@@ -122,6 +122,8 @@ npm run smith -- rates                   # add --by-smith to split by smith
 npm run smith -- undo                    # remove the last try
 ```
 
+To log tries automatically while you play on staging, install `scripts/smith-tracker.user.js` in a userscript manager (Tampermonkey or Violentmonkey). It only watches the game's messages: every upgrade is logged as it happens, and a panel in the corner shows the rates. **Export** saves the tries as `smith-tracker.jsonl`, which the commands above can read with `SMITH_TRACKER=path/to/smith-tracker.jsonl npm run smith -- rates --by-smith`.
+
 Tries are saved to `storage/smith-tracker.jsonl` (set `SMITH_TRACKER` for another file). The 95% range shows how sure a rate is: it narrows as you log more tries.
 
 ## Data and accuracy
