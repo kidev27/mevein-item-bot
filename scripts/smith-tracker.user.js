@@ -1,13 +1,13 @@
 // ==UserScript==
 // @name         Mevein smith tracker (staging)
-// @version      1.2
+// @version      1.3
 // @description  Logs every blacksmith upgrade you make and shows the observed success rates. Only watches; sends nothing.
 // @match        https://staging.mevein.com/*
 // @run-at       document-start
 // @grant        none
 // ==/UserScript==
 
-// Versions: 1.0 first tracker · 1.1 readable buttons · 1.2 right + when clicking fast (queue + inventory updates)
+// Versions: 1.0 first tracker · 1.1 readable buttons · 1.2 right + when clicking fast (queue + inventory updates) · 1.3 button colours set on the buttons themselves
 
 // How it works: the game sends {t:"upgrade", ref, charm, wisdom} when you press Upgrade and the server
 // answers {t:"smith", ok}, in order. The server's {t:"inv"} updates hold the item's +.
@@ -18,7 +18,7 @@
 // Tries are kept in this browser (localStorage). Export saves them as JSONL for `npm run smith -- rates`.
 (() => {
   // Keep in step with @version above; the panel shows it.
-  const VERSION = '1.2';
+  const VERSION = '1.3';
   const KEY = 'smithTracker';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) ?? '[]'); } catch { return []; } };
   const save = list => localStorage.setItem(KEY, JSON.stringify(list));
@@ -138,6 +138,9 @@
       <button data-a="export">Export</button><button data-a="undo">Undo</button><button data-a="clear">Clear</button></div><div data-body></div>
       <style>#smith-tracker button{all:unset;cursor:pointer;padding:1px 7px;border-radius:4px;background:#3a3f4b !important;color:#eee !important;font:11px/16px system-ui,sans-serif}#smith-tracker button:hover{background:#4d5463 !important}[data-body] table{border-collapse:collapse;margin-top:4px;color:inherit;font:inherit}[data-body] td,[data-body] th{padding:1px 5px;text-align:right;white-space:nowrap}[data-body] td:first-child{text-align:left}</style>`;
     body = panel.querySelector('[data-body]');
+    // Inline !important styles win over any game stylesheet.
+    const look = { all: 'unset', cursor: 'pointer', padding: '1px 7px', 'border-radius': '4px', background: '#3a3f4b', color: '#eee', font: '11px/16px system-ui,sans-serif' };
+    for (const button of panel.querySelectorAll('button')) for (const [k, v] of Object.entries(look)) button.style.setProperty(k, v, 'important');
     panel.addEventListener('click', e => {
       const a = e.target.dataset?.a;
       if (a === 'toggle') { open = !open; body.style.display = open ? '' : 'none'; }
