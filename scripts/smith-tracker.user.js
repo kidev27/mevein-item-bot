@@ -1,10 +1,13 @@
 // ==UserScript==
 // @name         Mevein smith tracker (staging)
+// @version      1.2
 // @description  Logs every blacksmith upgrade you make and shows the observed success rates. Only watches; sends nothing.
 // @match        https://staging.mevein.com/*
 // @run-at       document-start
 // @grant        none
 // ==/UserScript==
+
+// Versions: 1.0 first tracker · 1.1 readable buttons · 1.2 right + when clicking fast (queue + inventory updates)
 
 // How it works: the game sends {t:"upgrade", ref, charm, wisdom} when you press Upgrade and the server
 // answers {t:"smith", ok}, in order. The server's {t:"inv"} updates hold the item's +.
@@ -14,6 +17,8 @@
 // A failed try counts as "broke" when the item is gone from its slot afterwards.
 // Tries are kept in this browser (localStorage). Export saves them as JSONL for `npm run smith -- rates`.
 (() => {
+  // Keep in step with @version above; the panel shows it.
+  const VERSION = '1.2';
   const KEY = 'smithTracker';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) ?? '[]'); } catch { return []; } };
   const save = list => localStorage.setItem(KEY, JSON.stringify(list));
@@ -129,7 +134,7 @@
     panel = document.createElement('div');
     panel.id = 'smith-tracker';
     panel.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:2147483001;background:rgba(15,15,20,.9);color:#eee;font:12px/1.4 system-ui,sans-serif;padding:6px 8px;border-radius:6px;max-width:360px';
-    panel.innerHTML = `<div style="display:flex;gap:6px;align-items:center"><b style="flex:1;cursor:pointer" data-a="toggle">Smith rates</b>
+    panel.innerHTML = `<div style="display:flex;gap:6px;align-items:center"><b style="flex:1;cursor:pointer" data-a="toggle">Smith rates <span style="opacity:.6;font-weight:400">v${VERSION}</span></b>
       <button data-a="export">Export</button><button data-a="undo">Undo</button><button data-a="clear">Clear</button></div><div data-body></div>
       <style>#smith-tracker button{all:unset;cursor:pointer;padding:1px 7px;border-radius:4px;background:#3a3f4b !important;color:#eee !important;font:11px/16px system-ui,sans-serif}#smith-tracker button:hover{background:#4d5463 !important}[data-body] table{border-collapse:collapse;margin-top:4px;color:inherit;font:inherit}[data-body] td,[data-body] th{padding:1px 5px;text-align:right;white-space:nowrap}[data-body] td:first-child{text-align:left}</style>`;
     body = panel.querySelector('[data-body]');
