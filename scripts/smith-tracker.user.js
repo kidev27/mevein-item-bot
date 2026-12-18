@@ -102,10 +102,11 @@
 
   function mount() {
     panel = document.createElement('div');
+    panel.id = 'smith-tracker';
     panel.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:2147483001;background:rgba(15,15,20,.9);color:#eee;font:12px/1.4 system-ui,sans-serif;padding:6px 8px;border-radius:6px;max-width:360px';
     panel.innerHTML = `<div style="display:flex;gap:6px;align-items:center"><b style="flex:1;cursor:pointer" data-a="toggle">Smith rates</b>
       <button data-a="export">Export</button><button data-a="undo">Undo</button><button data-a="clear">Clear</button></div><div data-body></div>
-      <style>[data-body] table{border-collapse:collapse;margin-top:4px;color:inherit;font:inherit}[data-body] td,[data-body] th{padding:1px 5px;text-align:right;white-space:nowrap}[data-body] td:first-child{text-align:left}</style>`;
+      <style>#smith-tracker button{all:unset;cursor:pointer;padding:1px 7px;border-radius:4px;background:#3a3f4b !important;color:#eee !important;font:11px/16px system-ui,sans-serif}#smith-tracker button:hover{background:#4d5463 !important}[data-body] table{border-collapse:collapse;margin-top:4px;color:inherit;font:inherit}[data-body] td,[data-body] th{padding:1px 5px;text-align:right;white-space:nowrap}[data-body] td:first-child{text-align:left}</style>`;
     body = panel.querySelector('[data-body]');
     panel.addEventListener('click', e => {
       const a = e.target.dataset?.a;
