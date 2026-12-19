@@ -7,7 +7,7 @@ import { bossesReply, fetchBosses } from '../bosses.ts';
 import { autocompleteItems, buildItemReply, cardButtonReply, collageReply, helpReply, importModal } from './handlers.ts';
 import { parseLoadout } from '../loadout.ts';
 import { characterFromEdit, codeFromSheet, editModal, editModalId, playerStatsReply, sheetButtonReply, sheetReply } from './playerstats.ts';
-import { browseReply, tierConfig, tierListReply, tierStore } from './tierlist.ts';
+import { browseReply, playerChoices, playerGearReply, tierConfig, tierListReply, tierStore } from './tierlist.ts';
 import { calculateCharacter } from '../character.ts';
 import { decodeCharacter } from '../character-code.ts';
 import { sheetPerks } from '../character.ts';
@@ -49,6 +49,10 @@ async function handle(interaction: Interaction) {
     } catch (error) {
       await interaction.editReply({ content: error instanceof Error ? error.message : 'Search failed.', components: [] });
     }
+    return;
+  }
+  if (interaction.isAutocomplete() && interaction.commandName === 'viewgear') {
+    await interaction.respond(playerChoices(interaction.options.getFocused()));
     return;
   }
   if (interaction.isAutocomplete() && interaction.commandName === 'builditem') {
@@ -148,7 +152,18 @@ async function handle(interaction: Interaction) {
       return;
     }
     if (interaction.commandName === 'viewgear') {
-      await interaction.showModal(importModal);
+      const player = interaction.options.getString('player');
+      if (!player) {
+        await interaction.showModal(importModal);
+        return;
+      }
+      await interaction.deferReply();
+      try {
+        await interaction.editReply(await playerGearReply(player));
+      } catch (error) {
+        await interaction.deleteReply().catch(() => undefined);
+        await interaction.followUp({ content: error instanceof Error ? error.message : 'Something went wrong.', flags: MessageFlags.Ephemeral });
+      }
       return;
     }
     if (interaction.commandName === 'tierlist') {
