@@ -3,7 +3,7 @@ import type { ButtonInteraction, Client, ModalSubmitInteraction, APIModalInterac
 import type { TierStore, TierEntry } from '../tierlist.ts';
 import { decisionNotice, isReviewer, reviewAction, reviewedMessage, reviewMessage, tierConfig, tierStore } from './tierlist.ts';
 import { parseLoadout } from '../loadout.ts';
-import { collageReply } from './handlers.ts';
+import { collageReply, userMessage } from './handlers.ts';
 
 interface Delivery {
   send(destination: string, entry: TierEntry): Promise<string>;
@@ -122,7 +122,7 @@ export async function handleReview(interaction: ButtonInteraction | ModalSubmitI
     }).catch(() => null);
     await interaction.editReply(`Decision saved. ${sent ? 'Submitter notified.' : 'Could not DM the submitter.'}`);
   } catch (error) {
-    const content = error instanceof Error ? error.message : 'Review failed.';
+    const content = userMessage(error, 'Review failed. Try again in a moment.');
     if (interaction.deferred) await interaction.editReply({ content });
     else await interaction.reply({ content, flags });
   }

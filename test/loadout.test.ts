@@ -88,7 +88,12 @@ test('rejects anything that isn\'t a complete, valid export', () => {
 
 test('/viewgear opens a paste box and posts one collage with every share code', async () => {
   assert.ok(commands.some(command => command.name === 'viewgear'));
-  assert.equal(importModal.title.length <= 45, true);
+  // Discord refuses the whole dialog if any of these is too long.
+  assert.ok(importModal.title.length <= 45);
+  for (const input of importModal.components.flatMap(row => (row as unknown as { components: { label: string; placeholder?: string }[] }).components)) {
+    assert.ok(input.label.length <= 45, `label: ${input.label.length}`);
+    assert.ok((input.placeholder ?? '').length <= 100, `placeholder: ${input.placeholder?.length}`);
+  }
   const reply = await collageReply(parseLoadout(example));
   assert.ok(reply.content.length <= 2000);
   assert.match(reply.content, /^\*\*Equipped gear\*\*\nWeapon: Crimson Dragon Blade \+7 · `mv1:sword_15:q100:u7:c5:/);

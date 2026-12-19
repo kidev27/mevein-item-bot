@@ -4,7 +4,7 @@ import { Client, Events, GatewayIntentBits, MessageFlags } from 'discord.js';
 import type { ButtonInteraction, Interaction } from 'discord.js';
 import { discordEnv } from './env.ts';
 import { bossesReply, fetchBosses } from '../bosses.ts';
-import { autocompleteItems, buildItemReply, cardButtonReply, collageReply, helpReply, importModal } from './handlers.ts';
+import { autocompleteItems, buildItemReply, cardButtonReply, collageReply, helpReply, importModal, userMessage } from './handlers.ts';
 import { parseLoadout } from '../loadout.ts';
 import { characterFromEdit, codeFromSheet, editModal, editModalId, playerStatsReply, sheetButtonReply, sheetReply } from './playerstats.ts';
 import { browseReply, playerChoices, playerGearReply, tierConfig, tierListReply, tierStore } from './tierlist.ts';
@@ -37,7 +37,7 @@ async function handle(interaction: Interaction) {
     try {
       await interaction.editReply(await findItemCard(tierStore, interaction.values[0]));
     } catch (error) {
-      await interaction.editReply(error instanceof Error ? error.message : 'Could not load this card.');
+      await interaction.editReply(userMessage(error, 'Could not load this card.'));
     }
     return;
   }
@@ -47,7 +47,7 @@ async function handle(interaction: Interaction) {
     try {
       await interaction.editReply(findPage(tierStore, id, Number(page)));
     } catch (error) {
-      await interaction.editReply({ content: error instanceof Error ? error.message : 'Search failed.', components: [] });
+      await interaction.editReply({ content: userMessage(error, 'Search failed.'), components: [] });
     }
     return;
   }
@@ -64,7 +64,7 @@ async function handle(interaction: Interaction) {
     try {
       content = cardButtonReply(interaction.customId, interaction.message.content);
     } catch (error) {
-      content = error instanceof Error ? error.message : 'Something went wrong.';
+      content = userMessage(error);
     }
     await interaction.reply({ content, flags: MessageFlags.Ephemeral });
     return;
@@ -73,7 +73,7 @@ async function handle(interaction: Interaction) {
     try {
       await interaction.showModal(editModal(interaction.message.content));
     } catch (error) {
-      await interaction.reply({ content: error instanceof Error ? error.message : 'Something went wrong.', flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: userMessage(error), flags: MessageFlags.Ephemeral });
     }
     return;
   }
@@ -82,7 +82,7 @@ async function handle(interaction: Interaction) {
     try {
       await interaction.editReply(await submitToTierList(interaction));
     } catch (error) {
-      await interaction.editReply({ content: error instanceof Error ? error.message : 'Something went wrong.' });
+      await interaction.editReply({ content: userMessage(error) });
     }
     return;
   }
@@ -96,7 +96,7 @@ async function handle(interaction: Interaction) {
     try {
       await interaction.editReply(await sheetButtonReply(interaction.customId, interaction.message.content));
     } catch (error) {
-      await interaction.editReply({ content: error instanceof Error ? error.message : 'Something went wrong.' });
+      await interaction.editReply({ content: userMessage(error) });
     }
     return;
   }
@@ -106,7 +106,7 @@ async function handle(interaction: Interaction) {
       input = characterFromEdit(Object.fromEntries(['class', 'name', 'points', 'buffs', 'gear']
         .map(id => [id, interaction.fields.getTextInputValue(id)])));
     } catch (error) {
-      await interaction.reply({ content: error instanceof Error ? error.message : 'Something went wrong.', flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: userMessage(error), flags: MessageFlags.Ephemeral });
       return;
     }
     await interaction.deferReply();
@@ -114,7 +114,7 @@ async function handle(interaction: Interaction) {
       await interaction.editReply(await sheetReply(input));
     } catch (error) {
       await interaction.deleteReply().catch(() => undefined);
-      await interaction.followUp({ content: error instanceof Error ? error.message : 'Something went wrong.', flags: MessageFlags.Ephemeral });
+      await interaction.followUp({ content: userMessage(error), flags: MessageFlags.Ephemeral });
     }
     return;
   }
@@ -124,7 +124,7 @@ async function handle(interaction: Interaction) {
       pieces = parseLoadout(interaction.fields.getTextInputValue('loadout'), { repeats: true });
     } catch (error) {
       // Problems with the paste are shown only to the person who pasted it.
-      await interaction.reply({ content: error instanceof Error ? error.message : 'Something went wrong.', flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: userMessage(error), flags: MessageFlags.Ephemeral });
       return;
     }
     await interaction.deferReply();
@@ -132,7 +132,7 @@ async function handle(interaction: Interaction) {
       await interaction.editReply(await collageReply(pieces));
     } catch (error) {
       await interaction.deleteReply().catch(() => undefined);
-      await interaction.followUp({ content: error instanceof Error ? error.message : 'Something went wrong.', flags: MessageFlags.Ephemeral });
+      await interaction.followUp({ content: userMessage(error), flags: MessageFlags.Ephemeral });
     }
     return;
   }
@@ -162,7 +162,7 @@ async function handle(interaction: Interaction) {
         await interaction.editReply(await playerGearReply(player));
       } catch (error) {
         await interaction.deleteReply().catch(() => undefined);
-        await interaction.followUp({ content: error instanceof Error ? error.message : 'Something went wrong.', flags: MessageFlags.Ephemeral });
+        await interaction.followUp({ content: userMessage(error), flags: MessageFlags.Ephemeral });
       }
       return;
     }
@@ -176,7 +176,7 @@ async function handle(interaction: Interaction) {
         await interaction.editReply(bossesReply(await fetchBosses()));
       } catch (error) {
         await interaction.deleteReply().catch(() => undefined);
-        await interaction.followUp({ content: error instanceof Error ? error.message : 'Something went wrong.', flags: MessageFlags.Ephemeral });
+        await interaction.followUp({ content: userMessage(error), flags: MessageFlags.Ephemeral });
       }
       return;
     }
@@ -210,7 +210,7 @@ async function handle(interaction: Interaction) {
       format: interaction.options.getString('format'),
     }));
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Something went wrong.';
+    const message = userMessage(error);
     const response = { content: message, flags: MessageFlags.Ephemeral } as const;
     if (interaction.deferred && interaction.commandName === 'finditems') await interaction.editReply({ content: message });
     else if (interaction.replied || interaction.deferred) await interaction.followUp(response);

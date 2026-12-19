@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  abyssalOf, autocompleteItems, buildItemReply, cardButtonReply, cardReply, helpReply, rawReply, resolveItem, toBuild,
+  abyssalOf, autocompleteItems, buildItemReply, cardButtonReply, cardReply, helpReply, rawReply, resolveItem, toBuild, userMessage,
 } from '../src/bot/handlers.ts';
 import type { BuildInput } from '../src/bot/handlers.ts';
 import { commands } from '../src/bot/commands.ts';
@@ -201,4 +201,15 @@ test('sheet buttons answer privately, and Edit build round-trips through its box
   assert.deepEqual([edited.level, edited.points, edited.buffs], [98, { int: 50 }, { glory: 2, perks: { luck: 3 } }]);
   assert.throws(() => characterFromEdit({ ...values, class: 'Dark Sigil' }), /like "Dark Sigil 99"/);
   assert.throws(() => characterFromEdit({ ...values, class: 'Warrior 99' }), /can't wear/);
+});
+
+test('users see the bot\'s own error messages, never raw Discord or internal errors', () => {
+  assert.equal(userMessage(new Error('Pick a player from the list.')), 'Pick a player from the list.');
+  const quiet = console.error; console.error = () => {};
+  try {
+    class DiscordAPIError extends Error {}
+    assert.equal(userMessage(new DiscordAPIError('Invalid Form Body data.components[0]...')), 'Something went wrong on our side. Try again in a moment.');
+    assert.equal(userMessage(new TypeError('x is undefined'), 'Search failed.'), 'Search failed.');
+    assert.equal(userMessage('nope'), 'Something went wrong on our side. Try again in a moment.');
+  } finally { console.error = quiet; }
 });

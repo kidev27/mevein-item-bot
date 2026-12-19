@@ -189,6 +189,16 @@ export function helpReply(topic?: string) {
   };
 }
 
+/**
+ * What to tell the user when a command fails. Errors the bot throws for users are plain Errors with a written
+ * message; anything else (a Discord API error, a bug) is logged and replaced, so raw API text never reaches chat.
+ */
+export function userMessage(error: unknown, fallback = 'Something went wrong on our side. Try again in a moment.') {
+  if (error instanceof Error && error.constructor === Error) return error.message;
+  console.error(error);
+  return fallback;
+}
+
 /** The paste box /viewgear opens. Discord allows up to 4,000 characters in one text box. */
 export const importModal: APIModalInteractionResponseCallbackData = {
   custom_id: 'viewgear:paste',
@@ -197,8 +207,8 @@ export const importModal: APIModalInteractionResponseCallbackData = {
     type: ComponentType.ActionRow,
     components: [{
       type: ComponentType.TextInput, custom_id: 'loadout', style: TextInputStyle.Paragraph, required: true,
-      label: 'Gear from Mevein Toolkit, or up to 25 item codes', max_length: maxLoadoutLength,
-      placeholder: 'In Mevein, open your inventory, click Copy, and paste here. Item codes may repeat a slot to compare items.',
+      label: 'Gear copy, or up to 25 item codes', max_length: maxLoadoutLength,
+      placeholder: 'In Mevein: inventory → Copy, then paste here. Repeat a slot to compare items.',
     }],
   }],
 };
