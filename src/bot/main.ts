@@ -6,7 +6,7 @@ import { discordEnv } from './env.ts';
 import { bossesReply, fetchBosses } from '../bosses.ts';
 import { autocompleteItems, buildItemReply, cardButtonReply, collageReply, helpReply, importModal, userMessage } from './handlers.ts';
 import { parseLoadout } from '../loadout.ts';
-import { characterFromEdit, codeFromSheet, editModal, editModalId, playerStatsReply, sheetButtonReply, sheetReply } from './playerstats.ts';
+import { characterFromEdit, codeFromSheet, editModal, editModalId, playerStatsReply, sheetButtonReply, sheetReply, tierListSheetReply } from './playerstats.ts';
 import { browseReply, playerChoices, playerGearReply, tierConfig, tierListReply, tierStore } from './tierlist.ts';
 import { calculateCharacter } from '../character.ts';
 import { decodeCharacter } from '../character-code.ts';
@@ -51,7 +51,7 @@ async function handle(interaction: Interaction) {
     }
     return;
   }
-  if (interaction.isAutocomplete() && interaction.commandName === 'viewgear') {
+  if (interaction.isAutocomplete() && (interaction.commandName === 'viewgear' || interaction.commandName === 'playerstats')) {
     await interaction.respond(playerChoices(interaction.options.getFocused()));
     return;
   }
@@ -182,6 +182,16 @@ async function handle(interaction: Interaction) {
     }
     if (interaction.commandName === 'help') {
       await interaction.reply({ ...helpReply(), flags: MessageFlags.Ephemeral });
+      return;
+    }
+    if (interaction.commandName === 'playerstats' && interaction.options.getString('tierlist')) {
+      await interaction.deferReply();
+      try {
+        await interaction.editReply(await tierListSheetReply(interaction.options.getString('tierlist')!, interaction.options.getString('format')));
+      } catch (error) {
+        await interaction.deleteReply().catch(() => undefined);
+        await interaction.followUp({ content: userMessage(error), flags: MessageFlags.Ephemeral });
+      }
       return;
     }
     if (interaction.commandName === 'playerstats') {

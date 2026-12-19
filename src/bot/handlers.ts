@@ -151,7 +151,8 @@ const helpNotes: Record<string, string> = {
     + 'and paste it in `code`: it holds your class, level, points, glory and gear. Add guild perks with their options. '
     + 'Or pick a `class` and `level` and add points, buffs and `gear` yourself. A sheet\'s **Share code** loads in `code` too; the other options change it. Every sheet has **Share code**, **View gear**, '
     + '**Edit build** and **Stats as text** buttons; each answers only you, and Edit build posts a new sheet. '
-    + '**Submit to tier list** sends your build for review; see `/tierlist`.',
+    + '**Submit to tier list** sends your build for review; see `/tierlist`. '
+    + 'Add `tierlist:` to post the approved build of a player on the tier list instead (names autocomplete).',
   tierlist: 'To enter, post your sheet with `/playerstats` and press **Submit to tier list**: a character name, level 75+ and all nine slots are required. Use the same button for updates. '
     + 'A reviewer verifies each build before it shows. Builds are ranked within their class, from F to SSS, '
     + 'by Overall (damage and survival), DPS or Item Find. Choose a character to see their sheet or gear privately.',

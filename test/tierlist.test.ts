@@ -9,6 +9,7 @@ import { parseGear } from '../src/character-code.ts';
 import { findItems, findItemCard, findPage } from '../src/bot/finditems.ts';
 import { profileRows, sheetText } from '../src/character-present.ts';
 import { previousApproved, rankClass, rankOf, TierStore } from '../src/tierlist.ts';
+import { tierListSheetReply } from '../src/bot/playerstats.ts';
 import { approvalLines, browseReply, decisionNotice, playerChoices, playerGearReply, reviewAction, reviewedMessage, reviewMessage, tierListReply } from '../src/bot/tierlist.ts';
 
 const archerGear = 'mv1:bow_17:q100:u6:bdefense@95=128:bfind@56=0.414:bdex@93=60:bcrit@95=0.071:jtopaz+4=27:jtopaz+4=27 '
@@ -318,4 +319,26 @@ test('/viewgear player looks up the gear of an approved tier list build', async 
     assert.equal(reply.files.length, 1);
   }
   await assert.rejects(playerGearReply('Pending', tiers), /No approved tier list build is named "Pending"/);
+});
+
+test('/playerstats tierlist: posts an approved player\'s sheet under their name, without a submit button', async () => {
+  const tiers = store();
+  const balls = tiers.submit(archer('Balls', 252), '10');
+  tiers.review(balls.id, true, '1');
+  tiers.submit(archer('Pending', 100), '20');
+
+  for (const player of [balls.id, 'BALLS']) {
+    const reply = await tierListSheetReply(player, null, tiers);
+    assert.match(reply.content, /^\*\*Balls\*\* · Archer · tier list build\nCharacter code: `mvc1:[^`]+`$/);
+    assert.equal(reply.files?.length, 1);
+    const buttons = reply.components![0].components.map(button => button.custom_id);
+    assert.deepEqual(buttons, ['sheet:code', 'sheet:gear', 'sheet:edit', 'sheet:text']);
+  }
+  // The code under the sheet is the approved build, so its buttons and Edit build work as on any sheet.
+  const reply = await tierListSheetReply('balls', null, tiers);
+  assert.equal(reply.content.match(/`(mvc1:[^`]+)`/)![1], balls.code);
+  const text = await tierListSheetReply('balls', 'text', tiers);
+  assert.match(text.content, /^\*\*Balls\*\* · Archer · tier list build\n[\s\S]*Character code: `mvc1:/);
+  assert.equal(text.files, undefined);
+  await assert.rejects(tierListSheetReply('Pending', null, tiers), /No approved tier list build is named "Pending"/);
 });
