@@ -10,7 +10,7 @@ import type { LoadoutPiece, LoadoutSlot } from '../loadout.ts';
 import { encodeBuild } from '../share-code.ts';
 import { renderSheet } from '../sheet.ts';
 import { collageReply } from './handlers.ts';
-import { sheetRank } from './tierlist.ts';
+import { findPlayer, playerHeading, sheetRank, tierStore } from './tierlist.ts';
 
 const { character } = catalog;
 
@@ -53,6 +53,8 @@ const sheetButtons = {
     button('sheet:text', 'Stats as text'), button('sheet:tierlist', 'Submit to tier list'),
   ],
 };
+// A tier list player's sheet is already on the list, and isn't the poster's to submit.
+const tierListSheetButtons = { ...sheetButtons, components: sheetButtons.components.filter(b => b.custom_id !== 'sheet:tierlist') };
 
 /** The public sheet: a PNG character sheet, its character code, and the buttons. */
 export async function sheetReply(input: CharacterInput) {
@@ -62,6 +64,24 @@ export async function sheetReply(input: CharacterInput) {
     content: `Character code: \`${characterCodeFor(result)}\``,
     files: [{ attachment: await renderSheet(result), name: 'character-sheet.png', description: sheetText(result).replace(/[*_]/g, '').slice(0, 1024) }],
     components: [sheetButtons],
+  };
+}
+
+/**
+ * /playerstats tierlist: the approved build of a player on the tier list, as a public sheet (or text) under their
+ * name. Throws a user-facing error when no approved build matches.
+ */
+export async function tierListSheetReply(player: string, format?: string | null, store = tierStore) {
+  const entry = findPlayer(player, store);
+  const calculated = calculateCharacter(decodeCharacter(entry.code));
+  const result = { ...calculated, rank: sheetRank(calculated, store) };
+  const heading = playerHeading(entry, 'build');
+  const code = `Character code: \`${characterCodeFor(result)}\``;
+  const allowedMentions = { parse: [] };
+  if (format === 'text') return { content: `${heading}\n${sheetText(result)}\n${code}`, allowedMentions };
+  return {
+    content: `${heading}\n${code}`, allowedMentions, components: [tierListSheetButtons],
+    files: [{ attachment: await renderSheet(result), name: 'character-sheet.png', description: sheetText(result).replace(/[*_]/g, '').slice(0, 1024) }],
   };
 }
 

@@ -53,6 +53,8 @@ export const playerStatsCommand = serverCommand()
   .setName('playerstats')
   .setDescription('Post a character sheet from class, level, attribute points, buffs and gear')
   .addStringOption(option => option
+    .setName('tierlist').setDescription('A player on the tier list (autocompletes): posts their approved build').setAutocomplete(true))
+  .addStringOption(option => option
     .setName('class').setDescription('Character class. Not needed when the pasted copy or code includes it')
     .addChoices(...Object.entries(character.classes).map(([id, cls]) => ({ name: cls.name, value: id }))))
   .addIntegerOption(option => option

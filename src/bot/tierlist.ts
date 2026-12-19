@@ -221,7 +221,7 @@ export function decisionNotice(entry: TierEntry, action: string, store = tierSto
     + (retained ? '\nYour previous build remains ranked.' : '');
 }
 
-/** Tier list players for /viewgear's autocomplete: approved, named builds whose name contains the query. */
+/** Tier list players for the autocomplete of /viewgear player: and /playerstats tierlist: approved, named builds whose name contains the query. */
 export function playerChoices(query: string, store = tierStore) {
   const q = query.trim().toLowerCase();
   return store.entries('approved')
@@ -232,15 +232,24 @@ export function playerChoices(query: string, store = tierStore) {
 }
 
 /**
- * /viewgear player: the gear of an approved tier list build, chosen from autocomplete (its entry ID) or typed as
- * a character name. Throws a user-facing error when no approved build matches.
+ * An approved tier list build, chosen from autocomplete (its entry ID) or typed as a character name, any case.
+ * Throws a user-facing error when no approved build matches.
  */
-export async function playerGearReply(player: string, store = tierStore) {
+export function findPlayer(player: string, store = tierStore) {
   const approved = store.entries('approved');
   const typed = player.trim().toLowerCase();
   const entry = approved.find(e => e.id === player) ?? approved.find(e => e.name?.toLowerCase() === typed);
   if (!entry) throw new Error(`No approved tier list build is named "${player.trim()}". Pick a player from the list as you type.`);
+  return entry;
+}
+
+/** "**Name** · Class · tier list …": the line above a tier list player's gear or sheet. */
+export const playerHeading = (entry: TierEntry, what: string) =>
+  `**${escapeMarkdown(entry.name ?? 'Unnamed')}** · ${classes[entry.classId]?.name ?? entry.classId} · tier list ${what}`;
+
+/** /viewgear player: the gear of an approved tier list build. */
+export async function playerGearReply(player: string, store = tierStore) {
+  const entry = findPlayer(player, store);
   const collage = await collageReply(parseLoadout(entry.code));
-  const heading = `**${escapeMarkdown(entry.name ?? 'Unnamed')}** · ${classes[entry.classId]?.name ?? entry.classId} · tier list gear`;
-  return { ...collage, content: collage.content.replace('**Equipped gear**', heading), allowedMentions: noMentions };
+  return { ...collage, content: collage.content.replace('**Equipped gear**', playerHeading(entry, 'gear')), allowedMentions: noMentions };
 }
