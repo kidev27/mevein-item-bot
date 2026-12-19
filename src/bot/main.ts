@@ -121,7 +121,7 @@ async function handle(interaction: Interaction) {
   if (interaction.isModalSubmit() && interaction.customId === importModal.custom_id) {
     let pieces;
     try {
-      pieces = parseLoadout(interaction.fields.getTextInputValue('loadout'));
+      pieces = parseLoadout(interaction.fields.getTextInputValue('loadout'), { repeats: true });
     } catch (error) {
       // Problems with the paste are shown only to the person who pasted it.
       await interaction.reply({ content: error instanceof Error ? error.message : 'Something went wrong.', flags: MessageFlags.Ephemeral });
