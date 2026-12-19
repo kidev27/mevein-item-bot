@@ -111,6 +111,21 @@ The existing tier list file retains review history and tracks each message. Fail
 
 To update, pull the latest code, rebuild, then run `docker rm -f mevein-item-bot` and the `docker run` command again. To change the logo, edit `scripts/make-logo.mjs` and run `node scripts/make-logo.mjs`.
 
+## Track blacksmith rates
+
+The game never shows upgrade odds: the server rolls them. Log each try at the anvil (for example on staging) and see the observed rates:
+
+```bash
+npm run smith -- add 7 fail --charm      # from +7, failed, with Smith's Blessing
+npm run smith -- add 3 ok --smith spire  # results: ok, fail or broke
+npm run smith -- rates                   # add --by-smith to split by smith
+npm run smith -- undo                    # remove the last try
+```
+
+To log tries automatically while you play on staging, install `scripts/smith-tracker.user.js` in a userscript manager (Tampermonkey or Violentmonkey). It only watches the game's messages: every upgrade is logged as it happens, and a panel in the corner shows the rates. **Export** saves the tries as `smith-tracker.jsonl`, which the commands above can read with `SMITH_TRACKER=path/to/smith-tracker.jsonl npm run smith -- rates --by-smith`.
+
+Tries are saved to `storage/smith-tracker.jsonl` (set `SMITH_TRACKER` for another file). The 95% range shows how sure a rate is: it narrows as you log more tries.
+
 ## Data and accuracy
 
 - [Catalog snapshot](data/catalog.json) contains normalized item metadata and base-stat rules from public build [3bab18485f8b](https://mevein.com/main.js?v=3bab18485f8b). Its SHA-256 is recorded with the data.
