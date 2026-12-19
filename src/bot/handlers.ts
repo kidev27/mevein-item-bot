@@ -161,7 +161,8 @@ const helpNotes: Record<string, string> = {
   bosses: 'Alive bosses come first, then the rest by spawn time. Countdowns tick in Discord and show your own time zone. '
     + 'Timers come from the game website\'s public status (mevein.com/status.json) when you run the command.',
   viewgear: 'In Mevein, open your inventory and choose **Copy → Copy Gear Only** in the square beside the tool slot '
-    + '([Mevein Toolkit](https://github.com/kidev27/mevein-toolkit)). Run `/viewgear` and paste the gear codes into the box.',
+    + '([Mevein Toolkit](https://github.com/kidev27/mevein-toolkit)). Run `/viewgear` and paste the gear codes into the box. '
+    + 'To see a tier list player\'s gear, use `/viewgear player:` and pick them as you type.',
 };
 
 /** The private /help reply: every command, and a menu that shows one command's options. Built from the definitions. */

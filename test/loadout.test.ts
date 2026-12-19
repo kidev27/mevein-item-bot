@@ -103,7 +103,8 @@ test('/viewgear opens a paste box and posts one collage with every share code', 
 
 test('Toolkit copies a playerstats command and plain codes for the viewgear dialog', () => {
   const command = commands.find(c => c.name === 'viewgear')!;
-  assert.equal(command.options?.length ?? 0, 0);
+  // Its only option, player, is optional: /viewgear on its own still opens the paste dialog.
+  assert.deepEqual(command.options?.map(o => [o.name, o.required ?? false]), [['player', false]]);
   const gear = 'mv1:sword_15:q93:u3 mv1:helmet_15:q92:u4';
   const sheet = 'mvc1:sigil:l83:name-River ' + gear;
   assert.deepEqual(parseLoadout(gear).map(piece => piece.code), gear.split(' '));

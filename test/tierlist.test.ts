@@ -9,7 +9,7 @@ import { parseGear } from '../src/character-code.ts';
 import { findItems, findItemCard, findPage } from '../src/bot/finditems.ts';
 import { profileRows, sheetText } from '../src/character-present.ts';
 import { previousApproved, rankClass, rankOf, TierStore } from '../src/tierlist.ts';
-import { approvalLines, browseReply, decisionNotice, reviewAction, reviewedMessage, reviewMessage, tierListReply } from '../src/bot/tierlist.ts';
+import { approvalLines, browseReply, decisionNotice, playerChoices, playerGearReply, reviewAction, reviewedMessage, reviewMessage, tierListReply } from '../src/bot/tierlist.ts';
 
 const archerGear = 'mv1:bow_17:q100:u6:bdefense@95=128:bfind@56=0.414:bdex@93=60:bcrit@95=0.071:jtopaz+4=27:jtopaz+4=27 '
   + 'mv1:helmet_15:q99:u6:bstr@86=19:bdex@77=18:bsta@87=20:bmaxdmg@55=9:jtopaz+4=27:jonyx+3=12.5 '
@@ -300,4 +300,22 @@ test('older records without an approval date or previous build show what is know
   old.code = 'mvc1:ninja:l85 mv1:no_such_item';
   assert.match(approvalLines(rankClass(tiers.entries(), 'ninja', 'overall').find(item => item.entry.id === broken.id)!, 'overall', tiers)[1],
     /previous build can't be scored$/);
+});
+
+test('/viewgear player looks up the gear of an approved tier list build', async () => {
+  const tiers = store();
+  const balls = tiers.submit(archer('Balls', 252), '10');
+  tiers.review(balls.id, true, '1');
+  tiers.submit(archer('Pending', 100), '20'); // not approved: not offered
+
+  assert.deepEqual(playerChoices('bal', tiers), [{ name: 'Balls · Archer', value: balls.id }]);
+  assert.deepEqual(playerChoices('pend', tiers), []);
+
+  // Chosen from autocomplete (the entry ID) or typed as a name, any case.
+  for (const player of [balls.id, 'balls']) {
+    const reply = await playerGearReply(player, tiers);
+    assert.match(reply.content, /^\*\*Balls\*\* · Archer · tier list gear\nWeapon: /);
+    assert.equal(reply.files.length, 1);
+  }
+  await assert.rejects(playerGearReply('Pending', tiers), /No approved tier list build is named "Pending"/);
 });

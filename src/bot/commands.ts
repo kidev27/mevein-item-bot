@@ -39,7 +39,9 @@ export const buildItemCommand = serverCommand()
 
 export const viewGearCommand = serverCommand()
   .setName('viewgear')
-  .setDescription('Post a collage of equipped gear copied with Mevein Toolkit');
+  .setDescription('Post a collage of equipped gear copied with Mevein Toolkit, or of a tier list player')
+  .addStringOption(option => option
+    .setName('player').setDescription('A player on the tier list (autocompletes). Leave out to paste your own gear').setAutocomplete(true));
 
 export const helpCommand = serverCommand()
   .setName('help')
