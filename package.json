@@ -14,8 +14,7 @@
     "register": "node --env-file-if-exists=.env src/bot/register.ts",
     "test": "node --test --test-isolation=none test/*.test.ts",
     "check": "tsc -p .",
-    "icons": "node scripts/export-icons.mjs",
-    "smith": "node src/smith-rates.ts"
+    "icons": "node scripts/export-icons.mjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.2.1",
