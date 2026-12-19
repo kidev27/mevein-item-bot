@@ -161,7 +161,9 @@ const helpNotes: Record<string, string> = {
   bosses: 'Alive bosses come first, then the rest by spawn time. Countdowns tick in Discord and show your own time zone. '
     + 'Timers come from the game website\'s public status (mevein.com/status.json) when you run the command.',
   viewgear: 'In Mevein, open your inventory and choose **Copy → Copy Gear Only** in the square beside the tool slot '
-    + '([Mevein Toolkit](https://github.com/kidev27/mevein-toolkit)). Run `/viewgear` and paste the gear codes into the box.',
+    + '([Mevein Toolkit](https://github.com/kidev27/mevein-toolkit)). Run `/viewgear` and paste the gear codes into the box. '
+    + 'To compare items, paste up to 25 item codes, several for one slot if you like (`/playerstats` keeps one per slot). '
+    + 'To see a tier list player\'s gear, use `/viewgear player:` and pick them as you type.',
 };
 
 /** The private /help reply: every command, and a menu that shows one command's options. Built from the definitions. */
@@ -195,8 +197,8 @@ export const importModal: APIModalInteractionResponseCallbackData = {
     type: ComponentType.ActionRow,
     components: [{
       type: ComponentType.TextInput, custom_id: 'loadout', style: TextInputStyle.Paragraph, required: true,
-      label: 'Gear export from Mevein Toolkit', max_length: maxLoadoutLength,
-      placeholder: 'In Mevein, open your inventory, click Copy, and paste here.',
+      label: 'Gear from Mevein Toolkit, or up to 25 item codes', max_length: maxLoadoutLength,
+      placeholder: 'In Mevein, open your inventory, click Copy, and paste here. Item codes may repeat a slot to compare items.',
     }],
   }],
 };
@@ -206,10 +208,11 @@ const maxMessage = 2000;
 /** The public reply to /viewgear: one collage image, and each item's share code so any card can be posted alone. */
 export async function collageReply(pieces: LoadoutPiece[]) {
   const titles = pieces.map(piece => `${loadoutSlotName(piece.slot)}: ${itemTitle(calculateItem(piece.build.id, piece.build))}`);
-  const withCodes = ['**Equipped gear**', ...pieces.map((piece, index) => `${titles[index]} · \`${piece.code}\``)].join('\n');
+  const heading = new Set(pieces.map(piece => piece.slot)).size === pieces.length ? '**Equipped gear**' : '**Gear**';
+  const withCodes = [heading, ...pieces.map((piece, index) => `${titles[index]} · \`${piece.code}\``)].join('\n');
   return {
     // Discord caps a message at 2,000 characters; long bonus lists fall back to names only.
-    content: withCodes.length <= maxMessage ? withCodes : ['**Equipped gear**', ...titles].join('\n'),
+    content: withCodes.length <= maxMessage ? withCodes : [heading, ...titles].join('\n'),
     files: [{ attachment: await renderCollage(pieces), name: 'equipped-gear.png', description: titles.join('. ').slice(0, 1024) }],
   };
 }

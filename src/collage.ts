@@ -17,7 +17,8 @@ const colors = {
 const fonts = {
   heading: '600 44px "Card Lora"', title: '600 37px "Card Lora"', line: '500 29px "Card Inter"',
 };
-const columns = 3;
+// Up to a full set, the game's 3-wide grid; more items (/viewgear takes up to 25) go 5 wide so the image isn't a tall strip.
+const columnsFor = (count: number) => (count > 9 ? 5 : 3);
 const tileWidth = 560;
 const lineHeight = 44;
 const pad = 26;
@@ -77,7 +78,8 @@ export async function renderCollage(pieces: LoadoutPiece[]) {
     const result = calculateItem(build.id, build);
     return { result, lines: tileLines(result, slot) };
   });
-  const across = Math.min(columns, tiles.length);
+  const across = Math.min(columnsFor(tiles.length), tiles.length);
+  const oneEach = new Set(ordered.map(piece => piece.slot)).size === ordered.length;
   const rows = Math.ceil(tiles.length / across);
   // Every tile is as tall as the longest one, so the grid stays even.
   const tileHeight = pad * 2 + Math.max(...tiles.map(tile => tile.lines.length)) * lineHeight;
@@ -90,11 +92,11 @@ export async function renderCollage(pieces: LoadoutPiece[]) {
   ctx.textBaseline = 'middle';
   ctx.fillStyle = colors.gold;
   ctx.font = fonts.heading;
-  ctx.fillText('Equipped gear', pad, 48);
+  ctx.fillText(oneEach ? 'Equipped gear' : 'Gear', pad, 48);
   ctx.fillStyle = colors.muted;
   ctx.font = fonts.line;
   ctx.textAlign = 'right';
-  ctx.fillText(`${tiles.length} item${tiles.length === 1 ? '' : 's'} · exported with Mevein Toolkit`, width - pad, 50);
+  ctx.fillText(`${tiles.length} item${tiles.length === 1 ? '' : 's'}`, width - pad, 50);
   ctx.textAlign = 'left';
 
   for (const [index, { result, lines }] of tiles.entries()) {

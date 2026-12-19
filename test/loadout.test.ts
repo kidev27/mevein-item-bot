@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { collageReply, importModal } from '../src/bot/handlers.ts';
 import { commands } from '../src/bot/commands.ts';
 import { readPaste } from '../src/character-code.ts';
-import { parseLoadout } from '../src/loadout.ts';
+import { maxViewItems, parseLoadout } from '../src/loadout.ts';
 import { tooltipText } from '../src/present.ts';
 import { calculateItem } from '../src/stats.ts';
 
@@ -103,9 +103,26 @@ test('/viewgear opens a paste box and posts one collage with every share code', 
 
 test('Toolkit copies a playerstats command and plain codes for the viewgear dialog', () => {
   const command = commands.find(c => c.name === 'viewgear')!;
-  assert.equal(command.options?.length ?? 0, 0);
+  // Its only option, player, is optional: /viewgear on its own still opens the paste dialog.
+  assert.deepEqual(command.options?.map(o => [o.name, o.required ?? false]), [['player', false]]);
   const gear = 'mv1:sword_15:q93:u3 mv1:helmet_15:q92:u4';
   const sheet = 'mvc1:sigil:l83:name-River ' + gear;
   assert.deepEqual(parseLoadout(gear).map(piece => piece.code), gear.split(' '));
   assert.deepEqual(readPaste('/playerstats code:' + sheet), readPaste(sheet));
+});
+
+test('/viewgear can compare up to 25 items, several in one slot; /playerstats keeps one per slot', async () => {
+  const helmets = 'mv1:helmet_15:q97:u5 mv1:helmet_15:q99:u7';
+  assert.throws(() => parseLoadout(helmets), /Two items are in the Helmet slot/);
+  const pieces = parseLoadout(`mv1:sword_15:q93:u3 ${helmets}`, { repeats: true });
+  // Slot order, with a slot's items kept in pasted order.
+  assert.deepEqual(pieces.map(piece => piece.code), ['mv1:sword_15:q93:u3', ...helmets.split(' ')]);
+  const reply = await collageReply(pieces);
+  assert.match(reply.content, /^\*\*Gear\*\*\nWeapon: /);
+
+  const full = Array.from({ length: maxViewItems }, (_, i) => `mv1:helmet_15:q${75 + i}:u${i % 10}`).join(' ');
+  const most = await collageReply(parseLoadout(full, { repeats: true }));
+  assert.ok(most.content.length <= 2000);
+  assert.deepEqual(most.files[0].attachment.subarray(0, 8), pngSignature);
+  assert.throws(() => parseLoadout(`${full} mv1:sword_15:q93:u3`, { repeats: true }), /26 items; one image shows up to 25/);
 });

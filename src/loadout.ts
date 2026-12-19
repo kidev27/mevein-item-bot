@@ -11,6 +11,8 @@ export interface LoadoutPiece { slot: LoadoutSlot; code: string; build: Build }
 
 // Discord's modal text box holds up to 4,000 characters; a full set of gear exports in under 1,500.
 export const maxLoadoutLength = 4000;
+/** The most items /viewgear shows in one image when items may share a slot. */
+export const maxViewItems = 25;
 const slotNames: Record<LoadoutSlot, string> = {
   weapon: 'Weapon', helmet: 'Helmet', armor: 'Armor', boots: 'Boots', ring: 'Ring', necklace: 'Necklace', cape: 'Cape',
   mount: 'Mount', pet: 'Pet',
@@ -28,9 +30,10 @@ const notAnExport = () =>
 /**
  * Reads gear as Mevein Toolkit copies it: item share codes separated by spaces, after a character code's first part
  * when the copy includes the character. Also reads the older JSON export. Returns the pieces in slot order.
+ * With `repeats` (for /viewgear), items may share a slot, up to maxViewItems, and keep their pasted order within it.
  * Throws a user-facing error for anything invalid.
  */
-export function parseLoadout(text: string): LoadoutPiece[] {
+export function parseLoadout(text: string, { repeats = false } = {}): LoadoutPiece[] {
   if (text.length > maxLoadoutLength) throw new Error(`That export is too long: it can be at most ${maxLoadoutLength.toLocaleString('en-US')} characters.`);
   const trimmed = undoDiscordEmoji(text).trim();
   if (trimmed.startsWith('{')) return parseJsonLoadout(trimmed);
@@ -39,16 +42,17 @@ export function parseLoadout(text: string): LoadoutPiece[] {
   if (/^mvc1:/i.test(codes[0])) codes.shift();
   if (!codes.length || !codes[0]) throw new Error('That export holds no gear.');
   if (!codes.every(code => /^mv1:/i.test(code))) throw notAnExport();
-  const pieces = new Map<LoadoutSlot, LoadoutPiece>();
+  if (repeats && codes.length > maxViewItems) throw new Error(`That's ${codes.length} items; one image shows up to ${maxViewItems}.`);
+  const pieces: LoadoutPiece[] = [];
   for (const code of codes) {
     const build = decodeBuild(code);
     const item = getItem(build.id);
     const slot = item.slot as LoadoutSlot;
     if (!loadoutSlots.includes(slot)) throw new Error(`${item.name} isn't worn in an equipment slot.`);
-    if (pieces.has(slot)) throw new Error(`Two items are in the ${slotNames[slot]} slot.`);
-    pieces.set(slot, { slot, code, build });
+    if (!repeats && pieces.some(piece => piece.slot === slot)) throw new Error(`Two items are in the ${slotNames[slot]} slot.`);
+    pieces.push({ slot, code, build });
   }
-  return loadoutSlots.flatMap(slot => pieces.get(slot) ?? []);
+  return loadoutSlots.flatMap(slot => pieces.filter(piece => piece.slot === slot));
 }
 
 /** Reads the JSON export of Mevein Toolkit 0.4 and 0.5, kept so older copies still work. */
