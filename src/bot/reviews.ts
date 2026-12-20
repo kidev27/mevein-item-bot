@@ -39,7 +39,8 @@ let queue = Promise.resolve();
 export function scheduleReviews(client: Client) {
   const { reviewChannelId, reviewerIds } = tierConfig;
   if (!reviewerIds.length) return;
-  const destinations = reviewChannelId ? [`channel:${reviewChannelId}`] : reviewerIds.map(id => `dm:${id}`);
+  // Every reviewer gets a DM; a review channel, when set, gets a copy too. Each copy is kept in step with the decision.
+  const destinations = [...(reviewChannelId ? [`channel:${reviewChannelId}`] : []), ...reviewerIds.map(id => `dm:${id}`)];
   async function channelFor(destination: string) {
     const [kind, id] = destination.split(':');
     if (kind === 'dm') return client.users.createDM(id);
