@@ -103,7 +103,7 @@ docker build -t mevein-item-bot .
 docker run -d --name mevein-item-bot --restart unless-stopped --env-file .env -v mevein-item-bot-data:/app/storage mevein-item-bot
 ```
 
-The `mevein-item-bot-data` volume keeps the tier list when the container is replaced. To take tier list submissions, set `TIERLIST_REVIEWER_IDS` in `.env` to a comma-separated list of reviewer Discord IDs (see `.env.example`): the bot DMs each reviewer the submission with **Approve** and **Reject** buttons. A reviewer needs to share a server with the bot. To review in a channel instead, also set `TIERLIST_REVIEW_CHANNEL_ID`; the bot needs **Send Messages** and **Attach Files** there. Restrict that channel to reviewers because it contains review notes.
+The `mevein-item-bot-data` volume keeps the tier list when the container is replaced. To take tier list submissions, set `TIERLIST_REVIEWER_IDS` in `.env` to a comma-separated list of reviewer Discord IDs (see `.env.example`): the bot DMs each reviewer the submission with **Approve** and **Reject** buttons. A reviewer needs to share a server with the bot. To also post each submission in a channel, set `TIERLIST_REVIEW_CHANNEL_ID`; reviewers still get their DMs, and a decision made in either place updates both. The bot needs **View Channel**, **Send Messages** and **Attach Files** there. Restrict that channel to reviewers because it contains review notes.
 
 Reviewers can inspect gear and compare an update with the previous sheet. The first decision applies to all reviewers. Approval and rejection accept optional reviewer notes. Rejection and removal require a reason that goes to the submitter by DM. Closing DMs does not reverse a decision.
 

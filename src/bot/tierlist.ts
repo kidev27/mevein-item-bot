@@ -16,7 +16,7 @@ import type { Ranked, TierEntry } from '../tierlist.ts';
  * TIERLIST_FILE, where entries are kept (default storage/tierlist.json);
  * TIERLIST_REVIEWER_IDS, the Discord user IDs, comma-separated, who can approve, reject and remove entries;
  *   each gets new submissions by DM;
- * TIERLIST_REVIEW_CHANNEL_ID, optional: a channel to post submissions to instead of the DMs.
+ * TIERLIST_REVIEW_CHANNEL_ID, optional: a channel to post submissions to as well as the DMs.
  */
 export const tierConfig = {
   reviewChannelId: process.env.TIERLIST_REVIEW_CHANNEL_ID?.trim() || undefined,
