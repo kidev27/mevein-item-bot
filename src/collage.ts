@@ -1,12 +1,11 @@
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import type { SKRSContext2D } from '@napi-rs/canvas';
-import { fillMarked, iconPath } from './card.ts';
+import { fillMarked, iconPath, theme } from './card.ts';
 import { gearScore } from './character.ts';
-import { loadoutSlotName } from './loadout.ts';
 import type { LoadoutPiece, LoadoutSlot } from './loadout.ts';
-import { gameValue, itemTitle, rarityColors, titleColor } from './present.ts';
+import { titleColor, tooltipLines } from './present.ts';
 import type { ItemResult } from './present.ts';
-import { calculateItem, rarityAt } from './stats.ts';
+import { calculateItem } from './stats.ts';
 
 // The game's equipment grid, read row by row: necklace, helmet, cape / weapon, armor, ring / mount, boots, pet.
 const gridOrder: LoadoutSlot[] = ['necklace', 'helmet', 'cape', 'weapon', 'armor', 'ring', 'mount', 'boots', 'pet'];
@@ -19,8 +18,10 @@ const fonts = {
 };
 // Up to a full set, the game's 3-wide grid; more items (/viewgear takes up to 25) go 5 wide so the image isn't a tall strip.
 const columnsFor = (count: number) => (count > 9 ? 5 : 3);
-const tileWidth = 560;
-const lineHeight = 44;
+const tileWidth = 620;
+const lineHeight = 42;
+// The tooltip's blank lines, at half height so a full set stays compact.
+const gapHeight = 21;
 const pad = 26;
 const gap = 16;
 const header = 90;
@@ -28,33 +29,24 @@ const icon = 76;
 // Bots may attach files up to 10 MiB; a full collage comes to well under 1 MiB, so this only guards against surprises.
 export const maxCollageBytes = 8 * 1024 * 1024;
 
-interface TileLine { text: string; font: string; color: string }
+interface TileLine { text: string; font: string; color: string; height: number }
 
-const number = (value: number, digits: number) => value.toLocaleString('en-US', { maximumFractionDigits: digits });
-
-/** A tile's lines: title, quality and slot, a details line, then base stats, bonus lines and jewels. */
-function tileLines(result: ItemResult, slot: LoadoutSlot): TileLine[] {
-  const { item } = result;
-  const line = (text: string, color = colors.text) => ({ text, font: fonts.line, color });
-  const quality = result.quality === undefined ? undefined : `${result.rarity} ${number(result.quality, 2)}% · ${item.tier} tier`;
-  const details = [
-    result.quality !== undefined && `GS ${gearScore([result]).toLocaleString('en-US')}`,
-    item.requiredLevel && `Req. Lv ${item.requiredLevel}`,
-    result.corruption && `Corruption ${result.corruption}`,
-    item.unique && 'Unique',
-  ].filter(Boolean).join(' · ');
-  return [
-    { text: itemTitle(result), font: fonts.title, color: titleColor(result) },
-    line(quality ? `${quality} · ${loadoutSlotName(slot)}` : loadoutSlotName(slot)),
-    ...(details ? [line(details, colors.details)] : []),
-    // Value first, as a compact list; the card keeps the tooltip's "label  value" order.
-    ...result.stats.map(stat => line(`${gameValue(stat).replace(/^\+/, '')} ${stat.label}`)),
-    ...result.bonuses.map(bonus => line(`✦ ${gameValue(bonus)} ${bonus.label}  ${number(bonus.roll, 2)}%`, rarityColors[rarityAt(bonus.roll)])),
-    ...result.jewels.map(jewel => {
-      const effect = jewel.stat === 'crit' ? `${number(jewel.value * 100, 3)}%` : number(jewel.value, 6);
-      return line(`◆ ${jewel.name}${jewel.plus ? ` +${jewel.plus}` : ''} · +${effect} ${jewel.label}`, colors.muted);
-    }),
-  ];
+/** A tile's lines: the game's tooltip, line for line like the single item card, plus the gear score. */
+function tileLines(result: ItemResult): TileLine[] {
+  const lines = tooltipLines(result).map((line): TileLine => ({
+    // The browser collapses runs of spaces in the game's tooltip.
+    text: line.text.replace(/ {2,}/g, ' '),
+    font: line.style === 'title' ? fonts.title : fonts.line,
+    color: line.style === 'title' ? titleColor(result)
+      : line.color ?? (line.style === 'warn' || line.style === 'corrupt' ? theme[line.style] : colors.text),
+    height: line.style === 'gap' ? gapHeight : lineHeight,
+  }));
+  if (result.quality !== undefined) {
+    // The tooltip has no gear score, so it goes under the quality line.
+    const text = `GS ${gearScore([result]).toLocaleString('en-US')}`;
+    lines.splice(3, 0, { text, font: fonts.line, color: colors.details, height: lineHeight });
+  }
+  return lines;
 }
 
 /** Draws a line, shrinking its font until it fits `maxWidth`. */
@@ -74,15 +66,15 @@ function fitLine(ctx: SKRSContext2D, line: TileLine, x: number, y: number, maxWi
 export async function renderCollage(pieces: LoadoutPiece[]) {
   const ordered = gridOrder.flatMap(slot => pieces.filter(piece => piece.slot === slot));
   if (!ordered.length) throw new Error('There is no gear to show.');
-  const tiles = ordered.map(({ slot, build }) => {
+  const tiles = ordered.map(({ build }) => {
     const result = calculateItem(build.id, build);
-    return { result, lines: tileLines(result, slot) };
+    return { result, lines: tileLines(result) };
   });
   const across = Math.min(columnsFor(tiles.length), tiles.length);
   const oneEach = new Set(ordered.map(piece => piece.slot)).size === ordered.length;
   const rows = Math.ceil(tiles.length / across);
   // Every tile is as tall as the longest one, so the grid stays even.
-  const tileHeight = pad * 2 + Math.max(...tiles.map(tile => tile.lines.length)) * lineHeight;
+  const tileHeight = pad * 2 + Math.max(...tiles.map(tile => tile.lines.reduce((sum, line) => sum + line.height, 0)));
   const width = pad * 2 + across * tileWidth + (across - 1) * gap;
   const height = header + rows * tileHeight + (rows - 1) * gap + pad;
   const canvas = createCanvas(width, height);
@@ -116,9 +108,12 @@ export async function renderCollage(pieces: LoadoutPiece[]) {
       ctx.drawImage(await loadImage(path), x + tileWidth - pad - icon + 4, y + pad + 4, icon - 8, icon - 8);
     }
     const textWidth = tileWidth - pad * 2;
-    lines.forEach((line, row) =>
+    let lineY = y + pad;
+    lines.forEach((line, row) => {
       // The first two lines sit beside the icon.
-      fitLine(ctx, line, x + pad, y + pad + row * lineHeight + lineHeight / 2, row < 2 && path ? textWidth - icon - 12 : textWidth));
+      if (line.text) fitLine(ctx, line, x + pad, lineY + line.height / 2, row < 2 && path ? textWidth - icon - 12 : textWidth);
+      lineY += line.height;
+    });
   }
   const png = await canvas.encode('png');
   if (png.length > maxCollageBytes) throw new Error('That collage came out too large for Discord.');

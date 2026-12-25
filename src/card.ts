@@ -17,7 +17,7 @@ const iconDir = new URL('../assets/items/', import.meta.url);
 
 // Colors and measurements from the game's tooltip stylesheet (#tip), enlarged 1.25× for Discord.
 const k = 1.25;
-const theme = {
+export const theme = {
   background: 'rgba(6, 13, 11, 0.97)', edge: 'rgba(214, 180, 108, 0.5)', text: '#d9d2bf',
   warn: '#ffb070', corrupt: '#c9a2ff', hint: 'rgba(157, 179, 169, 0.55)', slot: '#0d1714', slotEdge: 'rgba(214, 180, 108, 0.25)',
 };

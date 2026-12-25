@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Changed
+- `/viewgear`'s image lays out each item like the in-game tooltip, with corruption at the bottom in purple.
 - Replaced `/item` with three commands. `/builditem` builds a card from an item or loads a share code, which the other options then change; `format:Text` posts the stats as text. `/viewgear` posts the equipped-gear collage. `/help` lists the commands, with a menu for each one's options.
 - Removed `/item raw` (use `/builditem format:Text` or the **Stats as text** button), `/item view` (use `/builditem code:`) and `/item search` (the `item` option autocompletes).
 
